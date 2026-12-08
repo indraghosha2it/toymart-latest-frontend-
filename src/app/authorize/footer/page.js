@@ -2368,12 +2368,13 @@ const DEFAULT_FOOTER = {
   backgroundImage: '',
   backgroundPublicId: '',
   company: {
-    name: 'Nishitas Creation',
-    tagline: 'Premium Beauty Essentials',
-    description: 'Discover premium beauty products with expert care, fast delivery, and a touch of luxury across Bangladesh.',
-    address: 'Dhaka, Bangladesh',
-    phone: '+880 1XXXXXXXXX',
-    email: 'support@beautybucket.com',
+    name: 'ToyMart',
+    tagline: 'Fun, Safe & Educational Toys for Every Child',
+    description:
+      "Discover a world of joy with our carefully curated collection of toys that spark imagination, encourage learning, and bring smiles to little faces across Bangladesh.",
+    address: 'Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh',
+    phone: '01747-708644',
+    email: 'support@toymart.com',
     hours: 'Always Open • 24/7 Online Ordering • Quick Response',
     logoUrl: '/images/logo3.png',
     logoPublicId: ''
@@ -2385,7 +2386,7 @@ const DEFAULT_FOOTER = {
       type: 'links',
       items: [
         { id: generateId(), type: 'link', label: 'Home', url: '/' },
-        { id: generateId(), type: 'link', label: 'Products', url: '/products' },
+        { id: generateId(), type: 'link', label: 'Shop All Toys', url: '/products' },
         { id: generateId(), type: 'link', label: 'Track Order', url: '/track' },
         { id: generateId(), type: 'link', label: 'About Us', url: '/about' },
       ]
@@ -2396,14 +2397,14 @@ const DEFAULT_FOOTER = {
       type: 'support',
       items: [
         { id: generateId(), type: 'link', label: 'Contact Us', url: '/contact' },
-        { id: generateId(), type: 'link', label: 'Register', url: '/register' },
+        { id: generateId(), type: 'link', label: 'Login', url: '/login' },
         { id: generateId(), type: 'link', label: 'Terms & Conditions', url: '/terms' },
         { id: generateId(), type: 'link', label: 'Privacy Policy', url: '/privacy' },
       ],
       socialLinks: [
-        { platform: 'facebook', url: 'https://facebook.com/beautybucket', active: true },
-        { platform: 'instagram', url: 'https://instagram.com/beautybucket', active: true },
-        { platform: 'youtube', url: 'https://youtube.com/beautybucket', active: true },
+        { platform: 'facebook', url: 'https://facebook.com/toymart', active: true },
+        { platform: 'instagram', url: 'https://instagram.com/toymart', active: true },
+        { platform: 'youtube', url: 'https://youtube.com/@toymart', active: true },
       ]
     },
     {
@@ -2411,9 +2412,9 @@ const DEFAULT_FOOTER = {
       title: 'Explore',
       type: 'links',
       items: [
-        { id: generateId(), type: 'link', label: 'Courses', url: '/courses' },
-        { id: generateId(), type: 'link', label: 'Videos', url: '/videos' },
-        // admin can add category rows here too
+        { id: generateId(), type: 'link', label: 'Educational Toys', url: '/products?category=educational' },
+        { id: generateId(), type: 'link', label: 'Outdoor & Sports', url: '/products?category=outdoor' },
+        { id: generateId(), type: 'link', label: 'Baby & Toddler', url: '/products?category=baby' },
       ]
     },
     {
@@ -2421,17 +2422,17 @@ const DEFAULT_FOOTER = {
       title: 'Contact Us',
       type: 'contact',
       items: [
-        { id: generateId(), type: 'address', label: 'Address', value: 'Dhaka, Bangladesh' },
-        { id: generateId(), type: 'phone', label: 'Phone', value: '+880 1XXXXXXXXX' },
-        { id: generateId(), type: 'email', label: 'Email', value: 'support@beautybucket.com' },
+        { id: generateId(), type: 'address', label: 'Address', value: 'Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh' },
+        { id: generateId(), type: 'phone', label: 'Phone', value: '01747-708644' },
+        { id: generateId(), type: 'email', label: 'Email', value: 'support@toymart.com' },
         { id: generateId(), type: 'hours', label: 'Hours', value: 'Always Open • 24/7 Online Ordering' },
       ]
     }
   ],
   trustBadges: [
     { type: 'authentic', label: '100% Authentic', active: true },
-    { type: 'warranty', label: 'Official Warranty', active: true },
     { type: 'delivery', label: 'Fast Delivery', active: true },
+    { type: 'support', label: '24/7 Support', active: true },
   ],
   paymentMethods: [
     { method: 'visa', active: true },

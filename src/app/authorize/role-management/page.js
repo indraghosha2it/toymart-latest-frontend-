@@ -1179,7 +1179,7 @@ const PAGE_PERMISSIONS = {
   dealManagement: { key: 'deal_management', label: 'Deal Management', icon: Gift, category: 'Website Layout' },
   // trustResultsManagement: { key: 'trust_results_management', label: 'Trust Results', icon: Award, category: 'Website Layout' },
   // ⭐ NEW — Website additions
-  videoManagement: { key: 'video_management', label: 'Video Management', icon: Video, category: 'Website Layout' },
+  saleBannerManagement: { key: 'sale_banner_management', label: 'Sale Banner Management', icon: Video, category: 'Website Layout' },
   reviewManagement: { key: 'review_management', label: 'Review Management', icon: Award, category: 'Website Layout' },
 
   // Pixel Group
@@ -1816,9 +1816,11 @@ function EditPermissionsModal({
 }) {
   const [selectedRole, setSelectedRole] = useState(user.role);
   const [selectedPages, setSelectedPages] = useState(
-    [...new Set((user.dashboardAccess || []).map(key =>
-      key === 'achievement_management' ? 'review_management' : key
-    ))]
+    [...new Set((user.dashboardAccess || []).map(key => {
+      if (key === 'achievement_management') return 'review_management';
+      if (key === 'video_management') return 'sale_banner_management';
+      return key;
+    }))]
   );
   const [isActive, setIsActive] = useState(user.isActive);
   const [loading, setLoading] = useState(false);

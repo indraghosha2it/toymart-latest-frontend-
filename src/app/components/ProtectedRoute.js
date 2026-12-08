@@ -52,9 +52,11 @@ export default function ProtectedRoute({ children, pageKey }) {
 
         const mappedKey = oldToNewKeyMap[pageKey] || pageKey;
         
-        const normalizedDashboardAccess = dashboardAccess.map(key =>
-          key === 'achievement_management' ? 'review_management' : key
-        );
+        const normalizedDashboardAccess = dashboardAccess.map(key => {
+          if (key === 'achievement_management') return 'review_management';
+          if (key === 'video_management') return 'sale_banner_management';
+          return key;
+        });
 
         if (normalizedDashboardAccess.includes(mappedKey) || normalizedDashboardAccess.includes(pageKey)) {
           setIsAuthorized(true);

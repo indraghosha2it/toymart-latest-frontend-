@@ -50,7 +50,11 @@ export function usePageAccess(pageKey) {
 
         const mappedKey = oldToNewKeyMap[pageKey] || pageKey;
         
-        if (dashboardAccess.includes(mappedKey) || dashboardAccess.includes(pageKey)) {
+        const normalizedDashboardAccess = dashboardAccess.map(key =>
+          key === 'video_management' ? 'sale_banner_management' : key
+        );
+
+        if (normalizedDashboardAccess.includes(mappedKey) || normalizedDashboardAccess.includes(pageKey)) {
           setIsAuthorized(true);
         } else {
           setIsAuthorized(false);

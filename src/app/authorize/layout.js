@@ -1,4 +1,5 @@
 
+
 // 'use client';
 
 // import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -65,7 +66,7 @@
 //   GiftIcon,
 //   Video,
 //   BookOpen,
-//    Boxes,          // for Inventory parent
+//   Boxes,
 //   PackageCheck,
 //   PackageX,
 //   TriangleAlert,
@@ -95,12 +96,11 @@
 //     productsGroup: true,
 //     pixelGroup: true,
 //     usersGroup: true,
-//      inventoryGroup: true,
+//     inventoryGroup: true,
 //   });
 //   const pathname = usePathname();
 //   const router = useRouter();
 
-//   // Toggle menu expansion
 //   const toggleMenu = useCallback((menuKey) => {
 //     setExpandedMenus(prev => ({
 //       ...prev,
@@ -108,7 +108,6 @@
 //     }));
 //   }, []);
 
-//   // Helper function to normalize pathname
 //   const normalizePath = useCallback((path) => {
 //     if (path && path !== '/' && path.endsWith('/')) {
 //       return path.slice(0, -1);
@@ -116,11 +115,9 @@
 //     return path;
 //   }, []);
 
-//   // Helper function to check if a route is active - MEMOIZED
 //   const isActive = useCallback((href) => {
 //     const currentPath = normalizePath(pathname);
     
-//     // Dashboard
 //     if (href === '/authorize/dashboard') {
 //       return currentPath === '/authorize/dashboard';
 //     }
@@ -129,7 +126,6 @@
 //       return currentPath === '/authorize/create-order';
 //     }
     
-//     // Orders group
 //     if (href === '/authorize/orders') {
 //       return currentPath === '/authorize/orders' || currentPath.startsWith('/authorize/orders/');
 //     }
@@ -150,7 +146,6 @@
 //       return currentPath === '/authorize/courier-score-page' || currentPath.startsWith('/authorize/courier-score-page/');
 //     }
     
-//     // Products group
 //     if (href === '/authorize/all-products') {
 //       const matches = ['/authorize/all-products', '/authorize/editProduct', '/authorize/viewProduct', '/authorize/product'].some(route => currentPath === route);
 //       return matches || currentPath.startsWith('/authorize/products/');
@@ -164,15 +159,26 @@
 //       return ['/authorize/create-categories', '/authorize/createCategory'].some(route => currentPath === route);
 //     }
 
+//     if (href === '/authorize/barcodes') {
+//       return currentPath === '/authorize/barcodes';
+//     } 
+    
+//     if (href === '/authorize/barcode-scanner') {
+//       return currentPath === '/authorize/barcode-scanner';
+//     } 
+    
 //     if (href === '/authorize/tags') {
 //       return currentPath === '/authorize/tags';
 //     }
 
 //     if (href === '/authorize/brand-management') {
 //       return currentPath === '/authorize/brand-management';
+//     } 
+    
+//     if (href === '/authorize/restock') {
+//       return currentPath === '/authorize/restock';
 //     }
 
-//     // Pixel group
 //     if (href === '/authorize/pixel-settings') {
 //       return currentPath === '/authorize/pixel-settings';
 //     }
@@ -181,7 +187,6 @@
 //       return currentPath === '/authorize/custom-code';
 //     }
 
-//     // Users group
 //     if (href === '/authorize/create-users') {
 //       return ['/authorize/create-users', '/authorize/createUser'].some(route => currentPath === route);
 //     }
@@ -198,16 +203,14 @@
 //       return currentPath === '/authorize/role-management';
 //     }
 
-//       if (href === '/authorize/returned-items') {
+//     if (href === '/authorize/returned-items') {
 //       return currentPath === '/authorize/returned-items' || currentPath.startsWith('/authorize/returned-items/');
 //     }
 
-//     // Delivery
 //     if (href === '/authorize/delivery-settings') {
 //       return currentPath === '/authorize/delivery-settings';
 //     } 
 
-    
 //     if (href === '/authorize/courses') {
 //       return currentPath === '/authorize/courses';
 //     }
@@ -216,35 +219,29 @@
 //       return currentPath === '/authorize/coupon';
 //     }
     
-//     // Banners
 //     if (href === '/authorize/create-banner') {
 //       return currentPath === '/authorize/create-banner';
 //     }
-    
- 
     
 //     if (href === '/authorize/deal-management') {
 //       return currentPath === '/authorize/deal-management';
 //     }
 //     if (href === '/authorize/review-management') {
-//   return currentPath === '/authorize/review-management';
-// }
-// if (href === '/authorize/video-management') {
-//   return currentPath === '/authorize/video-management';
-// }
+//       return currentPath === '/authorize/review-management';
+//     }
+//     if (href === '/authorize/sale-banner') {
+//       return currentPath === '/authorize/sale-banner';
+//     }
     
 //     if (href === '/authorize/trust-results-management') {
 //       return currentPath === '/authorize/trust-results-management';
 //     }
 
-    
 //     if (href === '/authorize/platform-sales') {
-//   return currentPath === '/authorize/platform-sales' ||
-//          currentPath.startsWith('/authorize/platform-sales/');
-// }
+//       return currentPath === '/authorize/platform-sales' ||
+//              currentPath.startsWith('/authorize/platform-sales/');
+//     }
     
-    
-//     // Settings
 //     if (href === '/authorize/settings') {
 //       return currentPath === '/authorize/settings' || currentPath.startsWith('/authorize/settings/');
 //     }
@@ -257,7 +254,6 @@
 //       return currentPath === '/authorize/support';
 //     }
     
-//     // Website Layout children
 //     if (href === '/authorize/navbar-management') {
 //       return currentPath === '/authorize/navbar-management';
 //     }
@@ -269,7 +265,7 @@
 //     if (href === '/authorize/terms-management') {
 //       return currentPath === '/authorize/terms-management';
 //     }
-//       if (href === '/authorize/why-choose-us-management') {
+//     if (href === '/authorize/why-choose-us-management') {
 //       return currentPath === '/authorize/why-choose-us-management';
 //     }
     
@@ -286,25 +282,24 @@
 //     }
 
 //     if (href === '/authorize/duplicate-customer') {
-//   return currentPath === '/authorize/duplicate-customer' ||
-//          currentPath.startsWith('/authorize/duplicate-customer/');
-// }
+//       return currentPath === '/authorize/duplicate-customer' ||
+//              currentPath.startsWith('/authorize/duplicate-customer/');
+//     }
 
-// if (href === '/authorize/stock-alert') {
-//   return currentPath === '/authorize/stock-alert' ||
-//          currentPath.startsWith('/authorize/stock-alert/');
-// }
+//     if (href === '/authorize/stock-alert') {
+//       return currentPath === '/authorize/stock-alert' ||
+//              currentPath.startsWith('/authorize/stock-alert/');
+//     }
 
-// if (href === '/authorize/showroom-pos') {
-//   return currentPath === '/authorize/showroom-pos' ||
-//          currentPath.startsWith('/authorize/showroom-pos/');
-// }
+//     if (href === '/authorize/showroom-pos') {
+//       return currentPath === '/authorize/showroom-pos' ||
+//              currentPath.startsWith('/authorize/showroom-pos/');
+//     }
     
-//     // Manage Reviews
 //     if (href === '/authorize/manage-reviews') {
 //       return currentPath === '/authorize/manage-reviews';
 //     } 
-//      if (href === '/authorize/product-cost') {
+//     if (href === '/authorize/product-cost') {
 //       return currentPath === '/authorize/product-cost';
 //     } 
 //     if (href === '/authorize/media-library') {
@@ -320,12 +315,10 @@
 //     return false;
 //   }, [pathname, normalizePath]);
 
-//   // Check if any child route is active
 //   const isChildActive = useCallback((childHrefs) => {
 //     return childHrefs.some(href => isActive(href));
 //   }, [isActive]);
 
-//   // Check if user can access a menu item
 //   const canAccessMenuItem = useCallback((menuItem) => {
 //     if (userRole === 'super_admin') return true;
     
@@ -350,58 +343,63 @@
 //       'showroom_pos': 'showroom_pos',
 //     };
     
+//     const normalizedDashboardAccess = dashboardAccess.map(key => {
+//       if (key === 'achievement_management') return 'review_management';
+//       if (key === 'video_management') return 'sale_banner_management';
+//       return key;
+//     });
+
 //     if (typeof menuItem === 'string') {
 //       const newKey = oldToNewKeyMap[menuItem] || menuItem;
-//       return dashboardAccess.includes(newKey) || dashboardAccess.includes(menuItem);
+//       return normalizedDashboardAccess.includes(newKey) || normalizedDashboardAccess.includes(menuItem);
 //     }
     
 //     if (menuItem.children) {
 //       return menuItem.children.some(child => {
 //         const newKey = oldToNewKeyMap[child.accessKey] || child.accessKey;
-//         return dashboardAccess.includes(newKey) || dashboardAccess.includes(child.accessKey);
+//         return normalizedDashboardAccess.includes(newKey) || normalizedDashboardAccess.includes(child.accessKey);
 //       });
 //     }
     
 //     if (menuItem.accessKey) {
 //       const newKey = oldToNewKeyMap[menuItem.accessKey] || menuItem.accessKey;
-//       return dashboardAccess.includes(newKey) || dashboardAccess.includes(menuItem.accessKey);
+//       return normalizedDashboardAccess.includes(newKey) || normalizedDashboardAccess.includes(menuItem.accessKey);
 //     }
     
 //     return false;
 //   }, [userRole, dashboardAccess]);
 
-//   // Get role display name and icon - Updated colors
+//   // Role info — Red/Black palette
 //   const getRoleInfo = useCallback((role) => {
 //     const roleMap = {
 //       super_admin: { 
 //         name: 'Super Administrator', 
 //         icon: ShieldCheck,
-//         color: 'from-[#8B9D83] to-[#6b7d63]',
-//         badgeColor: 'bg-[#8B9D83]/20 text-[#8B9D83] border-[#8B9D83]/30'
+//         color: 'from-[#a81428] to-[#CF1B34]',
+//         badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
 //       },
 //       admin: { 
 //         name: 'Administrator', 
 //         icon: UsersRound,
-//         color: 'from-[#8B9D83] to-[#6b7d63]',
-//         badgeColor: 'bg-[#8B9D83]/20 text-[#8B9D83] border-[#8B9D83]/30'
+//         color: 'from-[#a81428] to-[#CF1B34]',
+//         badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
 //       },
 //       moderator: { 
 //         name: 'Moderator', 
 //         icon: Shield,
-//         color: 'from-[#8B9D83] to-[#6b7d63]',
-//         badgeColor: 'bg-[#8B9D83]/20 text-[#8B9D83] border-[#8B9D83]/30'
+//         color: 'from-[#a81428] to-[#CF1B34]',
+//         badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
 //       },
 //       call_center_agent: { 
 //         name: 'Call Center Agent', 
 //         icon: Headphones,
-//         color: 'from-[#8B9D83] to-[#6b7d63]',
-//         badgeColor: 'bg-[#8B9D83]/20 text-[#8B9D83] border-[#8B9D83]/30'
+//         color: 'from-[#a81428] to-[#CF1B34]',
+//         badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
 //       }
 //     };
 //     return roleMap[role] || roleMap.admin;
 //   }, []);
 
-//   // Navigation items - MEMOIZED (same as before)
 //   const navigationItems = useMemo(() => [
 //     { 
 //       name: 'Dashboard', 
@@ -491,18 +489,16 @@
 //         },
 //         { 
 //           name: 'All Barcodes',
-//            href: '/authorize/barcodes', 
-//            icon: QrCode,
-//            accessKey: 'all_barcodes'
-           
-//            },
-//     { 
-//       name: ' Barcodes Scan',
-//        href: '/authorize/barcode-scanner', 
-//        icon: ScanBarcode,
-// accessKey: 'barcode_scanner'
-//       },
-
+//           href: '/authorize/barcodes', 
+//           icon: QrCode,
+//           accessKey: 'all_barcodes'
+//         },
+//         { 
+//           name: ' Barcodes Scan',
+//           href: '/authorize/barcode-scanner', 
+//           icon: ScanBarcode,
+//           accessKey: 'barcode_scanner'
+//         },
 //         { 
 //           name: 'Manage Brands', 
 //           href: '/authorize/brand-management', 
@@ -535,8 +531,6 @@
 //           icon: PanelTop,
 //           accessKey: 'create_banner'
 //         },
-     
-       
 //         {
 //           name: 'Deal Management',
 //           href: '/authorize/deal-management',
@@ -544,24 +538,17 @@
 //           accessKey: 'deal_management'
 //         },
 //         {
-//   name: 'Video Management',
-//   href: '/authorize/video-management',
-//   icon: Video,  // import Video from 'lucide-react'
-//   accessKey: 'video_management'
-// },
+//           name: 'Sale Banner Management',
+//           href: '/authorize/sale-banner',
+//           icon: Video,
+//           accessKey: 'sale_banner_management'
+//         },
 //         {
-//   name: 'Review Management',
-//   href: '/authorize/review-management',
-//   icon: Award,  // import Award from 'lucide-react'
-//   accessKey: 'review_management'
-// },
-
-//         // {
-//         //   name: 'Trust Results',
-//         //   href: '/authorize/trust-results-management',
-//         //   icon: ShieldCheck,
-//         //   accessKey: 'trust_results_management'
-//         // },
+//           name: 'Review Management',
+//           href: '/authorize/review-management',
+//           icon: Award,
+//           accessKey: 'review_management'
+//         },
 //         { 
 //           name: 'Manage Homepage', 
 //           href: '/authorize/homepage-management', 
@@ -600,8 +587,7 @@
 //         }
 //       ]
 //     },
-
-//         {
+//     {
 //       name: 'Inventory',
 //       isGroup: true,
 //       accessKey: 'inventory',
@@ -613,38 +599,36 @@
 //           icon: RotateCcw,
 //           accessKey: 'returned_items'
 //         },
-//             {
-//   name: 'Stock Alert',
-//   href: '/authorize/stock-alert',
-//   icon: TriangleAlert,   // or AlertTriangle if you import it
-//   accessKey: 'stock_alert',
-// },
-
-//          {
+//         {
+//           name: 'Stock Alert',
+//           href: '/authorize/stock-alert',
+//           icon: TriangleAlert,
+//           accessKey: 'stock_alert',
+//         },
+//         {
 //           name: 'Restock Item',
 //           href: '/authorize/restock',
 //           icon: PackagePlus,
 //           accessKey: 'restock'
 //         },
-//          {
-//       name: 'Duplicate Customer',
-//       href: '/authorize/duplicate-customer',
-//       icon: CopyCheck,   // or Users from lucide-react
-//       accessKey: 'duplicate_customer'
-//     },
-//       {
-//       name: 'Platform Sale Details',
-//       href: '/authorize/platform-sales',
-//       icon: BadgeDollarSign,
-//       accessKey: 'platform_sales'
-//     },
-//           {
-//   name: 'Showroom POS',
-//   href: '/authorize/showroom-pos',
-//   icon: ScanBarcode,     // already imported
-//   accessKey: 'showroom_pos',
-// },
-
+//         {
+//           name: 'Duplicate Customer',
+//           href: '/authorize/duplicate-customer',
+//           icon: CopyCheck,
+//           accessKey: 'duplicate_customer'
+//         },
+//         {
+//           name: 'Platform Sale Details',
+//           href: '/authorize/platform-sales',
+//           icon: BadgeDollarSign,
+//           accessKey: 'platform_sales'
+//         },
+//         {
+//           name: 'Showroom POS',
+//           href: '/authorize/showroom-pos',
+//           icon: ScanBarcode,
+//           accessKey: 'showroom_pos',
+//         },
 //       ]
 //     },
 //     {
@@ -667,17 +651,13 @@
 //         }
 //       ]
 //     },
- 
-
-//  { 
+//     { 
 //       name: 'Manage Courses', 
 //       href: '/authorize/courses', 
 //       icon: BookOpen,
 //       accessKey: 'manage_courses'
 //     },
-
-
-//      { 
+//     { 
 //       name: 'Manage Coupon', 
 //       href: '/authorize/coupon', 
 //       icon: TicketPercent,
@@ -719,7 +699,6 @@
 //           icon: ShieldCheck,
 //           accessKey: 'role_management'
 //         },
-  
 //       ]
 //     },
 //     { 
@@ -734,12 +713,6 @@
 //       icon: Images,
 //       accessKey: 'media_library'
 //     },
-//     // {
-//     //   name: 'Chat FAQ',
-//     //   href: '/authorize/faq',
-//     //   icon: MessageCircle,
-//     //   accessKey: 'manage_faq'
-//     // },
 //     { 
 //       name: 'Email Settings', 
 //       href: '/authorize/email-settings', 
@@ -754,7 +727,6 @@
 //     }
 //   ], []);
 
-//   // Filter navigation based on user role and permissions - MEMOIZED
 //   const filteredNavigation = useMemo(() => {
 //     return navigationItems.filter(item => {
 //       if (item.isGroup) {
@@ -764,14 +736,12 @@
 //     });
 //   }, [navigationItems, canAccessMenuItem]);
 
-//   // Check if any child in group is active
 //   const getGroupActiveState = useCallback((group) => {
 //     if (!group.isGroup) return false;
 //     const childHrefs = group.children.map(child => child.href);
 //     return isChildActive(childHrefs);
 //   }, [isChildActive]);
 
-//   // Navigation click handler
 //   const handleNavigation = useCallback((href, e) => {
 //     if (e) {
 //       e.preventDefault();
@@ -835,7 +805,6 @@
 //     }
 //   }, [router]);
 
-//   // Fetch updated user data periodically or on route change
 //   useEffect(() => {
 //     const fetchUserData = async () => {
 //       try {
@@ -872,7 +841,6 @@
 //     router.push('/login');
 //   }, [router]);
 
-//   // Route watcher
 //   useEffect(() => {
 //     const fixRoute = () => {
 //       const currentPath = window.location.pathname;
@@ -899,10 +867,10 @@
 
 //   if (isLoading) {
 //     return (
-//       <div className="min-h-screen flex items-center justify-center bg-[#f8f7f2]">
+//       <div className="min-h-screen flex items-center justify-center bg-[#fdfdfd]">
 //         <div className="text-center">
-//           <div className="w-16 h-16 border-4 border-[#8B9D83] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-//           <p className="text-[#53645a] font-medium">Loading...</p>
+//           <div className="w-16 h-16 border-4 border-[#CF1B34] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+//           <p className="text-[#6b6b6b] font-medium">Loading...</p>
 //         </div>
 //       </div>
 //     );
@@ -917,15 +885,14 @@
 //           margin: 0 !important;
 //           padding: 0 !important;
 //           overflow-x: hidden;
-//           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+//           font-family: 'Raleway', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 //         }
 //         * {
 //           box-sizing: border-box;
 //         }
 //       `}</style>
       
-//       <div className="min-h-screen bg-[#f8f7f2]" style={{ margin: 0, padding: 0 }}>
-//         {/* Mobile sidebar backdrop */}
+//       <div className="min-h-screen bg-[#fdfdfd]" style={{ margin: 0, padding: 0 }}>
 //         {sidebarOpen && (
 //           <div 
 //             className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"
@@ -933,46 +900,44 @@
 //           />
 //         )}
 
-//         {/* Sidebar - Green theme */}
-//         <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl border-r border-[#c5d5be]/40 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+//         {/* Sidebar - White + Red */}
+//         <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl border-r border-[#e6e6e6] transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
 //           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
 //         }`}>
-//           {/* Sidebar header with dynamic logo */}
-//           <div className="h-20 flex items-center justify-center px-6 border-b border-[#c5d5be]/40 bg-white">
+//           <div className="h-20 flex items-center justify-center px-6 border-b border-[#e6e6e6] bg-white">
 //             <DynamicLogo 
 //               className="justify-center"
-//               textClassName="text-xl font-bold text-[#263b32]"
-//               iconClassName="w-8 h-8 text-[#8B9D83]"
+//               textClassName="text-xl font-bold text-[#1a1a1a]"
+//               iconClassName="w-8 h-8 text-[#CF1B34]"
 //               linkClassName="justify-center"
 //             />
 //           </div>
 
-//           {/* User info - Green accent */}
 //           {user && (
-//             <div className="px-4 py-4 border-b border-[#c5d5be]/40 bg-[#f0f5ed]">
+//             <div className="px-4 py-4 border-b border-[#e6e6e6] bg-[#fafafa]">
 //               <div className="flex items-center gap-3">
-//                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-lg shadow-lg bg-gradient-to-r from-[#8B9D83] to-[#6b7d63]`}>
+//                 <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-lg shadow-lg bg-gradient-to-r from-[#a81428] to-[#CF1B34]">
 //                   {user.contactPerson?.charAt(0) || user.email?.charAt(0)}
 //                 </div>
 //                 <div className="flex-1 min-w-0">
-//                   <p className="text-sm font-semibold text-[#263b32] truncate">
+//                   <p className="text-sm font-semibold text-[#1a1a1a] truncate">
 //                     {user.contactPerson || 'Admin User'}
 //                   </p>
-//                   <p className="text-xs text-[#53645a] truncate mt-0.5">
+//                   <p className="text-xs text-[#6b6b6b] truncate mt-0.5">
 //                     {user.email}
 //                   </p>
 //                   <div className="flex items-center gap-1.5 mt-1.5">
 //                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${roleInfo.badgeColor}`}>
 //                       {roleInfo.name}
 //                     </span>
-//                     <roleInfo.icon className="w-3 h-3 text-[#8B9D83] ml-1" />
+//                     <roleInfo.icon className="w-3 h-3 text-[#CF1B34] ml-1" />
 //                   </div>
 //                 </div>
 //               </div>
 //             </div>
 //           )}
 
-//           {/* Navigation - Green active state */}
+//           {/* Navigation */}
 //           <nav className="px-3 py-4 h-[calc(100vh-11rem)] overflow-y-auto pb-24 custom-scroll">
 //             <div className="space-y-0.5">
 //               {filteredNavigation.map((item, index) => {
@@ -988,7 +953,6 @@
                   
 //                   return (
 //                     <div key={item.name} className="mb-1">
-//                       {/* Parent Group Button - Green accent */}
 //                       <button
 //                         onClick={(e) => {
 //                           e.stopPropagation();
@@ -996,31 +960,30 @@
 //                         }}
 //                         className={`flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
 //                           isGroupActive
-//                             ? 'bg-gradient-to-r from-[#8B9D83] to-[#6b7d63] text-white shadow-md shadow-[#8B9D83]/20'
-//                             : 'text-[#263b32] hover:bg-[#c5d5be]/30'
+//                             ? 'bg-gradient-to-r from-[#a81428] to-[#CF1B34] text-white shadow-md shadow-[#CF1B34]/20'
+//                             : 'text-[#1a1a1a] hover:bg-[#faf0f1]'
 //                         }`}
 //                       >
 //                         <div className="flex items-center gap-3">
 //                           <item.icon className={`w-5 h-5 ${
-//                             isGroupActive ? 'text-white' : 'text-[#8B9D83]'
+//                             isGroupActive ? 'text-white' : 'text-[#CF1B34]'
 //                           }`} />
 //                           <span className={isGroupActive ? 'text-white font-semibold' : ''}>{item.name}</span>
 //                           {isGroupActive && (
-//                             <span className="ml-auto text-xs bg-white text-[#8B9D83] px-2 py-0.5 rounded-full">
+//                             <span className="ml-auto text-xs bg-white text-[#CF1B34] px-2 py-0.5 rounded-full">
 //                               {filteredChildren.length}
 //                             </span>
 //                           )}
 //                         </div>
 //                         {isExpanded ? (
-//                           <ChevronUp className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#8B9D83]'}`} />
+//                           <ChevronUp className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#CF1B34]'}`} />
 //                         ) : (
-//                           <ChevronDown className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#8B9D83]'}`} />
+//                           <ChevronDown className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#CF1B34]'}`} />
 //                         )}
 //                       </button>
 
-//                       {/* Sub-menu items - Green border */}
 //                       {isExpanded && (
-//                         <div className="ml-4 mt-2 space-y-1 border-l-2 border-[#c5d5be]/50 pl-3">
+//                         <div className="ml-4 mt-2 space-y-1 border-l-2 border-[#f5dcdf] pl-3">
 //                           {filteredChildren.map((child) => {
 //                             const active = isActive(child.href);
 //                             return (
@@ -1029,12 +992,12 @@
 //                                 onClick={(e) => handleNavigation(child.href, e)}
 //                                 className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 cursor-pointer ${
 //                                   active
-//                                     ? 'bg-gradient-to-r from-[#8B9D83] to-[#6b7d63] text-white shadow-md shadow-[#8B9D83]/20'
-//                                     : 'text-[#263b32] hover:bg-[#c5d5be]/30'
+//                                     ? 'bg-gradient-to-r from-[#a81428] to-[#CF1B34] text-white shadow-md shadow-[#CF1B34]/20'
+//                                     : 'text-[#1a1a1a] hover:bg-[#faf0f1]'
 //                                 }`}
 //                               >
 //                                 <child.icon className={`w-4 h-4 ${
-//                                   active ? 'text-white' : 'text-[#8B9D83]'
+//                                   active ? 'text-white' : 'text-[#CF1B34]'
 //                                 }`} />
 //                                 <span>{child.name}</span>
 //                                 {active && <ChevronRight className="w-3 h-3 ml-auto text-white" />}
@@ -1047,7 +1010,6 @@
 //                   );
 //                 }
                 
-//                 // Regular menu item - Green active
 //                 const active = isActive(item.href);
 //                 return (
 //                   <div
@@ -1055,13 +1017,13 @@
 //                     onClick={(e) => handleNavigation(item.href, e)}
 //                     className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 cursor-pointer ${
 //                       active
-//                         ? 'bg-gradient-to-r from-[#8B9D83] to-[#6b7d63] text-white shadow-md shadow-[#8B9D83]/20'
-//                         : 'text-[#263b32] hover:bg-[#c5d5be]/30'
+//                         ? 'bg-gradient-to-r from-[#a81428] to-[#CF1B34] text-white shadow-md shadow-[#CF1B34]/20'
+//                         : 'text-[#1a1a1a] hover:bg-[#faf0f1]'
 //                     }`}
 //                   >
 //                     <div className="flex items-center gap-3">
 //                       <item.icon className={`w-5 h-5 ${
-//                         active ? 'text-white' : 'text-[#8B9D83]'
+//                         active ? 'text-white' : 'text-[#CF1B34]'
 //                       }`} />
 //                       <span>{item.name}</span>
 //                     </div>
@@ -1072,14 +1034,14 @@
 //             </div>
 //           </nav>
 
-//           {/* Logout button - Green accent */}
-//           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-[#c5d5be]/40 bg-white">
+//           {/* Logout */}
+//           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-[#e6e6e6] bg-white">
 //             <button
 //               onClick={logout}
-//               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[#263b32] rounded-xl hover:bg-[#c5d5be]/30 hover:text-[#8B9D83] w-full transition-all group"
+//               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[#1a1a1a] rounded-xl hover:bg-[#faf0f1] hover:text-[#CF1B34] w-full transition-all group"
 //             >
-//               <div className="w-8 h-8 rounded-lg bg-[#c5d5be]/20 group-hover:bg-[#c5d5be]/50 flex items-center justify-center">
-//                 <LogOut className="w-4 h-4 text-[#8B9D83] group-hover:text-[#8B9D83]" />
+//               <div className="w-8 h-8 rounded-lg bg-[#faf0f1] group-hover:bg-[#f5dcdf] flex items-center justify-center">
+//                 <LogOut className="w-4 h-4 text-[#CF1B34]" />
 //               </div>
 //               <span>Logout</span>
 //             </button>
@@ -1088,37 +1050,32 @@
 
 //         {/* Main content */}
 //         <div className="lg:ml-72 min-h-screen -mt-16">
-//           {/* Top header - White with green accents */}
-//           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#c5d5be]/40 shadow-sm" style={{ margin: 0 }}>
+//           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e6e6e6] shadow-sm" style={{ margin: 0 }}>
 //             <div className="px-4 sm:px-6 lg:px-8" style={{ margin: 0 }}>
 //               <div className="flex items-center justify-between h-20" style={{ margin: 0 }}>
-//                 {/* Left section */}
 //                 <div className="flex items-center gap-3">
 //                   <button
 //                     onClick={() => setSidebarOpen(true)}
-//                     className="lg:hidden w-10 h-10 rounded-lg bg-[#c5d5be]/20 flex items-center justify-center text-[#8B9D83] hover:bg-[#c5d5be]/40 transition-colors"
+//                     className="lg:hidden w-10 h-10 rounded-lg bg-[#faf0f1] flex items-center justify-center text-[#CF1B34] hover:bg-[#f5dcdf] transition-colors"
 //                   >
 //                     <Menu className="w-5 h-5" />
 //                   </button>
                   
-//                   {/* Dynamic Logo in header */}
 //                   <div className="lg:hidden">
 //                     <DynamicLogo 
-//                       textClassName="text-lg font-bold text-[#263b32]"
-//                       iconClassName="w-6 h-6 text-[#8B9D83]"
+//                       textClassName="text-lg font-bold text-[#1a1a1a]"
+//                       iconClassName="w-6 h-6 text-[#CF1B34]"
 //                     />
 //                   </div>
                   
-//                   {/* Welcome Message */}
 //                   {user && (
 //                     <div className="hidden lg:flex items-center gap-2">
-//                       <span className="text-lg md:text-2xl font-light text-[#263b32]">Welcome back,</span>
-//                       <span className="text-lg md:text-2xl font-medium text-[#8B9D83]">
+//                       <span className="text-lg md:text-2xl font-light text-[#1a1a1a]">Welcome back,</span>
+//                       <span className="text-lg md:text-2xl font-medium text-[#CF1B34]">
 //                         {user.contactPerson || 'Admin'}
 //                       </span>
-//                       <Sparkles className="w-5 h-5 text-[#8B9D83] hidden md:block" />
+//                       <Sparkles className="w-5 h-5 text-[#CF1B34] hidden md:block" />
                       
-//                       {/* Role badge in header - Green accent */}
 //                       <span className={`ml-2 text-xs font-medium px-2 py-1 rounded-full border ${roleInfo.badgeColor} hidden md:inline-flex items-center gap-1`}>
 //                         <roleInfo.icon className="w-3 h-3" />
 //                         {roleInfo.name}
@@ -1127,49 +1084,46 @@
 //                   )}
 //                 </div>
 
-//                 {/* Right section */}
 //                 <div className="flex items-center gap-3">
 //                   <Link 
 //                     href="/" 
-//                     className="w-10 h-10 rounded-lg bg-[#c5d5be]/20 flex items-center justify-center text-[#8B9D83] hover:bg-[#c5d5be]/40 transition-colors group"
+//                     className="w-10 h-10 rounded-lg bg-[#faf0f1] flex items-center justify-center text-[#CF1B34] hover:bg-[#f5dcdf] transition-colors group"
 //                     title="Go to Homepage"
 //                   >
 //                     <Store className="w-5 h-5 group-hover:scale-110 transition-transform" />
 //                   </Link>
 
-//                   {/* User Dropdown - Green accent */}
 //                   {user && (
 //                     <div className="relative">
 //                       <button
 //                         onClick={() => setUserMenuOpen(!userMenuOpen)}
-//                         className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-lg hover:bg-[#c5d5be]/20 transition-colors"
+//                         className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-lg hover:bg-[#faf0f1] transition-colors"
 //                       >
 //                         <div className="text-right hidden md:block">
-//                           <p className="text-sm font-medium text-[#263b32]">{user.contactPerson || 'Admin'}</p>
-//                           <p className="text-xs text-[#53645a]">{user.email}</p>
+//                           <p className="text-sm font-medium text-[#1a1a1a]">{user.contactPerson || 'Admin'}</p>
+//                           <p className="text-xs text-[#6b6b6b]">{user.email}</p>
 //                         </div>
-//                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-gradient-to-r from-[#8B9D83] to-[#6b7d63] shadow-md shadow-[#8B9D83]/20`}>
+//                         <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-gradient-to-r from-[#a81428] to-[#CF1B34] shadow-md shadow-[#CF1B34]/20">
 //                           {user.contactPerson?.charAt(0) || user.email?.charAt(0)}
 //                         </div>
-//                         <ChevronDown className={`w-4 h-4 text-[#8B9D83] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+//                         <ChevronDown className={`w-4 h-4 text-[#CF1B34] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
 //                       </button>
 
-//                       {/* Dropdown Menu - Green accent */}
 //                       {userMenuOpen && (
 //                         <>
 //                           <div 
 //                             className="fixed inset-0 z-40"
 //                             onClick={() => setUserMenuOpen(false)}
 //                           />
-//                           <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-[#c5d5be]/40 py-2 z-50">
-//                             <div className={`px-4 py-3 border-b border-[#c5d5be]/40 bg-[#f0f5ed] rounded-t-2xl`}>
-//                               <p className="text-sm font-semibold text-[#263b32]">{user.contactPerson || 'Admin'}</p>
-//                               <p className="text-xs text-[#53645a] truncate mt-0.5">{user.email}</p>
+//                           <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-[#e6e6e6] py-2 z-50">
+//                             <div className="px-4 py-3 border-b border-[#e6e6e6] bg-[#fafafa] rounded-t-2xl">
+//                               <p className="text-sm font-semibold text-[#1a1a1a]">{user.contactPerson || 'Admin'}</p>
+//                               <p className="text-xs text-[#6b6b6b] truncate mt-0.5">{user.email}</p>
 //                               <div className="flex items-center gap-2 mt-2">
 //                                 <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${roleInfo.badgeColor}`}>
 //                                   {roleInfo.name}
 //                                 </span>
-//                                 <Sparkles className="w-3 h-3 text-[#8B9D83]" />
+//                                 <Sparkles className="w-3 h-3 text-[#CF1B34]" />
 //                               </div>
 //                             </div>
                             
@@ -1179,9 +1133,9 @@
 //                                   setUserMenuOpen(false);
 //                                   handleNavigation('/authorize/role-management', e);
 //                                 }}
-//                                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#263b32] hover:bg-[#c5d5be]/20 transition-colors cursor-pointer"
+//                                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#faf0f1] transition-colors cursor-pointer"
 //                               >
-//                                 <ShieldCheck className="w-4 h-4 text-[#8B9D83]" />
+//                                 <ShieldCheck className="w-4 h-4 text-[#CF1B34]" />
 //                                 <span>Role Management</span>
 //                               </div>
 //                             )}
@@ -1191,9 +1145,9 @@
 //                                 setUserMenuOpen(false);
 //                                 handleNavigation('/authorize/settings', e);
 //                               }}
-//                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#263b32] hover:bg-[#c5d5be]/20 transition-colors cursor-pointer"
+//                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#faf0f1] transition-colors cursor-pointer"
 //                             >
-//                               <Settings className="w-4 h-4 text-[#8B9D83]" />
+//                               <Settings className="w-4 h-4 text-[#CF1B34]" />
 //                               <span>Settings</span>
 //                             </div>
                             
@@ -1202,7 +1156,7 @@
 //                                 setUserMenuOpen(false);
 //                                 logout();
 //                               }}
-//                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors w-full text-left border-t border-[#c5d5be]/40 mt-1 pt-2 rounded-b-2xl"
+//                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#CF1B34] hover:bg-[#faf0f1] transition-colors w-full text-left border-t border-[#e6e6e6] mt-1 pt-2 rounded-b-2xl"
 //                             >
 //                               <LogOut className="w-4 h-4" />
 //                               <span>Logout</span>
@@ -1217,14 +1171,12 @@
 //             </div>
 //           </header>
 
-//           {/* Page content */}
 //           <main className="" style={{ margin: 0, padding: 0 }}>
 //             {children}
 //           </main>
 //         </div>
 //       </div>
 
-//       {/* Custom scrollbar styles - Green */}
 //       <style jsx>{`
 //         .custom-scroll::-webkit-scrollbar {
 //           width: 5px;
@@ -1234,17 +1186,16 @@
 //           border-radius: 10px;
 //         }
 //         .custom-scroll::-webkit-scrollbar-thumb {
-//           background: linear-gradient(to bottom, #8B9D83, #6b7d63);
+//           background: linear-gradient(to bottom, #CF1B34, #a81428);
 //           border-radius: 10px;
 //         }
 //         .custom-scroll::-webkit-scrollbar-thumb:hover {
-//           background: linear-gradient(to bottom, #7a8c72, #5a6b53);
+//           background: linear-gradient(to bottom, #a81428, #8a0f1f);
 //         }
 //       `}</style>
 //     </>
 //   );
 // }
-
 
 
 'use client';
@@ -1476,8 +1427,8 @@ export default function AuthorizeLayout({ children }) {
     if (href === '/authorize/review-management') {
       return currentPath === '/authorize/review-management';
     }
-    if (href === '/authorize/video-management') {
-      return currentPath === '/authorize/video-management';
+    if (href === '/authorize/sale-banner') {
+      return currentPath === '/authorize/sale-banner';
     }
     
     if (href === '/authorize/trust-results-management') {
@@ -1590,9 +1541,11 @@ export default function AuthorizeLayout({ children }) {
       'showroom_pos': 'showroom_pos',
     };
     
-    const normalizedDashboardAccess = dashboardAccess.map(key =>
-      key === 'achievement_management' ? 'review_management' : key
-    );
+    const normalizedDashboardAccess = dashboardAccess.map(key => {
+      if (key === 'achievement_management') return 'review_management';
+      if (key === 'video_management') return 'sale_banner_management';
+      return key;
+    });
 
     if (typeof menuItem === 'string') {
       const newKey = oldToNewKeyMap[menuItem] || menuItem;
@@ -1614,32 +1567,32 @@ export default function AuthorizeLayout({ children }) {
     return false;
   }, [userRole, dashboardAccess]);
 
-  // Role info — Red/Black palette
+  // Role info — ToyMart blue palette
   const getRoleInfo = useCallback((role) => {
     const roleMap = {
       super_admin: { 
         name: 'Super Administrator', 
         icon: ShieldCheck,
-        color: 'from-[#a81428] to-[#CF1B34]',
-        badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
+        color: 'from-[#2662a0] to-[#3279B7]',
+        badgeColor: 'bg-[#eaf3fb] text-[#3279B7] border-[#3279B7]/30'
       },
       admin: { 
         name: 'Administrator', 
         icon: UsersRound,
-        color: 'from-[#a81428] to-[#CF1B34]',
-        badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
+        color: 'from-[#2662a0] to-[#3279B7]',
+        badgeColor: 'bg-[#eaf3fb] text-[#3279B7] border-[#3279B7]/30'
       },
       moderator: { 
         name: 'Moderator', 
         icon: Shield,
-        color: 'from-[#a81428] to-[#CF1B34]',
-        badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
+        color: 'from-[#2662a0] to-[#3279B7]',
+        badgeColor: 'bg-[#eaf3fb] text-[#3279B7] border-[#3279B7]/30'
       },
       call_center_agent: { 
         name: 'Call Center Agent', 
         icon: Headphones,
-        color: 'from-[#a81428] to-[#CF1B34]',
-        badgeColor: 'bg-[#faf0f1] text-[#CF1B34] border-[#CF1B34]/30'
+        color: 'from-[#2662a0] to-[#3279B7]',
+        badgeColor: 'bg-[#eaf3fb] text-[#3279B7] border-[#3279B7]/30'
       }
     };
     return roleMap[role] || roleMap.admin;
@@ -1783,10 +1736,10 @@ export default function AuthorizeLayout({ children }) {
           accessKey: 'deal_management'
         },
         {
-          name: 'Video Management',
-          href: '/authorize/video-management',
+          name: 'Sale Banner Management',
+          href: '/authorize/sale-banner',
           icon: Video,
-          accessKey: 'video_management'
+          accessKey: 'sale_banner_management'
         },
         {
           name: 'Review Management',
@@ -2114,7 +2067,7 @@ export default function AuthorizeLayout({ children }) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#fdfdfd]">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#CF1B34] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-[#3279B7] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-[#6b6b6b] font-medium">Loading...</p>
         </div>
       </div>
@@ -2145,7 +2098,7 @@ export default function AuthorizeLayout({ children }) {
           />
         )}
 
-        {/* Sidebar - White + Red */}
+        {/* Sidebar - White + ToyMart Blue */}
         <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl border-r border-[#e6e6e6] transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
@@ -2153,7 +2106,7 @@ export default function AuthorizeLayout({ children }) {
             <DynamicLogo 
               className="justify-center"
               textClassName="text-xl font-bold text-[#1a1a1a]"
-              iconClassName="w-8 h-8 text-[#CF1B34]"
+              iconClassName="w-8 h-8 text-[#3279B7]"
               linkClassName="justify-center"
             />
           </div>
@@ -2161,7 +2114,7 @@ export default function AuthorizeLayout({ children }) {
           {user && (
             <div className="px-4 py-4 border-b border-[#e6e6e6] bg-[#fafafa]">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-lg shadow-lg bg-gradient-to-r from-[#a81428] to-[#CF1B34]">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-lg shadow-lg bg-gradient-to-r from-[#2662a0] to-[#3279B7]">
                   {user.contactPerson?.charAt(0) || user.email?.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -2175,7 +2128,7 @@ export default function AuthorizeLayout({ children }) {
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${roleInfo.badgeColor}`}>
                       {roleInfo.name}
                     </span>
-                    <roleInfo.icon className="w-3 h-3 text-[#CF1B34] ml-1" />
+                    <roleInfo.icon className="w-3 h-3 text-[#3279B7] ml-1" />
                   </div>
                 </div>
               </div>
@@ -2205,30 +2158,30 @@ export default function AuthorizeLayout({ children }) {
                         }}
                         className={`flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                           isGroupActive
-                            ? 'bg-gradient-to-r from-[#a81428] to-[#CF1B34] text-white shadow-md shadow-[#CF1B34]/20'
-                            : 'text-[#1a1a1a] hover:bg-[#faf0f1]'
+                            ? 'bg-gradient-to-r from-[#2662a0] to-[#3279B7] text-white shadow-md shadow-[#3279B7]/20'
+                            : 'text-[#1a1a1a] hover:bg-[#eaf3fb]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <item.icon className={`w-5 h-5 ${
-                            isGroupActive ? 'text-white' : 'text-[#CF1B34]'
+                            isGroupActive ? 'text-white' : 'text-[#3279B7]'
                           }`} />
                           <span className={isGroupActive ? 'text-white font-semibold' : ''}>{item.name}</span>
                           {isGroupActive && (
-                            <span className="ml-auto text-xs bg-white text-[#CF1B34] px-2 py-0.5 rounded-full">
+                            <span className="ml-auto text-xs bg-white text-[#3279B7] px-2 py-0.5 rounded-full">
                               {filteredChildren.length}
                             </span>
                           )}
                         </div>
                         {isExpanded ? (
-                          <ChevronUp className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#CF1B34]'}`} />
+                          <ChevronUp className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#3279B7]'}`} />
                         ) : (
-                          <ChevronDown className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#CF1B34]'}`} />
+                          <ChevronDown className={`w-4 h-4 ${isGroupActive ? 'text-white' : 'text-[#3279B7]'}`} />
                         )}
                       </button>
 
                       {isExpanded && (
-                        <div className="ml-4 mt-2 space-y-1 border-l-2 border-[#f5dcdf] pl-3">
+                        <div className="ml-4 mt-2 space-y-1 border-l-2 border-[#d4e6f5] pl-3">
                           {filteredChildren.map((child) => {
                             const active = isActive(child.href);
                             return (
@@ -2237,12 +2190,12 @@ export default function AuthorizeLayout({ children }) {
                                 onClick={(e) => handleNavigation(child.href, e)}
                                 className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 cursor-pointer ${
                                   active
-                                    ? 'bg-gradient-to-r from-[#a81428] to-[#CF1B34] text-white shadow-md shadow-[#CF1B34]/20'
-                                    : 'text-[#1a1a1a] hover:bg-[#faf0f1]'
+                                    ? 'bg-gradient-to-r from-[#2662a0] to-[#3279B7] text-white shadow-md shadow-[#3279B7]/20'
+                                    : 'text-[#1a1a1a] hover:bg-[#eaf3fb]'
                                 }`}
                               >
                                 <child.icon className={`w-4 h-4 ${
-                                  active ? 'text-white' : 'text-[#CF1B34]'
+                                  active ? 'text-white' : 'text-[#3279B7]'
                                 }`} />
                                 <span>{child.name}</span>
                                 {active && <ChevronRight className="w-3 h-3 ml-auto text-white" />}
@@ -2262,13 +2215,13 @@ export default function AuthorizeLayout({ children }) {
                     onClick={(e) => handleNavigation(item.href, e)}
                     className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 cursor-pointer ${
                       active
-                        ? 'bg-gradient-to-r from-[#a81428] to-[#CF1B34] text-white shadow-md shadow-[#CF1B34]/20'
-                        : 'text-[#1a1a1a] hover:bg-[#faf0f1]'
+                        ? 'bg-gradient-to-r from-[#2662a0] to-[#3279B7] text-white shadow-md shadow-[#3279B7]/20'
+                        : 'text-[#1a1a1a] hover:bg-[#eaf3fb]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <item.icon className={`w-5 h-5 ${
-                        active ? 'text-white' : 'text-[#CF1B34]'
+                        active ? 'text-white' : 'text-[#3279B7]'
                       }`} />
                       <span>{item.name}</span>
                     </div>
@@ -2283,10 +2236,10 @@ export default function AuthorizeLayout({ children }) {
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-[#e6e6e6] bg-white">
             <button
               onClick={logout}
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[#1a1a1a] rounded-xl hover:bg-[#faf0f1] hover:text-[#CF1B34] w-full transition-all group"
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[#1a1a1a] rounded-xl hover:bg-[#eaf3fb] hover:text-[#3279B7] w-full transition-all group"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#faf0f1] group-hover:bg-[#f5dcdf] flex items-center justify-center">
-                <LogOut className="w-4 h-4 text-[#CF1B34]" />
+              <div className="w-8 h-8 rounded-lg bg-[#eaf3fb] group-hover:bg-[#d4e6f5] flex items-center justify-center">
+                <LogOut className="w-4 h-4 text-[#3279B7]" />
               </div>
               <span>Logout</span>
             </button>
@@ -2301,7 +2254,7 @@ export default function AuthorizeLayout({ children }) {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setSidebarOpen(true)}
-                    className="lg:hidden w-10 h-10 rounded-lg bg-[#faf0f1] flex items-center justify-center text-[#CF1B34] hover:bg-[#f5dcdf] transition-colors"
+                    className="lg:hidden w-10 h-10 rounded-lg bg-[#eaf3fb] flex items-center justify-center text-[#3279B7] hover:bg-[#d4e6f5] transition-colors"
                   >
                     <Menu className="w-5 h-5" />
                   </button>
@@ -2309,17 +2262,17 @@ export default function AuthorizeLayout({ children }) {
                   <div className="lg:hidden">
                     <DynamicLogo 
                       textClassName="text-lg font-bold text-[#1a1a1a]"
-                      iconClassName="w-6 h-6 text-[#CF1B34]"
+                      iconClassName="w-6 h-6 text-[#3279B7]"
                     />
                   </div>
                   
                   {user && (
                     <div className="hidden lg:flex items-center gap-2">
                       <span className="text-lg md:text-2xl font-light text-[#1a1a1a]">Welcome back,</span>
-                      <span className="text-lg md:text-2xl font-medium text-[#CF1B34]">
+                      <span className="text-lg md:text-2xl font-medium text-[#3279B7]">
                         {user.contactPerson || 'Admin'}
                       </span>
-                      <Sparkles className="w-5 h-5 text-[#CF1B34] hidden md:block" />
+                      <Sparkles className="w-5 h-5 text-[#3279B7] hidden md:block" />
                       
                       <span className={`ml-2 text-xs font-medium px-2 py-1 rounded-full border ${roleInfo.badgeColor} hidden md:inline-flex items-center gap-1`}>
                         <roleInfo.icon className="w-3 h-3" />
@@ -2332,7 +2285,7 @@ export default function AuthorizeLayout({ children }) {
                 <div className="flex items-center gap-3">
                   <Link 
                     href="/" 
-                    className="w-10 h-10 rounded-lg bg-[#faf0f1] flex items-center justify-center text-[#CF1B34] hover:bg-[#f5dcdf] transition-colors group"
+                    className="w-10 h-10 rounded-lg bg-[#eaf3fb] flex items-center justify-center text-[#3279B7] hover:bg-[#d4e6f5] transition-colors group"
                     title="Go to Homepage"
                   >
                     <Store className="w-5 h-5 group-hover:scale-110 transition-transform" />
@@ -2342,16 +2295,16 @@ export default function AuthorizeLayout({ children }) {
                     <div className="relative">
                       <button
                         onClick={() => setUserMenuOpen(!userMenuOpen)}
-                        className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-lg hover:bg-[#faf0f1] transition-colors"
+                        className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-lg hover:bg-[#eaf3fb] transition-colors"
                       >
                         <div className="text-right hidden md:block">
                           <p className="text-sm font-medium text-[#1a1a1a]">{user.contactPerson || 'Admin'}</p>
                           <p className="text-xs text-[#6b6b6b]">{user.email}</p>
                         </div>
-                        <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-gradient-to-r from-[#a81428] to-[#CF1B34] shadow-md shadow-[#CF1B34]/20">
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-gradient-to-r from-[#2662a0] to-[#3279B7] shadow-md shadow-[#3279B7]/20">
                           {user.contactPerson?.charAt(0) || user.email?.charAt(0)}
                         </div>
-                        <ChevronDown className={`w-4 h-4 text-[#CF1B34] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown className={`w-4 h-4 text-[#3279B7] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                       </button>
 
                       {userMenuOpen && (
@@ -2368,7 +2321,7 @@ export default function AuthorizeLayout({ children }) {
                                 <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${roleInfo.badgeColor}`}>
                                   {roleInfo.name}
                                 </span>
-                                <Sparkles className="w-3 h-3 text-[#CF1B34]" />
+                                <Sparkles className="w-3 h-3 text-[#3279B7]" />
                               </div>
                             </div>
                             
@@ -2378,9 +2331,9 @@ export default function AuthorizeLayout({ children }) {
                                   setUserMenuOpen(false);
                                   handleNavigation('/authorize/role-management', e);
                                 }}
-                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#faf0f1] transition-colors cursor-pointer"
+                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#eaf3fb] transition-colors cursor-pointer"
                               >
-                                <ShieldCheck className="w-4 h-4 text-[#CF1B34]" />
+                                <ShieldCheck className="w-4 h-4 text-[#3279B7]" />
                                 <span>Role Management</span>
                               </div>
                             )}
@@ -2390,9 +2343,9 @@ export default function AuthorizeLayout({ children }) {
                                 setUserMenuOpen(false);
                                 handleNavigation('/authorize/settings', e);
                               }}
-                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#faf0f1] transition-colors cursor-pointer"
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#eaf3fb] transition-colors cursor-pointer"
                             >
-                              <Settings className="w-4 h-4 text-[#CF1B34]" />
+                              <Settings className="w-4 h-4 text-[#3279B7]" />
                               <span>Settings</span>
                             </div>
                             
@@ -2401,7 +2354,7 @@ export default function AuthorizeLayout({ children }) {
                                 setUserMenuOpen(false);
                                 logout();
                               }}
-                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#CF1B34] hover:bg-[#faf0f1] transition-colors w-full text-left border-t border-[#e6e6e6] mt-1 pt-2 rounded-b-2xl"
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#3279B7] hover:bg-[#eaf3fb] transition-colors w-full text-left border-t border-[#e6e6e6] mt-1 pt-2 rounded-b-2xl"
                             >
                               <LogOut className="w-4 h-4" />
                               <span>Logout</span>
@@ -2431,11 +2384,11 @@ export default function AuthorizeLayout({ children }) {
           border-radius: 10px;
         }
         .custom-scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(to bottom, #CF1B34, #a81428);
+          background: linear-gradient(to bottom, #3279B7, #2662a0);
           border-radius: 10px;
         }
         .custom-scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(to bottom, #a81428, #8a0f1f);
+          background: linear-gradient(to bottom, #2662a0, #1d4f85);
         }
       `}</style>
     </>

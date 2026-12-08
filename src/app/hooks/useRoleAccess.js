@@ -26,7 +26,9 @@ export const useRoleAccess = () => {
           const data = await response.json();
           if (data.success) {
             setUserRole(data.data.role);
-            setDashboardAccess(data.data.access || []);
+            setDashboardAccess((data.data.access || []).map(key =>
+              key === 'video_management' ? 'sale_banner_management' : key
+            ));
             setPermissions(data.data.permissions || []);
           }
         }
