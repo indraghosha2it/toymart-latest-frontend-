@@ -1188,6 +1188,7 @@ const PAGE_PERMISSIONS = {
 
   // Reviews
   manageReviews: { key: 'manage_reviews', label: 'Manage Reviews', icon: Star, category: 'Reviews' },
+  manageReviewVideo: { key: 'manage_review_video', label: 'Manage Review Video', icon: Video, category: 'Reviews' },
 
   // ⭐ NEW — Content (Courses + Coupons)
   manageCourses: { key: 'manage_courses', label: 'Manage Courses', icon: BookOpen, category: 'Content' },

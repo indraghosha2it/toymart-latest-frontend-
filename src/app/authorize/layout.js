@@ -1747,6 +1747,12 @@ export default function AuthorizeLayout({ children }) {
           icon: Award,
           accessKey: 'review_management'
         },
+         {
+      name: 'Manage Review Video',
+      href: '/authorize/manage-review-video',
+      icon: Video,
+      accessKey: 'manage_review_video'
+    },
         { 
           name: 'Manage Homepage', 
           href: '/authorize/homepage-management', 
@@ -1867,6 +1873,7 @@ export default function AuthorizeLayout({ children }) {
       icon: Star,
       accessKey: 'manage_reviews'
     },
+   
     {
       name: 'User Management',
       isGroup: true,

@@ -38,6 +38,8 @@
 //   Layers,
 //   Heart,
 //   Users,
+//   FolderOpen,
+//   Video,
 // } from 'lucide-react';
 // import { toast } from 'sonner';
 // import ProtectedRoute from '@/app/components/ProtectedRoute';
@@ -49,24 +51,37 @@
 // const SYSTEM_SECTION_TYPES = [
 //   { value: 'hero', label: 'Hero Banner', icon: LayoutTemplate, deletable: false, hasProducts: false },
 //   { value: 'toy_age', label: 'Toy Age Section', icon: Layers, deletable: false, hasProducts: false },
-//   { value: 'deals', label: 'Deals You Can\'t Miss', icon: Zap, deletable: false, hasProducts: false },
+//   { value: 'deals', label: "Deals You Can't Miss", icon: Zap, deletable: false, hasProducts: false },
 //   { value: 'featured', label: 'Featured Products', icon: Star, deletable: false, hasProducts: false },
 //   { value: 'banner_sale', label: 'Banner Sale', icon: Tag, deletable: false, hasProducts: false },
 //   { value: 'categories', label: 'Collections / Categories', icon: Grid3x3, deletable: false, hasProducts: false },
 //   { value: 'big_sale', label: 'Big Sale', icon: Car, deletable: false, hasProducts: false },
 //   { value: 'reviews', label: 'Reviews Section', icon: Star, deletable: false, hasProducts: false },
+//   { value: 'videos', label: 'Video Section', icon: Video, deletable: false, hasProducts: false },
 // ];
 
-// // Custom section type (deletable, has products)
-// const CUSTOM_SECTION_TYPE = { value: 'custom', label: 'Custom Products', icon: Package, deletable: true, hasProducts: true };
+// // Custom section types (deletable, has products)
+// const CUSTOM_SECTION_TYPE = {
+//   value: 'custom',
+//   label: 'Custom Products (Hand-picked)',
+//   icon: Package,
+//   deletable: true,
+//   hasProducts: true,
+// };
+
+// const CATEGORY_SECTION_TYPE = {
+//   value: 'category',
+//   label: 'Category Products (Auto from Category)',
+//   icon: FolderOpen,
+//   deletable: true,
+//   hasProducts: true,
+// };
 
 // // All section types combined
-// const SECTION_TYPES = [...SYSTEM_SECTION_TYPES, CUSTOM_SECTION_TYPE];
+// const SECTION_TYPES = [...SYSTEM_SECTION_TYPES, CUSTOM_SECTION_TYPE, CATEGORY_SECTION_TYPE];
 
 // // Layout options for custom sections
-// const LAYOUT_OPTIONS = [
-//   { value: 'grid', label: 'Grid', icon: Grid3x3 },
-// ];
+// const LAYOUT_OPTIONS = [{ value: 'grid', label: 'Grid', icon: Grid3x3 }];
 
 // const ITEMS_PER_ROW = [
 //   { value: 2, label: '2 per row' },
@@ -76,7 +91,9 @@
 //   { value: 6, label: '6 per row' },
 // ];
 
-// // Product Search Modal Component - Multiple Select
+// // ============================================================
+// // Product Search Modal - Multiple Select
+// // ============================================================
 // const ProductSearchModal = ({ isOpen, onClose, onSelectProducts, selectedProducts = [] }) => {
 //   const [searchTerm, setSearchTerm] = useState('');
 //   const [products, setProducts] = useState([]);
@@ -88,7 +105,7 @@
 //   useEffect(() => {
 //     if (isOpen) {
 //       fetchAllProducts();
-//       setSelectedProductIds(selectedProducts.map(p => p.productId));
+//       setSelectedProductIds(selectedProducts.map((p) => p.productId));
 //     }
 //   }, [isOpen]);
 
@@ -96,17 +113,12 @@
 //     setIsLoading(true);
 //     try {
 //       const token = localStorage.getItem('token');
-//       const response = await fetch(
-//         `http://localhost:5000/api/products/admin/all?limit=200`,
-//         {
-//           headers: { 'Authorization': `Bearer ${token}` }
-//         }
-//       );
+//       const response = await fetch(`http://localhost:5000/api/products/admin/all?limit=200`, {
+//         headers: { Authorization: `Bearer ${token}` },
+//       });
 //       const data = await response.json();
 //       if (data.success) {
-//         const filtered = data.data.filter(p =>
-//           !selectedProducts.some(sp => sp.productId === p._id)
-//         );
+//         const filtered = data.data.filter((p) => !selectedProducts.some((sp) => sp.productId === p._id));
 //         setAllProducts(filtered);
 //         setProducts(filtered);
 //       } else {
@@ -124,10 +136,11 @@
 //       setProducts(allProducts);
 //       return;
 //     }
-//     const filtered = allProducts.filter(p =>
-//       p.productName.toLowerCase().includes(query.toLowerCase()) ||
-//       p.skuCode?.toLowerCase().includes(query.toLowerCase()) ||
-//       p.brand?.toLowerCase().includes(query.toLowerCase())
+//     const filtered = allProducts.filter(
+//       (p) =>
+//         p.productName.toLowerCase().includes(query.toLowerCase()) ||
+//         p.skuCode?.toLowerCase().includes(query.toLowerCase()) ||
+//         p.brand?.toLowerCase().includes(query.toLowerCase())
 //     );
 //     setProducts(filtered);
 //   };
@@ -143,15 +156,13 @@
 //   }, [searchTerm]);
 
 //   const handleToggleProduct = (productId) => {
-//     setSelectedProductIds(prev =>
-//       prev.includes(productId)
-//         ? prev.filter(id => id !== productId)
-//         : [...prev, productId]
+//     setSelectedProductIds((prev) =>
+//       prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
 //     );
 //   };
 
 //   const handleConfirm = () => {
-//     const selected = products.filter(p => selectedProductIds.includes(p._id));
+//     const selected = products.filter((p) => selectedProductIds.includes(p._id));
 //     if (selected.length > 0) {
 //       onSelectProducts(selected);
 //       onClose();
@@ -216,10 +227,7 @@
 //             <div className="space-y-2">
 //               <div className="flex items-center gap-4 p-2 bg-gray-50 rounded-lg border border-gray-200 mb-3">
 //                 <button
-//                   onClick={() => {
-//                     const allIds = products.map(p => p._id);
-//                     setSelectedProductIds(allIds);
-//                   }}
+//                   onClick={() => setSelectedProductIds(products.map((p) => p._id))}
 //                   className="text-xs text-black hover:text-black font-medium"
 //                 >
 //                   Select All
@@ -247,9 +255,11 @@
 //                   >
 //                     <div className="flex items-center gap-4">
 //                       <div className="flex-shrink-0">
-//                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
-//                           isSelected ? 'border-black bg-black' : 'border-gray-300'
-//                         }`}>
+//                         <div
+//                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+//                             isSelected ? 'border-black bg-black' : 'border-gray-300'
+//                           }`}
+//                         >
 //                           {isSelected && <CheckCircle className="w-3.5 h-3.5 text-white" />}
 //                         </div>
 //                       </div>
@@ -279,9 +289,7 @@
 //                           )}
 //                         </div>
 //                       </div>
-//                       {isSelected && (
-//                         <span className="text-xs text-black font-medium">Selected</span>
-//                       )}
+//                       {isSelected && <span className="text-xs text-black font-medium">Selected</span>}
 //                     </div>
 //                   </div>
 //                 );
@@ -311,10 +319,11 @@
 //   );
 // };
 
+// // ============================================================
 // // Delete Confirmation Modal
+// // ============================================================
 // const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, sectionName }) => {
 //   if (!isOpen) return null;
-
 //   return (
 //     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
 //       <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 border border-red-100">
@@ -347,50 +356,49 @@
 //   );
 // };
 
+// // ============================================================
 // // Section Item Component
-// const SectionItem = ({ section, index, onUpdate, onRemove, onMove }) => {
+// // ============================================================
+// const SectionItem = ({ section, index, onUpdate, onRemove, onMove, categories = [] }) => {
 //   const [isExpanded, setIsExpanded] = useState(false);
 //   const [isProductSearchOpen, setIsProductSearchOpen] = useState(false);
 //   const [selectedProducts, setSelectedProducts] = useState(section.items || []);
 //   const [isDragging, setIsDragging] = useState(false);
+//   const [productDetails, setProductDetails] = useState([]);
 
-//   const sectionType = SECTION_TYPES.find(t => t.value === section.type);
+//   const sectionType = SECTION_TYPES.find((t) => t.value === section.type);
 //   const TypeIcon = sectionType?.icon || Package;
-//   const isSystemSection = SYSTEM_SECTION_TYPES.some(t => t.value === section.type);
+//   const isSystemSection = SYSTEM_SECTION_TYPES.some((t) => t.value === section.type);
 //   const isCustomType = section.type === 'custom';
+//   const isCategoryType = section.type === 'category';
 
+//   // ========== Drag and Drop ==========
 //   const handleDragStart = (e) => {
 //     setIsDragging(true);
 //     e.dataTransfer.effectAllowed = 'move';
 //     e.dataTransfer.setData('text/plain', index.toString());
-//     setTimeout(() => {
-//       e.target.classList.add('opacity-50');
-//     }, 0);
+//     setTimeout(() => e.target.classList.add('opacity-50'), 0);
 //   };
-
 //   const handleDragEnd = (e) => {
 //     setIsDragging(false);
 //     e.target.classList.remove('opacity-50');
 //   };
-
 //   const handleDragOver = (e) => {
 //     e.preventDefault();
 //     e.dataTransfer.dropEffect = 'move';
 //   };
-
 //   const handleDrop = (e) => {
 //     e.preventDefault();
 //     const draggedIndex = parseInt(e.dataTransfer.getData('text/plain'));
-//     if (draggedIndex !== index) {
-//       onMove(draggedIndex, index);
-//     }
+//     if (draggedIndex !== index) onMove(draggedIndex, index);
 //   };
 
+//   // ========== Products (custom type) ==========
 //   const addProducts = (newProducts) => {
 //     const newItems = newProducts.map((product, idx) => ({
 //       id: generateId(),
 //       productId: product._id,
-//       displayOrder: selectedProducts.length + idx
+//       displayOrder: selectedProducts.length + idx,
 //     }));
 //     const updatedItems = [...selectedProducts, ...newItems];
 //     setSelectedProducts(updatedItems);
@@ -399,7 +407,7 @@
 //   };
 
 //   const removeProduct = (itemId) => {
-//     const updatedItems = selectedProducts.filter(item => item.id !== itemId);
+//     const updatedItems = selectedProducts.filter((item) => item.id !== itemId);
 //     setSelectedProducts(updatedItems);
 //     onUpdate(index, { ...section, items: updatedItems });
 //     toast.success('Product removed from section');
@@ -409,7 +417,7 @@
 //     if (itemIndex === 0) return;
 //     const updatedItems = [...selectedProducts];
 //     [updatedItems[itemIndex - 1], updatedItems[itemIndex]] = [updatedItems[itemIndex], updatedItems[itemIndex - 1]];
-//     updatedItems.forEach((item, idx) => item.displayOrder = idx);
+//     updatedItems.forEach((item, idx) => (item.displayOrder = idx));
 //     setSelectedProducts(updatedItems);
 //     onUpdate(index, { ...section, items: updatedItems });
 //   };
@@ -418,51 +426,54 @@
 //     if (itemIndex === selectedProducts.length - 1) return;
 //     const updatedItems = [...selectedProducts];
 //     [updatedItems[itemIndex + 1], updatedItems[itemIndex]] = [updatedItems[itemIndex], updatedItems[itemIndex + 1]];
-//     updatedItems.forEach((item, idx) => item.displayOrder = idx);
+//     updatedItems.forEach((item, idx) => (item.displayOrder = idx));
 //     setSelectedProducts(updatedItems);
 //     onUpdate(index, { ...section, items: updatedItems });
 //   };
 
 //   const toggleSectionStatus = () => {
 //     const newStatus = !section.isActive;
-//     const updatedSection = {
-//       ...section,
-//       isActive: newStatus
-//     };
-//     onUpdate(index, updatedSection);
+//     onUpdate(index, { ...section, isActive: newStatus });
 //     toast.success(`Section "${section.name}" ${newStatus ? 'activated' : 'deactivated'}`);
 //   };
 
-//   const [productDetails, setProductDetails] = useState([]);
-
+//   // Fetch product details for custom sections
 //   useEffect(() => {
 //     const fetchProductDetails = async () => {
 //       if (selectedProducts.length === 0) {
 //         setProductDetails([]);
 //         return;
 //       }
-
 //       try {
 //         const token = localStorage.getItem('token');
-//         const productIds = selectedProducts.map(item => item.productId);
-//         const response = await fetch(
-//           `http://localhost:5000/api/products/admin/all?limit=100`,
-//           {
-//             headers: { 'Authorization': `Bearer ${token}` }
-//           }
-//         );
+//         const productIds = selectedProducts.map((item) => item.productId);
+//         const response = await fetch(`http://localhost:5000/api/products/admin/all?limit=100`, {
+//           headers: { Authorization: `Bearer ${token}` },
+//         });
 //         const data = await response.json();
 //         if (data.success) {
-//           const details = data.data.filter(p => productIds.includes(p._id));
+//           const details = data.data.filter((p) => productIds.includes(p._id));
 //           setProductDetails(details);
 //         }
 //       } catch (error) {
 //         console.error('Error fetching product details:', error);
 //       }
 //     };
-
 //     fetchProductDetails();
 //   }, [selectedProducts]);
+
+//   // When category is selected, auto-set title & name (editable afterward)
+//   const handleCategoryChange = (catId) => {
+//     const cat = categories.find((c) => c._id === catId);
+//     onUpdate(index, {
+//       ...section,
+//       categoryId: catId || null,
+//       // default title = category name (user can edit)
+//       customTitle: cat?.name || '',
+//       name: cat?.name || section.name,
+//       viewAllLink: cat?.slug ? `/products?category=${cat.slug}` : section.viewAllLink || '/products',
+//     });
+//   };
 
 //   return (
 //     <div
@@ -484,11 +495,14 @@
 //         selectedProducts={selectedProducts}
 //       />
 
-//       <div className={`flex items-center justify-between p-4 border-b ${
-//         section.isActive
-//           ? 'bg-gradient-to-r from-blue-500/5 to-black/5 border-blue-500/20'
-//           : 'bg-gray-100 border-gray-200'
-//       }`}>
+//       {/* Header */}
+//       <div
+//         className={`flex items-center justify-between p-4 border-b ${
+//           section.isActive
+//             ? 'bg-gradient-to-r from-blue-500/5 to-black/5 border-blue-500/20'
+//             : 'bg-gray-100 border-gray-200'
+//         }`}
+//       >
 //         <div className="flex items-center gap-3 flex-1 min-w-0">
 //           <div className="flex-shrink-0 text-gray-400 cursor-grab" title="Drag to reorder">
 //             <GripVertical className="w-4 h-4" />
@@ -505,9 +519,11 @@
 //               }`}
 //             />
 //           </div>
-//           <span className={`text-xs px-2 py-0.5 rounded whitespace-nowrap ${
-//             section.isActive ? 'bg-gray-100 text-gray-400' : 'bg-gray-200 text-gray-500'
-//           }`}>
+//           <span
+//             className={`text-xs px-2 py-0.5 rounded whitespace-nowrap ${
+//               section.isActive ? 'bg-gray-100 text-gray-400' : 'bg-gray-200 text-gray-500'
+//             }`}
+//           >
 //             {sectionType?.label || 'Custom'}
 //           </span>
 //           {isSystemSection && (
@@ -516,8 +532,15 @@
 //             </span>
 //           )}
 //           {isCustomType && (
-//             <span className={`text-xs whitespace-nowrap ${section.isActive ? 'text-gray-400' : 'text-gray-400'}`}>
+//             <span className="text-xs text-gray-400 whitespace-nowrap">
 //               {selectedProducts.length} product{selectedProducts.length !== 1 ? 's' : ''}
+//             </span>
+//           )}
+//           {isCategoryType && (
+//             <span className="text-xs text-gray-400 whitespace-nowrap">
+//               {section.categoryId
+//                 ? `Category: ${categories.find((c) => c._id === section.categoryId)?.name || 'Selected'}`
+//                 : 'No category selected'}
 //             </span>
 //           )}
 //           <div className="flex items-center gap-1">
@@ -535,9 +558,11 @@
 //           </div>
 //           <div className="flex items-center gap-1 ml-2">
 //             <span className="text-xs text-gray-400">Order:</span>
-//             <span className={`text-xs font-medium px-2 py-0.5 rounded ${
-//               section.isActive ? 'bg-gray-100 text-black' : 'bg-gray-200 text-gray-500'
-//             }`}>
+//             <span
+//               className={`text-xs font-medium px-2 py-0.5 rounded ${
+//                 section.isActive ? 'bg-gray-100 text-black' : 'bg-gray-200 text-gray-500'
+//               }`}
+//             >
 //               #{section.displayOrder !== undefined ? section.displayOrder : index + 1}
 //             </span>
 //           </div>
@@ -547,9 +572,7 @@
 //             type="button"
 //             onClick={toggleSectionStatus}
 //             className={`p-1 rounded transition-colors ${
-//               section.isActive
-//                 ? 'text-green-600 hover:bg-green-100'
-//                 : 'text-gray-500 hover:bg-gray-200'
+//               section.isActive ? 'text-green-600 hover:bg-green-100' : 'text-gray-500 hover:bg-gray-200'
 //             }`}
 //             title={section.isActive ? 'Deactivate' : 'Activate'}
 //           >
@@ -562,7 +585,7 @@
 //           >
 //             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
 //           </button>
-//           {isCustomType && (
+//           {!isSystemSection && (
 //             <button
 //               type="button"
 //               onClick={() => onRemove(index)}
@@ -585,27 +608,27 @@
 
 //       {isExpanded && (
 //         <div className={`p-4 space-y-4 ${!section.isActive ? 'opacity-75' : ''}`}>
+//           {/* Section Settings */}
 //           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //             <div>
-//               <label className="block text-xs font-medium text-gray-700 mb-1">
-//                 Section Type
-//               </label>
+//               <label className="block text-xs font-medium text-gray-700 mb-1">Section Type</label>
 //               <select
 //                 value={section.type}
 //                 onChange={(e) => {
 //                   const newType = e.target.value;
-//                   const isSystem = SYSTEM_SECTION_TYPES.some(t => t.value === newType);
+//                   const isSystem = SYSTEM_SECTION_TYPES.some((t) => t.value === newType);
 //                   onUpdate(index, {
 //                     ...section,
 //                     type: newType,
-//                     items: isSystem ? [] : section.items
+//                     items: isSystem ? [] : section.items,
+//                     categoryId: newType === 'category' ? section.categoryId || null : null,
 //                   });
 //                 }}
 //                 className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
 //                   section.isActive ? 'border-blue-500/20' : 'border-gray-200'
 //                 }`}
 //               >
-//                 {SECTION_TYPES.map(type => (
+//                 {SECTION_TYPES.map((type) => (
 //                   <option key={type.value} value={type.value}>
 //                     {type.label}
 //                   </option>
@@ -616,9 +639,7 @@
 //               )}
 //             </div>
 //             <div>
-//               <label className="block text-xs font-medium text-gray-700 mb-1">
-//                 Display Order (Read Only)
-//               </label>
+//               <label className="block text-xs font-medium text-gray-700 mb-1">Display Order (Read Only)</label>
 //               <input
 //                 type="number"
 //                 value={section.displayOrder !== undefined ? section.displayOrder : index}
@@ -629,28 +650,54 @@
 //             </div>
 //           </div>
 
-//           {isCustomType && (
-//             <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg border ${
-//               section.isActive ? 'bg-gray-50 border-blue-500/20' : 'bg-gray-100 border-gray-200'
-//             }`}>
+//           {/* ================================================================
+//               CATEGORY TYPE - Category picker + title + layout
+//           ================================================================ */}
+//           {isCategoryType && (
+//             <div
+//               className={`grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg border ${
+//                 section.isActive ? 'bg-gray-50 border-blue-500/20' : 'bg-gray-100 border-gray-200'
+//               }`}
+//             >
+//               <div className="md:col-span-3">
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">
+//                   Select Category <span className="text-red-500">*</span>
+//                 </label>
+//                 <select
+//                   value={section.categoryId || ''}
+//                   onChange={(e) => handleCategoryChange(e.target.value)}
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 >
+//                   <option value="">-- Select a category --</option>
+//                   {categories.map((cat) => (
+//                     <option key={cat._id} value={cat._id}>
+//                       {cat.name} {cat.productCount ? `(${cat.productCount})` : ''}
+//                     </option>
+//                   ))}
+//                 </select>
+//                 <p className="text-xs text-gray-500 mt-1">
+//                   All active products from the selected category will appear automatically on the homepage.
+//                 </p>
+//               </div>
+
 //               <div>
 //                 <label className="block text-xs font-medium text-gray-700 mb-1">
-//                   Custom Title
+//                   Section Title <span className="text-xs text-gray-400">(editable)</span>
 //                 </label>
 //                 <input
 //                   type="text"
 //                   value={section.customTitle || ''}
 //                   onChange={(e) => onUpdate(index, { ...section, customTitle: e.target.value })}
-//                   placeholder="e.g., New Arrivals"
+//                   placeholder={categories.find((c) => c._id === section.categoryId)?.name || 'Section Title'}
 //                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
 //                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
 //                   }`}
 //                 />
 //               </div>
 //               <div>
-//                 <label className="block text-xs font-medium text-gray-700 mb-1">
-//                   Custom Description
-//                 </label>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
 //                 <input
 //                   type="text"
 //                   value={section.customDescription || ''}
@@ -662,27 +709,7 @@
 //                 />
 //               </div>
 //               <div>
-//                 <label className="block text-xs font-medium text-gray-700 mb-1">
-//                   Layout
-//                 </label>
-//                 <select
-//                   value={section.layout || 'grid'}
-//                   onChange={(e) => onUpdate(index, { ...section, layout: e.target.value })}
-//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
-//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
-//                   }`}
-//                 >
-//                   {LAYOUT_OPTIONS.map(layout => (
-//                     <option key={layout.value} value={layout.value}>
-//                       {layout.label}
-//                     </option>
-//                   ))}
-//                 </select>
-//               </div>
-//               <div>
-//                 <label className="block text-xs font-medium text-gray-700 mb-1">
-//                   Items Per Row
-//                 </label>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Items Per Row</label>
 //                 <select
 //                   value={section.itemsPerRow || 5}
 //                   onChange={(e) => onUpdate(index, { ...section, itemsPerRow: parseInt(e.target.value) })}
@@ -690,7 +717,7 @@
 //                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
 //                   }`}
 //                 >
-//                   {ITEMS_PER_ROW.map(option => (
+//                   {ITEMS_PER_ROW.map((option) => (
 //                     <option key={option.value} value={option.value}>
 //                       {option.label}
 //                     </option>
@@ -698,9 +725,115 @@
 //                 </select>
 //               </div>
 //               <div>
-//                 <label className="block text-xs font-medium text-gray-700 mb-1">
-//                   View All Link
-//                 </label>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">View All Link</label>
+//                 <input
+//                   type="text"
+//                   value={section.viewAllLink || '/products'}
+//                   onChange={(e) => onUpdate(index, { ...section, viewAllLink: e.target.value })}
+//                   placeholder="/products"
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 />
+//               </div>
+//               <div>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Layout</label>
+//                 <select
+//                   value={section.layout || 'grid'}
+//                   onChange={(e) => onUpdate(index, { ...section, layout: e.target.value })}
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 >
+//                   {LAYOUT_OPTIONS.map((layout) => (
+//                     <option key={layout.value} value={layout.value}>
+//                       {layout.label}
+//                     </option>
+//                   ))}
+//                 </select>
+//               </div>
+
+//               {section.categoryId && (
+//                 <div className="md:col-span-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+//                   <p className="text-xs text-green-800">
+//                     <span className="font-semibold">✓ Products will auto-populate:</span> All active products in{' '}
+//                     <span className="font-semibold">
+//                       {categories.find((c) => c._id === section.categoryId)?.name}
+//                     </span>{' '}
+//                     will be displayed. You don't need to manually select products.
+//                   </p>
+//                 </div>
+//               )}
+//             </div>
+//           )}
+
+//           {/* ================================================================
+//               CUSTOM TYPE - Title + layout + product picker
+//           ================================================================ */}
+//           {isCustomType && (
+//             <div
+//               className={`grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg border ${
+//                 section.isActive ? 'bg-gray-50 border-blue-500/20' : 'bg-gray-100 border-gray-200'
+//               }`}
+//             >
+//               <div>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Custom Title</label>
+//                 <input
+//                   type="text"
+//                   value={section.customTitle || ''}
+//                   onChange={(e) => onUpdate(index, { ...section, customTitle: e.target.value })}
+//                   placeholder="e.g., New Arrivals"
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 />
+//               </div>
+//               <div>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Custom Description</label>
+//                 <input
+//                   type="text"
+//                   value={section.customDescription || ''}
+//                   onChange={(e) => onUpdate(index, { ...section, customDescription: e.target.value })}
+//                   placeholder="Brief description"
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 />
+//               </div>
+//               <div>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Layout</label>
+//                 <select
+//                   value={section.layout || 'grid'}
+//                   onChange={(e) => onUpdate(index, { ...section, layout: e.target.value })}
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 >
+//                   {LAYOUT_OPTIONS.map((layout) => (
+//                     <option key={layout.value} value={layout.value}>
+//                       {layout.label}
+//                     </option>
+//                   ))}
+//                 </select>
+//               </div>
+//               <div>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">Items Per Row</label>
+//                 <select
+//                   value={section.itemsPerRow || 5}
+//                   onChange={(e) => onUpdate(index, { ...section, itemsPerRow: parseInt(e.target.value) })}
+//                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition bg-white ${
+//                     section.isActive ? 'border-blue-500/20' : 'border-gray-200'
+//                   }`}
+//                 >
+//                   {ITEMS_PER_ROW.map((option) => (
+//                     <option key={option.value} value={option.value}>
+//                       {option.label}
+//                     </option>
+//                   ))}
+//                 </select>
+//               </div>
+//               <div>
+//                 <label className="block text-xs font-medium text-gray-700 mb-1">View All Link</label>
 //                 <input
 //                   type="text"
 //                   value={section.viewAllLink || '/products'}
@@ -714,6 +847,7 @@
 //             </div>
 //           )}
 
+//           {/* Custom type: Products list */}
 //           {isCustomType && (
 //             <div>
 //               <div className="flex items-center justify-between mb-3">
@@ -733,11 +867,14 @@
 //               {selectedProducts.length > 0 ? (
 //                 <div className="space-y-2">
 //                   {selectedProducts.map((item, idx) => {
-//                     const product = productDetails.find(p => p._id === item.productId);
+//                     const product = productDetails.find((p) => p._id === item.productId);
 //                     return (
-//                       <div key={item.id} className={`flex items-center gap-3 p-2 rounded-lg border ${
-//                         section.isActive ? 'bg-gray-50 border-gray-200' : 'bg-gray-100 border-gray-200'
-//                       }`}>
+//                       <div
+//                         key={item.id}
+//                         className={`flex items-center gap-3 p-2 rounded-lg border ${
+//                           section.isActive ? 'bg-gray-50 border-gray-200' : 'bg-gray-100 border-gray-200'
+//                         }`}
+//                       >
 //                         <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
 //                           {product?.images && product.images.length > 0 ? (
 //                             <img
@@ -752,9 +889,11 @@
 //                           )}
 //                         </div>
 //                         <div className="flex-1 min-w-0">
-//                           <p className={`text-sm font-medium truncate ${
-//                             section.isActive ? 'text-gray-900' : 'text-gray-500'
-//                           }`}>
+//                           <p
+//                             className={`text-sm font-medium truncate ${
+//                               section.isActive ? 'text-gray-900' : 'text-gray-500'
+//                             }`}
+//                           >
 //                             {product?.productName || 'Unknown Product'}
 //                           </p>
 //                           <p className="text-xs text-gray-500">
@@ -766,7 +905,9 @@
 //                             type="button"
 //                             onClick={() => moveProductUp(idx)}
 //                             disabled={idx === 0}
-//                             className={`p-1 rounded hover:bg-gray-200 transition-colors ${idx === 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500'}`}
+//                             className={`p-1 rounded hover:bg-gray-200 transition-colors ${
+//                               idx === 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500'
+//                             }`}
 //                           >
 //                             <MoveUp className="w-3.5 h-3.5" />
 //                           </button>
@@ -774,7 +915,11 @@
 //                             type="button"
 //                             onClick={() => moveProductDown(idx)}
 //                             disabled={idx === selectedProducts.length - 1}
-//                             className={`p-1 rounded hover:bg-gray-200 transition-colors ${idx === selectedProducts.length - 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500'}`}
+//                             className={`p-1 rounded hover:bg-gray-200 transition-colors ${
+//                               idx === selectedProducts.length - 1
+//                                 ? 'text-gray-300 cursor-not-allowed'
+//                                 : 'text-gray-500'
+//                             }`}
 //                           >
 //                             <MoveDown className="w-3.5 h-3.5" />
 //                           </button>
@@ -806,11 +951,12 @@
 //             </div>
 //           )}
 
+//           {/* System section info */}
 //           {isSystemSection && (
 //             <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
 //               <p className="text-sm text-gray-600">
-//                 <span className="font-medium text-black">System Section:</span> This is a system section.
-//                 Its content is managed automatically. You can only toggle it on/off.
+//                 <span className="font-medium text-black">System Section:</span> This is a system section. Its content
+//                 is managed automatically. You can only toggle it on/off.
 //               </p>
 //             </div>
 //           )}
@@ -820,31 +966,51 @@
 //   );
 // };
 
+// // ============================================================
 // // Main Admin Component
+// // ============================================================
 // export default function HomepageManagement() {
 //   const router = useRouter();
 //   const [isLoading, setIsLoading] = useState(true);
 //   const [isSubmitting, setIsSubmitting] = useState(false);
 //   const [sections, setSections] = useState([]);
+//   const [categories, setCategories] = useState([]);
 //   const [showDeleteModal, setShowDeleteModal] = useState(false);
 //   const [deleteTarget, setDeleteTarget] = useState(null);
 //   const [isDebugOpen, setIsDebugOpen] = useState(false);
 
 //   useEffect(() => {
 //     fetchHomepageSettings();
+//     fetchCategories();
 //   }, []);
+
+//   // Fetch all categories for the dropdown
+//   const fetchCategories = async () => {
+//     try {
+//       const res = await fetch('http://localhost:5000/api/categories?limit=200');
+//       const data = await res.json();
+//       if (data.success) {
+//         setCategories(data.data || []);
+//       }
+//     } catch (err) {
+//       console.error('Error fetching categories:', err);
+//       toast.error('Failed to load categories');
+//     }
+//   };
 
 //   const testRawData = async () => {
 //     try {
 //       const token = localStorage.getItem('token');
 //       const response = await fetch('http://localhost:5000/api/admin/homepage/raw-data', {
-//         headers: { 'Authorization': `Bearer ${token}` }
+//         headers: { Authorization: `Bearer ${token}` },
 //       });
 //       const data = await response.json();
 //       if (data.success && data.data) {
-//         const activeCount = data.data.sections?.filter(s => s.isActive === true).length || 0;
-//         const inactiveCount = data.data.sections?.filter(s => s.isActive === false).length || 0;
-//         toast.info(`📊 DB: ${data.data.sections?.length || 0} total sections (${activeCount} active, ${inactiveCount} inactive)`);
+//         const activeCount = data.data.sections?.filter((s) => s.isActive === true).length || 0;
+//         const inactiveCount = data.data.sections?.filter((s) => s.isActive === false).length || 0;
+//         toast.info(
+//           `📊 DB: ${data.data.sections?.length || 0} total sections (${activeCount} active, ${inactiveCount} inactive)`
+//         );
 //       }
 //     } catch (error) {
 //       toast.error('Error fetching raw data');
@@ -855,13 +1021,15 @@
 //     try {
 //       const token = localStorage.getItem('token');
 //       const response = await fetch('http://localhost:5000/api/admin/homepage', {
-//         headers: { 'Authorization': `Bearer ${token}` }
+//         headers: { Authorization: `Bearer ${token}` },
 //       });
 //       const data = await response.json();
 //       if (data.success && data.data) {
-//         const activeCount = data.data.sections?.filter(s => s.isActive === true).length || 0;
-//         const inactiveCount = data.data.sections?.filter(s => s.isActive === false).length || 0;
-//         toast.info(`📊 API: ${data.data.sections?.length || 0} total sections (${activeCount} active, ${inactiveCount} inactive)`);
+//         const activeCount = data.data.sections?.filter((s) => s.isActive === true).length || 0;
+//         const inactiveCount = data.data.sections?.filter((s) => s.isActive === false).length || 0;
+//         toast.info(
+//           `📊 API: ${data.data.sections?.length || 0} total sections (${activeCount} active, ${inactiveCount} inactive)`
+//         );
 //       }
 //     } catch (error) {
 //       toast.error('Error testing admin API');
@@ -872,7 +1040,6 @@
 //     setIsLoading(true);
 //     try {
 //       const token = localStorage.getItem('token');
-
 //       if (!token) {
 //         toast.error('Please login to manage homepage');
 //         setSections(getDefaultSections());
@@ -881,7 +1048,7 @@
 //       }
 
 //       const response = await fetch('http://localhost:5000/api/homepage/admin/all', {
-//         headers: { 'Authorization': `Bearer ${token}` }
+//         headers: { Authorization: `Bearer ${token}` },
 //       });
 
 //       if (response.status === 403) {
@@ -895,7 +1062,9 @@
 //         const data = await response.json();
 //         if (data.success && data.data) {
 //           const allSections = data.data.sections || [];
-//           const sortedSections = allSections.sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+//           const sortedSections = allSections.sort(
+//             (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+//           );
 //           setSections(sortedSections);
 //           toast.success(`Loaded ${sortedSections.length} sections`);
 //         } else {
@@ -913,73 +1082,38 @@
 //     }
 //   };
 
-//   // Default sections matching your new homepage
+//   // Default sections matching new homepage
 //   const getDefaultSections = () => [
-//     {
-//       id: generateId(),
-//       name: 'Hero Banner',
-//       type: 'hero',
-//       isActive: true,
-//       displayOrder: 0,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Toy Age Section',
-//       type: 'toy_age',
-//       isActive: true,
-//       displayOrder: 1,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Deals You Can\'t Miss',
-//       type: 'deals',
-//       isActive: true,
-//       displayOrder: 2,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Featured Products',
-//       type: 'featured',
-//       isActive: true,
-//       displayOrder: 3,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Banner Sale',
-//       type: 'banner_sale',
-//       isActive: true,
-//       displayOrder: 4,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Collections',
-//       type: 'categories',
-//       isActive: true,
-//       displayOrder: 5,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Big Sale',
-//       type: 'big_sale',
-//       isActive: true,
-//       displayOrder: 6,
-//       items: []
-//     },
-//     {
-//       id: generateId(),
-//       name: 'Reviews Section',
-//       type: 'reviews',
-//       isActive: true,
-//       displayOrder: 7,
-//       items: []
-//     }
+//     { id: generateId(), name: 'Hero Banner', type: 'hero', isActive: true, displayOrder: 0, items: [] },
+//     { id: generateId(), name: 'Toy Age Section', type: 'toy_age', isActive: true, displayOrder: 1, items: [] },
+//     { id: generateId(), name: "Deals You Can't Miss", type: 'deals', isActive: true, displayOrder: 2, items: [] },
+//     { id: generateId(), name: 'Featured Products', type: 'featured', isActive: true, displayOrder: 3, items: [] },
+//     { id: generateId(), name: 'Banner Sale', type: 'banner_sale', isActive: true, displayOrder: 4, items: [] },
+//     { id: generateId(), name: 'Collections', type: 'categories', isActive: true, displayOrder: 5, items: [] },
+//     { id: generateId(), name: 'Big Sale', type: 'big_sale', isActive: true, displayOrder: 6, items: [] },
+//     { id: generateId(), name: 'Reviews Section', type: 'reviews', isActive: true, displayOrder: 7, items: [] },
+//     { id: generateId(), name: 'Video Section', type: 'videos', isActive: true, displayOrder: 8, items: [] },
 //   ];
+
+//   const addVideoSection = () => {
+//     if (sections.some((section) => section.type === 'videos')) {
+//       toast.info('The video section is already on the homepage');
+//       return;
+//     }
+
+//     setSections((currentSections) => [
+//       ...currentSections,
+//       {
+//         id: generateId(),
+//         name: 'Video Section',
+//         type: 'videos',
+//         isActive: true,
+//         displayOrder: currentSections.length,
+//         items: [],
+//       },
+//     ]);
+//     toast.success('Video section added');
+//   };
 
 //   const addSection = () => {
 //     const newSection = {
@@ -989,11 +1123,12 @@
 //       isActive: true,
 //       displayOrder: sections.length,
 //       items: [],
+//       categoryId: null,
 //       customTitle: '',
 //       customDescription: '',
 //       layout: 'grid',
 //       itemsPerRow: 5,
-//       viewAllLink: '/products'
+//       viewAllLink: '/products',
 //     };
 //     setSections([...sections, newSection]);
 //     toast.success('New custom section added');
@@ -1001,16 +1136,13 @@
 
 //   const updateSection = (index, updatedSection) => {
 //     const updatedSections = [...sections];
-//     updatedSections[index] = {
-//       ...updatedSection,
-//       isActive: updatedSection.isActive
-//     };
+//     updatedSections[index] = { ...updatedSection, isActive: updatedSection.isActive };
 //     setSections(updatedSections);
 //   };
 
 //   const removeSection = (index) => {
 //     const section = sections[index];
-//     const isSystem = SYSTEM_SECTION_TYPES.some(t => t.value === section.type);
+//     const isSystem = SYSTEM_SECTION_TYPES.some((t) => t.value === section.type);
 //     if (isSystem) {
 //       toast.error('System sections cannot be deleted');
 //       return;
@@ -1034,7 +1166,7 @@
 //     const updatedSections = [...sections];
 //     const [removed] = updatedSections.splice(fromIndex, 1);
 //     updatedSections.splice(toIndex, 0, removed);
-//     updatedSections.forEach((section, idx) => section.displayOrder = idx);
+//     updatedSections.forEach((section, idx) => (section.displayOrder = idx));
 //     setSections(updatedSections);
 //   };
 
@@ -1044,7 +1176,6 @@
 
 //     try {
 //       const token = localStorage.getItem('token');
-
 //       const sectionsWithOrder = sections.map((section, index) => ({
 //         id: section.id || generateId(),
 //         name: section.name,
@@ -1052,20 +1183,21 @@
 //         isActive: section.isActive !== undefined ? section.isActive : true,
 //         displayOrder: index,
 //         items: section.items || [],
+//         categoryId: section.categoryId || null,
 //         customTitle: section.customTitle || '',
 //         customDescription: section.customDescription || '',
 //         layout: section.layout || 'grid',
 //         itemsPerRow: section.itemsPerRow || 5,
-//         viewAllLink: section.viewAllLink || '/products'
+//         viewAllLink: section.viewAllLink || '/products',
 //       }));
 
 //       const response = await fetch('http://localhost:5000/api/homepage/admin', {
 //         method: 'PUT',
 //         headers: {
-//           'Authorization': `Bearer ${token}`,
-//           'Content-Type': 'application/json'
+//           Authorization: `Bearer ${token}`,
+//           'Content-Type': 'application/json',
 //         },
-//         body: JSON.stringify({ sections: sectionsWithOrder })
+//         body: JSON.stringify({ sections: sectionsWithOrder }),
 //       });
 
 //       const data = await response.json();
@@ -1088,12 +1220,10 @@
 //     if (confirm('Are you sure you want to reset to default homepage configuration?')) {
 //       try {
 //         const token = localStorage.getItem('token');
-
 //         const response = await fetch('http://localhost:5000/api/homepage/admin/reset', {
 //           method: 'POST',
-//           headers: { 'Authorization': `Bearer ${token}` }
+//           headers: { Authorization: `Bearer ${token}` },
 //         });
-
 //         const data = await response.json();
 //         if (data.success) {
 //           toast.success('Homepage reset to default');
@@ -1107,7 +1237,6 @@
 
 //   const DebugPanel = () => {
 //     if (!isDebugOpen) return null;
-
 //     return (
 //       <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
 //         <div className="flex items-center justify-between mb-3">
@@ -1115,10 +1244,7 @@
 //             <Bug className="w-4 h-4" />
 //             Debug Panel
 //           </h3>
-//           <button
-//             onClick={() => setIsDebugOpen(false)}
-//             className="text-yellow-600 hover:text-yellow-800"
-//           >
+//           <button onClick={() => setIsDebugOpen(false)} className="text-yellow-600 hover:text-yellow-800">
 //             <X className="w-4 h-4" />
 //           </button>
 //         </div>
@@ -1142,12 +1268,19 @@
 //             Refresh Data
 //           </button>
 //           <button
+//             onClick={fetchCategories}
+//             className="px-3 py-1.5 text-xs font-medium bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+//           >
+//             Refresh Categories
+//           </button>
+//           <button
 //             onClick={() => {
 //               console.log('📊 Current sections state:', sections);
+//               console.log('📊 Categories:', categories);
 //               sections.forEach((s, i) => {
-//                 console.log(`  ${i + 1}. ${s.name}: isActive = ${s.isActive}`);
+//                 console.log(`  ${i + 1}. ${s.name} (${s.type}): isActive = ${s.isActive}`);
 //               });
-//               toast.info(`Current: ${sections.length} sections`);
+//               toast.info(`Current: ${sections.length} sections • ${categories.length} categories`);
 //             }}
 //             className="px-3 py-1.5 text-xs font-medium bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
 //           >
@@ -1190,7 +1323,10 @@
 //           <div className="px-4 sm:px-6 py-3 sm:py-4">
 //             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 //               <div className="flex items-center gap-2 sm:gap-4">
-//                 <a href="/authorize/dashboard" className="p-1.5 sm:p-2 hover:bg-blue-500/20 rounded-lg transition-colors flex-shrink-0">
+//                 <a
+//                   href="/authorize/dashboard"
+//                   className="p-1.5 sm:p-2 hover:bg-blue-500/20 rounded-lg transition-colors flex-shrink-0"
+//                 >
 //                   <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-black/80 hover:text-black" />
 //                 </a>
 //                 <div className="min-w-0 flex-1">
@@ -1253,7 +1389,8 @@
 //                     <LayoutTemplate className="w-5 h-5 text-black" />
 //                     Homepage Sections
 //                     <span className="text-xs font-normal text-gray-400 ml-2">
-//                       ({sections.filter(s => s.isActive === true).length} active, {sections.filter(s => s.isActive === false).length} inactive)
+//                       ({sections.filter((s) => s.isActive === true).length} active,{' '}
+//                       {sections.filter((s) => s.isActive === false).length} inactive)
 //                     </span>
 //                   </h2>
 //                   <p className="text-sm text-gray-500 mt-1">
@@ -1264,14 +1401,26 @@
 //                     • System sections cannot be deleted • Custom sections can be fully managed with products
 //                   </p>
 //                 </div>
-//                 <button
-//                   type="button"
-//                   onClick={addSection}
-//                   className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-black transition-colors text-sm font-semibold shadow-md hover:shadow-lg"
-//                 >
-//                   <Plus className="w-4 h-4" />
-//                   Add Custom Section
-//                 </button>
+//                 <div className="flex flex-wrap items-center gap-2">
+//                   <button
+//                     type="button"
+//                     onClick={addSection}
+//                     className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-black transition-colors text-sm font-semibold shadow-md hover:shadow-lg"
+//                   >
+//                     <Plus className="w-4 h-4" />
+//                     Add Custom Section
+//                   </button>
+//                   {!sections.some((section) => section.type === 'videos') && (
+//                     <button
+//                       type="button"
+//                       onClick={addVideoSection}
+//                       className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-semibold shadow-md"
+//                     >
+//                       <Video className="w-4 h-4" />
+//                       Add Video Section
+//                     </button>
+//                   )}
+//                 </div>
 //               </div>
 
 //               <div className="space-y-3">
@@ -1283,6 +1432,7 @@
 //                     onUpdate={updateSection}
 //                     onRemove={removeSection}
 //                     onMove={moveSection}
+//                     categories={categories}
 //                   />
 //                 ))}
 //               </div>
@@ -1363,6 +1513,7 @@ import {
   Heart,
   Users,
   FolderOpen,
+  Video,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
@@ -1380,6 +1531,7 @@ const SYSTEM_SECTION_TYPES = [
   { value: 'categories', label: 'Collections / Categories', icon: Grid3x3, deletable: false, hasProducts: false },
   { value: 'big_sale', label: 'Big Sale', icon: Car, deletable: false, hasProducts: false },
   { value: 'reviews', label: 'Reviews Section', icon: Star, deletable: false, hasProducts: false },
+  { value: 'videos', label: 'Video Section', icon: Video, deletable: false, hasProducts: false },
 ];
 
 // Custom section types (deletable, has products)
@@ -2414,7 +2566,28 @@ export default function HomepageManagement() {
     { id: generateId(), name: 'Collections', type: 'categories', isActive: true, displayOrder: 5, items: [] },
     { id: generateId(), name: 'Big Sale', type: 'big_sale', isActive: true, displayOrder: 6, items: [] },
     { id: generateId(), name: 'Reviews Section', type: 'reviews', isActive: true, displayOrder: 7, items: [] },
+    { id: generateId(), name: 'Video Section', type: 'videos', isActive: true, displayOrder: 8, items: [] },
   ];
+
+  const addVideoSection = () => {
+    if (sections.some((section) => section.type === 'videos')) {
+      toast.info('The video section is already on the homepage');
+      return;
+    }
+
+    setSections((currentSections) => [
+      ...currentSections,
+      {
+        id: generateId(),
+        name: 'Video Section',
+        type: 'videos',
+        isActive: true,
+        displayOrder: currentSections.length,
+        items: [],
+      },
+    ]);
+    toast.success('Video section added');
+  };
 
   const addSection = () => {
     const newSection = {
@@ -2702,14 +2875,26 @@ export default function HomepageManagement() {
                     • System sections cannot be deleted • Custom sections can be fully managed with products
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={addSection}
-                  className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-black transition-colors text-sm font-semibold shadow-md hover:shadow-lg"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Custom Section
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={addSection}
+                    className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-black transition-colors text-sm font-semibold shadow-md hover:shadow-lg"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Custom Section
+                  </button>
+                  {!sections.some((section) => section.type === 'videos') && (
+                    <button
+                      type="button"
+                      onClick={addVideoSection}
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-semibold shadow-md"
+                    >
+                      <Video className="w-4 h-4" />
+                      Add Video Section
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-3">

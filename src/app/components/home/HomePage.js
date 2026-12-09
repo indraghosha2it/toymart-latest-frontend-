@@ -182,6 +182,7 @@ import Categories from './Categories.js';
 import BigSaleSection from './BigSaleSection.js';
 import ReviewsSection from './ReviewsSection.js';
 import ScrollCharacter from './ScrollCharacter.js';
+import VideoSection from './VideoSection.js';
 
 // Custom section component (used for both 'custom' and 'category' types)
 import ProductGridSection from './ProductGridSection.js';
@@ -250,6 +251,14 @@ export default function HomePage() {
 
       case 'reviews':
         return <ReviewsSection key={section.id} />;
+
+      case 'videos':
+        return (
+          <VideoSection
+            key={section.id}
+            title={section.customTitle || section.name || 'Watch Our Videos'}
+          />
+        );
 
       // -------------------------------------------------
       // CUSTOM SECTION (manually-picked products)
