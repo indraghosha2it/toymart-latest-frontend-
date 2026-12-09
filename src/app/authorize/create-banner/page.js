@@ -14,16 +14,36 @@
 //   Upload,
 //   X,
 //   Image as ImageIcon,
-//   Megaphone,
 //   RefreshCw,
 //   Eye,
-//   GripVertical
+//   GripVertical,
+//   Sparkles,
 // } from 'lucide-react';
 // import ProtectedRoute from '@/app/components/ProtectedRoute';
 
 // const API_URL =
 //   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 // const ACCENT_RED = '#CC1C34';
+
+// // ============================================================
+// // FEATURE BAR — fixed 4 slots
+// // ============================================================
+// const FEATURE_SLOTS = 4;
+
+// const DEFAULT_FEATURES = [
+//   { icon: '🛡️', title: 'Safe & Ad-Free' },
+//   { icon: '⭐', title: 'Expert Curated' },
+//   { icon: '📚', title: 'Learn Through Play' },
+//   { icon: '❤️', title: 'For Ages 4–12' },
+// ];
+
+// // Curated emoji palette for the icon picker
+// const ICON_OPTIONS = [
+//   '🛡️', '⭐', '📚', '❤️', '🎁', '🚚', '💳', '✨',
+//   '🧸', '🎨', '🧩', '🎓', '🌟', '🏆', '🔒', '💡',
+//   '🎈', '🚀', '🌈', '🧠', '👶', '🎉', '✅', '🕒',
+//   '💰', '📦', '🔔', '🌱', '🦋', '🎯', '🧪', '🪁',
+// ];
 
 // // ============================================================
 // // CLOUDINARY UPLOAD
@@ -138,6 +158,62 @@
 // }
 
 // // ============================================================
+// // ICON PICKER
+// // ============================================================
+// function IconPicker({ value, onChange }) {
+//   const [open, setOpen] = useState(false);
+//   const ref = useRef(null);
+
+//   useEffect(() => {
+//     const onClickOutside = (e) => {
+//       if (ref.current && !ref.current.contains(e.target)) {
+//         setOpen(false);
+//       }
+//     };
+//     if (open) document.addEventListener('mousedown', onClickOutside);
+//     return () => document.removeEventListener('mousedown', onClickOutside);
+//   }, [open]);
+
+//   return (
+//     <div className="relative" ref={ref}>
+//       <button
+//         type="button"
+//         onClick={() => setOpen((v) => !v)}
+//         className="flex h-10 w-12 items-center justify-center rounded-lg border border-gray-300 bg-white text-xl transition hover:border-[#CC1C34] focus:border-[#CC1C34] focus:outline-none"
+//         title="Choose icon"
+//       >
+//         <span>{value || '➕'}</span>
+//       </button>
+
+//       {open && (
+//         <div className="absolute left-0 top-12 z-30 w-64 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
+//           <div className="grid grid-cols-8 gap-1">
+//             {ICON_OPTIONS.map((emoji) => (
+//               <button
+//                 key={emoji}
+//                 type="button"
+//                 onClick={() => {
+//                   onChange(emoji);
+//                   setOpen(false);
+//                 }}
+//                 className={`flex h-7 w-7 items-center justify-center rounded-md text-base transition hover:bg-gray-100 ${
+//                   value === emoji ? 'bg-[#CC1C34]/10 ring-1 ring-[#CC1C34]' : ''
+//                 }`}
+//               >
+//                 {emoji}
+//               </button>
+//             ))}
+//           </div>
+//           <p className="mt-1 border-t border-gray-100 pt-1 text-center text-[10px] text-gray-400">
+//             Pick an icon
+//           </p>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+// // ============================================================
 // // MAIN PAGE
 // // ============================================================
 // export default function BannerManagementPage() {
@@ -146,13 +222,11 @@
 //   const [saving, setSaving] = useState(false);
 
 //   const [slides, setSlides] = useState([]);
-//   const [announcements, setAnnouncements] = useState([]);
+//   const [features, setFeatures] = useState(DEFAULT_FEATURES);
 
 //   // Drag state
 //   const [draggedSlideIndex, setDraggedSlideIndex] = useState(null);
-//   const [draggedAnnIndex, setDraggedAnnIndex] = useState(null);
 //   const [dragOverSlideIndex, setDragOverSlideIndex] = useState(null);
-//   const [dragOverAnnIndex, setDragOverAnnIndex] = useState(null);
 
 //   // ============================================================
 //   // FETCH
@@ -162,7 +236,7 @@
 //     try {
 //       const token = localStorage.getItem('token');
 //       const response = await fetch(`${API_URL}/api/banners/admin`, {
-//         headers: { Authorization: `Bearer ${token}` }
+//         headers: { Authorization: `Bearer ${token}` },
 //       });
 
 //       if (response.status === 401) {
@@ -176,27 +250,31 @@
 //           .map((s) => ({
 //             ...s,
 //             _id: s._id,
-//             title: s.title || '', // ✅ per-slide title
 //             bgImage: s.bgImage || '',
-//             ctaLabel: s.ctaLabel || '',
 //             ctaHref: s.ctaHref || '/products',
-//             isActive: s.isActive !== false
+//             isActive: s.isActive !== false,
 //           }))
 //           .sort(
 //             (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
 //           );
 
-//         const sortedAnns = (data.data.announcements || [])
-//           .map((a) => ({
-//             ...a,
-//             _id: a._id,
-//             text: a.text || '',
-//             isActive: a.isActive !== false
-//           }))
-//           .sort((a, b) => (a.order || 0) - (b.order || 0));
-
 //         setSlides(sortedSlides);
-//         setAnnouncements(sortedAnns);
+
+//         // Features: hydrate 4 fixed slots (pad or trim)
+//         const incomingFeatures = Array.isArray(data.data.features)
+//           ? data.data.features
+//           : [];
+//         const normalized = Array.from({ length: FEATURE_SLOTS }, (_, i) => ({
+//           icon:
+//             incomingFeatures[i]?.icon ||
+//             DEFAULT_FEATURES[i]?.icon ||
+//             '',
+//           title:
+//             incomingFeatures[i]?.title ||
+//             DEFAULT_FEATURES[i]?.title ||
+//             '',
+//         }));
+//         setFeatures(normalized);
 //       }
 //     } catch (err) {
 //       console.error(err);
@@ -219,12 +297,10 @@
 //       ...prev,
 //       {
 //         tmpId: generateId(),
-//         title: '', // ✅ per-slide title
 //         bgImage: '',
-//         ctaLabel: '',
 //         ctaHref: '/products',
-//         isActive: true
-//       }
+//         isActive: true,
+//       },
 //     ]);
 //   };
 
@@ -284,68 +360,12 @@
 //   };
 
 //   // ============================================================
-//   // ANNOUNCEMENT HELPERS
+//   // FEATURE HELPERS
 //   // ============================================================
-//   const addAnnouncement = () => {
-//     setAnnouncements((prev) => [
-//       ...prev,
-//       { tmpId: generateId(), text: '', isActive: true }
-//     ]);
-//   };
-
-//   const updateAnnouncement = (i, field, value) => {
-//     setAnnouncements((prev) =>
-//       prev.map((a, idx) => (idx === i ? { ...a, [field]: value } : a))
+//   const updateFeature = (i, field, value) => {
+//     setFeatures((prev) =>
+//       prev.map((f, idx) => (idx === i ? { ...f, [field]: value } : f))
 //     );
-//   };
-
-//   const removeAnnouncement = (i) => {
-//     if (!confirm('Delete this announcement?')) return;
-//     setAnnouncements((prev) => prev.filter((_, idx) => idx !== i));
-//   };
-
-//   // ============================================================
-//   // ANNOUNCEMENT DRAG & DROP
-//   // ============================================================
-//   const handleAnnDragStart = (e, index) => {
-//     setDraggedAnnIndex(index);
-//     e.dataTransfer.effectAllowed = 'move';
-//     e.dataTransfer.setData('text/plain', index.toString());
-//   };
-
-//   const handleAnnDragOver = (e, index) => {
-//     e.preventDefault();
-//     e.dataTransfer.dropEffect = 'move';
-//     if (dragOverAnnIndex !== index) {
-//       setDragOverAnnIndex(index);
-//     }
-//   };
-
-//   const handleAnnDrop = (e, dropIndex) => {
-//     e.preventDefault();
-//     const dragIndex = draggedAnnIndex;
-
-//     if (dragIndex === null || dragIndex === dropIndex) {
-//       setDraggedAnnIndex(null);
-//       setDragOverAnnIndex(null);
-//       return;
-//     }
-
-//     setAnnouncements((prev) => {
-//       const updated = [...prev];
-//       const [removed] = updated.splice(dragIndex, 1);
-//       updated.splice(dropIndex, 0, removed);
-//       return updated;
-//     });
-
-//     setDraggedAnnIndex(null);
-//     setDragOverAnnIndex(null);
-//     toast.success('Announcement reordered');
-//   };
-
-//   const handleAnnDragEnd = () => {
-//     setDraggedAnnIndex(null);
-//     setDragOverAnnIndex(null);
 //   };
 
 //   // ============================================================
@@ -360,10 +380,14 @@
 //       }
 //     }
 
-//     // Validate announcements
-//     for (const [i, a] of announcements.entries()) {
-//       if (!a.text.trim()) {
-//         toast.error(`Announcement ${i + 1}: text is required`);
+//     // Validate features
+//     for (const [i, f] of features.entries()) {
+//       if (!f.icon) {
+//         toast.error(`Feature ${i + 1}: icon is required`);
+//         return;
+//       }
+//       if (!f.title.trim()) {
+//         toast.error(`Feature ${i + 1}: text is required`);
 //         return;
 //       }
 //     }
@@ -375,25 +399,22 @@
 //         method: 'PUT',
 //         headers: {
 //           'Content-Type': 'application/json',
-//           Authorization: `Bearer ${token}`
+//           Authorization: `Bearer ${token}`,
 //         },
 //         body: JSON.stringify({
 //           slides: slides.map((s, idx) => ({
 //             _id: s._id || undefined,
-//             title: s.title?.trim() || '', // ✅ per-slide title
 //             bgImage: s.bgImage,
-//             ctaLabel: s.ctaLabel?.trim() || '',
 //             ctaHref: s.ctaHref?.trim() || '/products',
 //             displayOrder: idx,
-//             isActive: s.isActive !== false
+//             isActive: s.isActive !== false,
 //           })),
-//           announcements: announcements.map((a, idx) => ({
-//             _id: a._id || undefined,
-//             text: a.text.trim(),
+//           features: features.map((f, idx) => ({
+//             icon: f.icon,
+//             title: f.title.trim(),
 //             order: idx,
-//             isActive: a.isActive !== false
-//           }))
-//         })
+//           })),
+//         }),
 //       });
 
 //       const data = await response.json();
@@ -449,10 +470,10 @@
 //                     className="h-5 w-5"
 //                     style={{ color: ACCENT_RED }}
 //                   />
-//                   Hero Banner & Announcements
+//                   Hero Banner & Feature Bar
 //                 </h1>
 //                 <p className="mt-0.5 text-sm text-gray-500">
-//                   Drag & drop to reorder slides and announcements
+//                   Drag & drop to reorder slides. Feature bar has 4 fixed slots.
 //                 </p>
 //               </div>
 //             </div>
@@ -570,50 +591,12 @@
 //                       />
 
 //                       <div className="space-y-3">
-//                         {/* ✅ NEW: per-slide title */}
 //                         <div>
 //                           <label className="mb-1 block text-xs font-medium text-gray-700">
-//                             Title
+//                             Link
 //                             <span className="ml-1 text-gray-400">
-//                               (optional — leave empty to hide)
+//                               (where the slide navigates on click)
 //                             </span>
-//                           </label>
-//                           <input
-//                             type="text"
-//                             value={slide.title || ''}
-//                             onChange={(e) =>
-//                               updateSlide(i, 'title', e.target.value)
-//                             }
-//                             placeholder="e.g., Winter Collection 2025"
-//                             maxLength={120}
-//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#CC1C34] focus:outline-none"
-//                           />
-//                           <span className="mt-0.5 block text-right text-[10px] text-gray-400">
-//                             {(slide.title || '').length}/120
-//                           </span>
-//                         </div>
-
-//                         <div>
-//                           <label className="mb-1 block text-xs font-medium text-gray-700">
-//                             Button Label
-//                             <span className="ml-1 text-gray-400">
-//                               (leave empty for no button)
-//                             </span>
-//                           </label>
-//                           <input
-//                             type="text"
-//                             value={slide.ctaLabel || ''}
-//                             onChange={(e) =>
-//                               updateSlide(i, 'ctaLabel', e.target.value)
-//                             }
-//                             placeholder="e.g., Shop Now"
-//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#CC1C34] focus:outline-none"
-//                           />
-//                         </div>
-
-//                         <div>
-//                           <label className="mb-1 block text-xs font-medium text-gray-700">
-//                             Button Link
 //                           </label>
 //                           <input
 //                             type="text"
@@ -646,116 +629,69 @@
 //           </div>
 
 //           {/* ==========================================================
-//               ANNOUNCEMENTS — DRAGGABLE
+//               FEATURE BAR — 4 fixed slots
 //           ========================================================== */}
 //           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 //             <div className="flex items-center justify-between border-b border-gray-200 p-4">
 //               <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-//                 <Megaphone
+//                 <Sparkles
 //                   className="h-5 w-5"
 //                   style={{ color: ACCENT_RED }}
 //                 />
-//                 Announcements
+//                 Feature Bar
 //                 <span className="text-sm font-normal text-gray-400">
-//                   ({announcements.length})
+//                   ({FEATURE_SLOTS} slots)
 //                 </span>
 //               </h2>
-//               <button
-//                 onClick={addAnnouncement}
-//                 className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-//               >
-//                 <Plus className="h-3.5 w-3.5" />
-//                 Add Announcement
-//               </button>
+//               <span className="rounded-full bg-[#CC1C34]/10 px-2.5 py-1 text-xs font-medium text-[#CC1C34]">
+//                 Fixed layout
+//               </span>
 //             </div>
 
-//             <div className="space-y-3 p-4">
-//               {announcements.map((a, i) => {
-//                 const isDragging = draggedAnnIndex === i;
-//                 const isDragOver =
-//                   dragOverAnnIndex === i && draggedAnnIndex !== i;
+//             <div className="p-4">
+//               <p className="mb-4 text-xs text-gray-500">
+//                 These four items appear in the floating bar just below the
+//                 hero banner. Pick an icon and enter a short label for each.
+//               </p>
 
-//                 return (
+//               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+//                 {features.map((feature, i) => (
 //                   <div
-//                     key={a._id || a.tmpId || i}
-//                     draggable
-//                     onDragStart={(e) => handleAnnDragStart(e, i)}
-//                     onDragOver={(e) => handleAnnDragOver(e, i)}
-//                     onDrop={(e) => handleAnnDrop(e, i)}
-//                     onDragEnd={handleAnnDragEnd}
-//                     className={`flex items-start gap-3 rounded-lg border-2 p-3 transition-all ${
-//                       isDragging
-//                         ? 'cursor-grabbing border-dashed opacity-50'
-//                         : 'cursor-grab'
-//                     } ${
-//                       isDragOver
-//                         ? 'border-dashed border-[#CC1C34] bg-red-50/40'
-//                         : 'border-gray-200 hover:border-gray-300'
-//                     }`}
+//                     key={i}
+//                     className="rounded-lg border border-gray-200 bg-gray-50/50 p-3 transition hover:border-gray-300"
 //                   >
-//                     <div className="mt-2 flex items-center gap-2 text-xs font-medium text-gray-500">
-//                       <GripVertical
-//                         className="h-4 w-4 text-gray-400"
-//                         title="Drag to reorder"
-//                       />
-//                       <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#CC1C34]/10 px-2 text-xs font-semibold text-[#CC1C34]">
+//                     <div className="mb-2 flex items-center gap-2 text-xs font-medium text-gray-500">
+//                       <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#CC1C34]/10 px-1.5 text-[10px] font-semibold text-[#CC1C34]">
 //                         {i + 1}
 //                       </span>
+//                       Slot {i + 1}
 //                     </div>
 
-//                     <div className="flex-1">
-//                       <input
-//                         type="text"
-//                         value={a.text}
-//                         onChange={(e) =>
-//                           updateAnnouncement(i, 'text', e.target.value)
-//                         }
-//                         placeholder="e.g., 🚚 Free Delivery on orders over ৳1000"
-//                         maxLength={200}
-//                         className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#CC1C34] focus:outline-none"
+//                     <div className="flex items-start gap-2">
+//                       <IconPicker
+//                         value={feature.icon}
+//                         onChange={(icon) => updateFeature(i, 'icon', icon)}
 //                       />
-//                       <div className="mt-1 flex items-center justify-between">
-//                         <span className="text-xs text-gray-400">
-//                           {a.text.length}/200
+
+//                       <div className="min-w-0 flex-1">
+//                         <input
+//                           type="text"
+//                           value={feature.title}
+//                           onChange={(e) =>
+//                             updateFeature(i, 'title', e.target.value)
+//                           }
+//                           placeholder="e.g., Safe & Ad-Free"
+//                           maxLength={40}
+//                           className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#CC1C34] focus:outline-none"
+//                         />
+//                         <span className="mt-0.5 block text-right text-[10px] text-gray-400">
+//                           {feature.title.length}/40
 //                         </span>
 //                       </div>
 //                     </div>
-
-//                     <label className="flex items-center gap-2 pt-2 text-xs text-gray-600">
-//                       <input
-//                         type="checkbox"
-//                         checked={a.isActive !== false}
-//                         onChange={(e) =>
-//                           updateAnnouncement(i, 'isActive', e.target.checked)
-//                         }
-//                         className="rounded border-gray-300"
-//                       />
-//                       Active
-//                     </label>
-
-//                     <button
-//                       onClick={() => removeAnnouncement(i)}
-//                       className="mt-1.5 rounded p-1 text-gray-400 transition hover:bg-red-50 hover:text-red-500"
-//                     >
-//                       <Trash2 className="h-4 w-4" />
-//                     </button>
 //                   </div>
-//                 );
-//               })}
-
-//               {announcements.length === 0 && (
-//                 <div className="py-10 text-center text-sm text-gray-400">
-//                   No announcements yet. Click &quot;Add Announcement&quot; to get
-//                   started.
-//                 </div>
-//               )}
-
-//               {announcements.length > 1 && (
-//                 <p className="pt-1 text-center text-xs text-gray-400">
-//                   💡 Drag cards to reorder. Announcements appear left-to-right in
-//                   this order.
-//                 </p>
-//               )}
+//                 ))}
+//               </div>
 //             </div>
 //           </div>
 
@@ -767,10 +703,9 @@
 //               <Eye className="mt-0.5 h-4 w-4 flex-shrink-0" />
 //               <span>
 //                 <strong className="text-gray-700">Preview:</strong> Each slide
-//                 can have its own optional title. Title appears on the banner
-//                 (top-left) when set. Hero slides autoplay in this order every 5
-//                 seconds. Announcements scroll in this order from right to left.
-//                 Leave title or button label empty to hide them.
+//                 shows only a background image and navigates to its link on
+//                 click. Hero slides autoplay in this order every 5 seconds. The
+//                 feature bar below renders the 4 slots above left-to-right.
 //               </span>
 //             </p>
 //           </div>
@@ -779,8 +714,6 @@
 //     </ProtectedRoute>
 //   );
 // }
-
-
 
 'use client';
 
@@ -800,6 +733,8 @@ import {
   Eye,
   GripVertical,
   Sparkles,
+  Film,
+  AlertCircle,
 } from 'lucide-react';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 
@@ -807,9 +742,6 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 const ACCENT_RED = '#CC1C34';
 
-// ============================================================
-// FEATURE BAR — fixed 4 slots
-// ============================================================
 const FEATURE_SLOTS = 4;
 
 const DEFAULT_FEATURES = [
@@ -819,7 +751,6 @@ const DEFAULT_FEATURES = [
   { icon: '❤️', title: 'For Ages 4–12' },
 ];
 
-// Curated emoji palette for the icon picker
 const ICON_OPTIONS = [
   '🛡️', '⭐', '📚', '❤️', '🎁', '🚚', '💳', '✨',
   '🧸', '🎨', '🧩', '🎓', '🌟', '🏆', '🔒', '💡',
@@ -828,53 +759,67 @@ const ICON_OPTIONS = [
 ];
 
 // ============================================================
-// CLOUDINARY UPLOAD
+// CLOUDINARY — image upload
 // ============================================================
-const uploadToCloudinary = async (file) => {
+const uploadImageToCloudinary = async (file) => {
   const formData = new FormData();
   formData.append('file', file);
   formData.append(
     'upload_preset',
     process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'smart-gadget'
   );
-
-  const response = await fetch(
+  const res = await fetch(
     `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
     { method: 'POST', body: formData }
   );
-
-  const data = await response.json();
-  if (data.secure_url) {
-    return data.secure_url;
-  }
-  throw new Error(data.error?.message || 'Upload failed');
+  const data = await res.json();
+  if (data.secure_url) return data.secure_url;
+  throw new Error(data.error?.message || 'Image upload failed');
 };
 
 // ============================================================
-// ID GENERATOR
+// CLOUDINARY — video upload
 // ============================================================
+const uploadVideoToCloudinary = async (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append(
+    'upload_preset',
+    process.env.NEXT_PUBLIC_CLOUDINARY_VIDEO_UPLOAD_PRESET ||
+      process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ||
+      'smart-gadget'
+  );
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/video/upload`,
+    { method: 'POST', body: formData }
+  );
+  const data = await res.json();
+  if (data.secure_url) {
+    return { url: data.secure_url, publicId: data.public_id };
+  }
+  throw new Error(data.error?.message || 'Video upload failed');
+};
+
 const generateId = () =>
   `tmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
 // ============================================================
 // IMAGE UPLOAD FIELD
 // ============================================================
-function ImageUploadField({ imageUrl, onChange, label }) {
+function ImageUploadField({ imageUrl, onChange, label, disabled }) {
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Max file size: 5MB');
+      toast.error('Max image size: 5MB');
       return;
     }
-
     setUploading(true);
     try {
-      const url = await uploadToCloudinary(file);
+      const url = await uploadImageToCloudinary(file);
       onChange(url);
       toast.success('Image uploaded');
     } catch (err) {
@@ -886,7 +831,7 @@ function ImageUploadField({ imageUrl, onChange, label }) {
   };
 
   return (
-    <div>
+    <div className={disabled ? 'pointer-events-none opacity-50' : ''}>
       <label className="mb-2 block text-xs font-medium text-gray-700">
         {label}
       </label>
@@ -904,19 +849,21 @@ function ImageUploadField({ imageUrl, onChange, label }) {
               <Loader2 className="h-6 w-6 animate-spin text-white" />
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="absolute -right-2 -top-2 rounded-full bg-red-500 p-1 text-white shadow"
-          >
-            <X className="h-3 w-3" />
-          </button>
+          {!disabled && (
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="absolute -right-2 -top-2 rounded-full bg-red-500 p-1 text-white shadow"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
         </div>
       ) : (
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          disabled={uploading}
+          disabled={uploading || disabled}
           className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-white transition hover:opacity-90 disabled:opacity-50"
           style={{ backgroundColor: ACCENT_RED }}
         >
@@ -934,6 +881,7 @@ function ImageUploadField({ imageUrl, onChange, label }) {
         accept="image/*"
         className="hidden"
         onChange={handleFile}
+        disabled={disabled}
       />
     </div>
   );
@@ -948,12 +896,11 @@ function IconPicker({ value, onChange }) {
 
   useEffect(() => {
     const onClickOutside = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false);
-      }
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
     if (open) document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
+    return () =>
+      document.removeEventListener('mousedown', onClickOutside);
   }, [open]);
 
   return (
@@ -966,7 +913,6 @@ function IconPicker({ value, onChange }) {
       >
         <span>{value || '➕'}</span>
       </button>
-
       {open && (
         <div className="absolute left-0 top-12 z-30 w-64 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
           <div className="grid grid-cols-8 gap-1">
@@ -979,7 +925,9 @@ function IconPicker({ value, onChange }) {
                   setOpen(false);
                 }}
                 className={`flex h-7 w-7 items-center justify-center rounded-md text-base transition hover:bg-gray-100 ${
-                  value === emoji ? 'bg-[#CC1C34]/10 ring-1 ring-[#CC1C34]' : ''
+                  value === emoji
+                    ? 'bg-[#CC1C34]/10 ring-1 ring-[#CC1C34]'
+                    : ''
                 }`}
               >
                 {emoji}
@@ -996,6 +944,194 @@ function IconPicker({ value, onChange }) {
 }
 
 // ============================================================
+// MEDIA MODE TOGGLE
+// ============================================================
+function MediaModeToggle({ value, onChange }) {
+  return (
+    <div className="inline-flex overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
+      <button
+        type="button"
+        onClick={() => onChange('image')}
+        className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
+          value === 'image'
+            ? 'text-white shadow'
+            : 'text-gray-600 hover:bg-gray-50'
+        }`}
+        style={value === 'image' ? { backgroundColor: ACCENT_RED } : {}}
+      >
+        <ImageIcon className="h-4 w-4" />
+        Image Carousel
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange('video')}
+        className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
+          value === 'video'
+            ? 'text-white shadow'
+            : 'text-gray-600 hover:bg-gray-50'
+        }`}
+        style={value === 'video' ? { backgroundColor: ACCENT_RED } : {}}
+      >
+        <Film className="h-4 w-4" />
+        Video Banner
+      </button>
+    </div>
+  );
+}
+
+// ============================================================
+// VIDEO SECTION (upload only — no YouTube)
+// ============================================================
+function VideoSection({ video, onChange, disabled }) {
+  const fileRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+
+  const set = (patch) => onChange({ ...video, ...patch });
+
+  const handleVideoFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('video/')) {
+      toast.error('Please select a video file');
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error('Max video size: 100MB');
+      return;
+    }
+    setUploading(true);
+    try {
+      const { url, publicId } = await uploadVideoToCloudinary(file);
+      set({ videoUrl: url, publicId, source: 'upload' });
+      toast.success('Video uploaded');
+    } catch (err) {
+      console.error(err);
+      toast.error(err.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div
+      className={`space-y-4 ${disabled ? 'pointer-events-none opacity-50' : ''}`}
+    >
+      {/* Upload */}
+      <div>
+        <label className="mb-2 block text-xs font-medium text-gray-700">
+          Video File (MP4 / WebM / MOV, max 100MB)
+        </label>
+        {video.videoUrl ? (
+          <div className="space-y-2">
+            <div className="relative overflow-hidden rounded-lg border-2 border-gray-200 bg-black">
+              <video
+                src={video.videoUrl}
+                className="h-48 w-full object-contain"
+                controls
+                muted
+              />
+              <button
+                type="button"
+                onClick={() => set({ videoUrl: '', publicId: '' })}
+                className="absolute right-2 top-2 rounded-full bg-red-500 p-1.5 text-white shadow"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Replace Video
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            style={{ backgroundColor: ACCENT_RED }}
+          >
+            {uploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            {uploading ? 'Uploading...' : 'Upload Video'}
+          </button>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="video/*"
+          className="hidden"
+          onChange={handleVideoFile}
+        />
+      </div>
+
+      {/* Shared extras */}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-gray-700">
+            Click-through Link (optional)
+          </label>
+          <input
+            type="text"
+            value={video.ctaHref || ''}
+            onChange={(e) => set({ ctaHref: e.target.value })}
+            placeholder="/products"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#CC1C34] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-gray-700">
+            Poster Image (optional, shown before video plays)
+          </label>
+          <ImageUploadField
+            imageUrl={video.posterImage}
+            onChange={(url) => set({ posterImage: url })}
+            label=""
+          />
+        </div>
+      </div>
+
+      {/* Playback options */}
+      <div className="flex flex-wrap gap-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
+        {[
+          ['autoplay', 'Autoplay'],
+          ['loop', 'Loop'],
+          ['muted', 'Muted'],
+        ].map(([key, label]) => (
+          <label
+            key={key}
+            className="flex items-center gap-2 text-xs text-gray-700"
+          >
+            <input
+              type="checkbox"
+              checked={video[key] !== false}
+              onChange={(e) => set({ [key]: e.target.checked })}
+              className="rounded border-gray-300"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+
+      {!video.videoUrl && (
+        <p className="flex items-center gap-1 text-xs text-amber-600">
+          <AlertCircle className="h-3.5 w-3.5" />
+          Please upload a video file to enable video mode.
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
 // MAIN PAGE
 // ============================================================
 export default function BannerManagementPage() {
@@ -1005,8 +1141,19 @@ export default function BannerManagementPage() {
 
   const [slides, setSlides] = useState([]);
   const [features, setFeatures] = useState(DEFAULT_FEATURES);
+  const [mediaMode, setMediaMode] = useState('image');
+  const [video, setVideo] = useState({
+    source: 'upload',
+    videoUrl: '',
+    publicId: '',
+    youtubeId: '',
+    posterImage: '',
+    ctaHref: '',
+    autoplay: true,
+    loop: true,
+    muted: true,
+  });
 
-  // Drag state
   const [draggedSlideIndex, setDraggedSlideIndex] = useState(null);
   const [dragOverSlideIndex, setDragOverSlideIndex] = useState(null);
 
@@ -1042,21 +1189,38 @@ export default function BannerManagementPage() {
 
         setSlides(sortedSlides);
 
-        // Features: hydrate 4 fixed slots (pad or trim)
         const incomingFeatures = Array.isArray(data.data.features)
           ? data.data.features
           : [];
-        const normalized = Array.from({ length: FEATURE_SLOTS }, (_, i) => ({
-          icon:
-            incomingFeatures[i]?.icon ||
-            DEFAULT_FEATURES[i]?.icon ||
-            '',
-          title:
-            incomingFeatures[i]?.title ||
-            DEFAULT_FEATURES[i]?.title ||
-            '',
-        }));
+        const normalized = Array.from(
+          { length: FEATURE_SLOTS },
+          (_, i) => ({
+            icon:
+              incomingFeatures[i]?.icon ||
+              DEFAULT_FEATURES[i]?.icon ||
+              '',
+            title:
+              incomingFeatures[i]?.title ||
+              DEFAULT_FEATURES[i]?.title ||
+              '',
+          })
+        );
         setFeatures(normalized);
+
+        setMediaMode(data.data.mediaMode === 'video' ? 'video' : 'image');
+
+        const v = data.data.video || {};
+        setVideo({
+          source: 'upload', // YouTube removed — always upload
+          videoUrl: v.videoUrl || '',
+          publicId: v.publicId || '',
+          youtubeId: '',
+          posterImage: v.posterImage || '',
+          ctaHref: v.ctaHref || '',
+          autoplay: v.autoplay !== false,
+          loop: v.loop !== false,
+          muted: v.muted !== false,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -1085,65 +1249,51 @@ export default function BannerManagementPage() {
       },
     ]);
   };
-
   const updateSlide = (i, field, value) => {
     setSlides((prev) =>
       prev.map((s, idx) => (idx === i ? { ...s, [field]: value } : s))
     );
   };
-
   const removeSlide = (i) => {
     if (!confirm('Delete this slide?')) return;
     setSlides((prev) => prev.filter((_, idx) => idx !== i));
   };
 
-  // ============================================================
-  // SLIDE DRAG & DROP
-  // ============================================================
+  // Drag & drop slides
   const handleSlideDragStart = (e, index) => {
     setDraggedSlideIndex(index);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', index.toString());
   };
-
   const handleSlideDragOver = (e, index) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    if (dragOverSlideIndex !== index) {
-      setDragOverSlideIndex(index);
-    }
+    if (dragOverSlideIndex !== index) setDragOverSlideIndex(index);
   };
-
   const handleSlideDrop = (e, dropIndex) => {
     e.preventDefault();
     const dragIndex = draggedSlideIndex;
-
     if (dragIndex === null || dragIndex === dropIndex) {
       setDraggedSlideIndex(null);
       setDragOverSlideIndex(null);
       return;
     }
-
     setSlides((prev) => {
       const updated = [...prev];
       const [removed] = updated.splice(dragIndex, 1);
       updated.splice(dropIndex, 0, removed);
       return updated;
     });
-
     setDraggedSlideIndex(null);
     setDragOverSlideIndex(null);
     toast.success('Slide reordered');
   };
-
   const handleSlideDragEnd = () => {
     setDraggedSlideIndex(null);
     setDragOverSlideIndex(null);
   };
 
-  // ============================================================
-  // FEATURE HELPERS
-  // ============================================================
+  // Feature helpers
   const updateFeature = (i, field, value) => {
     setFeatures((prev) =>
       prev.map((f, idx) => (idx === i ? { ...f, [field]: value } : f))
@@ -1154,15 +1304,22 @@ export default function BannerManagementPage() {
   // SAVE
   // ============================================================
   const handleSave = async () => {
-    // Validate slides
-    for (const [i, s] of slides.entries()) {
-      if (!s.bgImage) {
-        toast.error(`Slide ${i + 1}: background image is required`);
+    // Only validate the active media mode
+    if (mediaMode === 'image') {
+      for (const [i, s] of slides.entries()) {
+        if (!s.bgImage) {
+          toast.error(`Slide ${i + 1}: background image is required`);
+          return;
+        }
+      }
+    } else {
+      if (!video.videoUrl) {
+        toast.error('Please upload a video for video mode');
         return;
       }
     }
 
-    // Validate features
+    // Features always required (4 slots)
     for (const [i, f] of features.entries()) {
       if (!f.icon) {
         toast.error(`Feature ${i + 1}: icon is required`);
@@ -1184,10 +1341,11 @@ export default function BannerManagementPage() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
+          mediaMode,
           slides: slides.map((s, idx) => ({
             _id: s._id || undefined,
             bgImage: s.bgImage,
-            ctaHref: s.ctaHref?.trim() || '/products',
+            ctaHref: s.ctaHref?.trim() || '',
             displayOrder: idx,
             isActive: s.isActive !== false,
           })),
@@ -1196,6 +1354,17 @@ export default function BannerManagementPage() {
             title: f.title.trim(),
             order: idx,
           })),
+          video: {
+            source: 'upload',
+            videoUrl: video.videoUrl,
+            publicId: video.publicId,
+            youtubeId: '',
+            posterImage: video.posterImage,
+            ctaHref: video.ctaHref?.trim() || '',
+            autoplay: video.autoplay !== false,
+            loop: video.loop !== false,
+            muted: video.muted !== false,
+          },
         }),
       });
 
@@ -1234,9 +1403,7 @@ export default function BannerManagementPage() {
   return (
     <ProtectedRoute pageKey="create_banner">
       <div className="min-h-screen bg-gray-50">
-        {/* ==================================================
-            HEADER
-        ================================================== */}
+        {/* HEADER */}
         <div className="sticky top-0 z-10 border-b border-gray-200 bg-white shadow-sm">
           <div className="flex items-center justify-between px-4 py-4 sm:px-6">
             <div className="flex items-center gap-3">
@@ -1255,7 +1422,7 @@ export default function BannerManagementPage() {
                   Hero Banner & Feature Bar
                 </h1>
                 <p className="mt-0.5 text-sm text-gray-500">
-                  Drag & drop to reorder slides. Feature bar has 4 fixed slots.
+                  Choose Image or Video mode. Only one is active at a time.
                 </p>
               </div>
             </div>
@@ -1285,10 +1452,48 @@ export default function BannerManagementPage() {
         </div>
 
         <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
-          {/* ==========================================================
-              SLIDES — DRAGGABLE
-          ========================================================== */}
+          {/* ==================================================
+              MEDIA MODE
+          ================================================== */}
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="border-b border-gray-200 p-4">
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+                <Film
+                  className="h-5 w-5"
+                  style={{ color: ACCENT_RED }}
+                />
+                Homepage Media Mode
+              </h2>
+              <p className="mt-1 text-xs text-gray-500">
+                Pick what shows in the hero. Only one mode can be active.
+              </p>
+            </div>
+            <div className="p-4">
+              <MediaModeToggle
+                value={mediaMode}
+                onChange={setMediaMode}
+              />
+              <div className="mt-3 rounded-lg bg-blue-50 p-3 text-xs text-blue-700">
+                <p className="flex items-start gap-1.5">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
+                  <span>
+                    {mediaMode === 'image'
+                      ? 'Image mode: the carousel below is used. Video settings are ignored.'
+                      : 'Video mode: images below are disabled. The uploaded video is shown instead.'}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* ==================================================
+              SLIDES
+          ================================================== */}
+          <div
+            className={`overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm ${
+              mediaMode !== 'image' ? 'opacity-60' : ''
+            }`}
+          >
             <div className="flex items-center justify-between border-b border-gray-200 p-4">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
                 <ImageIcon
@@ -1302,7 +1507,8 @@ export default function BannerManagementPage() {
               </h2>
               <button
                 onClick={addSlide}
-                className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                disabled={mediaMode !== 'image'}
+                className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Slide
@@ -1314,18 +1520,24 @@ export default function BannerManagementPage() {
                 const isDragging = draggedSlideIndex === i;
                 const isDragOver =
                   dragOverSlideIndex === i && draggedSlideIndex !== i;
-
+                const disabled = mediaMode !== 'image';
                 return (
                   <div
                     key={slide._id || slide.tmpId || i}
-                    draggable
-                    onDragStart={(e) => handleSlideDragStart(e, i)}
-                    onDragOver={(e) => handleSlideDragOver(e, i)}
-                    onDrop={(e) => handleSlideDrop(e, i)}
+                    draggable={!disabled}
+                    onDragStart={(e) =>
+                      !disabled && handleSlideDragStart(e, i)
+                    }
+                    onDragOver={(e) =>
+                      !disabled && handleSlideDragOver(e, i)
+                    }
+                    onDrop={(e) => !disabled && handleSlideDrop(e, i)}
                     onDragEnd={handleSlideDragEnd}
                     className={`rounded-lg border-2 p-4 transition-all ${
                       isDragging
                         ? 'cursor-grabbing border-dashed opacity-50'
+                        : disabled
+                        ? ''
                         : 'cursor-grab'
                     } ${
                       isDragOver
@@ -1350,15 +1562,21 @@ export default function BannerManagementPage() {
                             type="checkbox"
                             checked={slide.isActive !== false}
                             onChange={(e) =>
-                              updateSlide(i, 'isActive', e.target.checked)
+                              updateSlide(
+                                i,
+                                'isActive',
+                                e.target.checked
+                              )
                             }
                             className="rounded border-gray-300"
+                            disabled={disabled}
                           />
                           Active
                         </label>
                         <button
                           onClick={() => removeSlide(i)}
-                          className="rounded p-1 text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+                          disabled={disabled}
+                          className="rounded p-1 text-gray-400 transition hover:bg-red-50 hover:text-red-500 disabled:opacity-40"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -1370,8 +1588,8 @@ export default function BannerManagementPage() {
                         imageUrl={slide.bgImage}
                         onChange={(url) => updateSlide(i, 'bgImage', url)}
                         label="Background Image * (1902 x 630 px)"
+                        disabled={disabled}
                       />
-
                       <div className="space-y-3">
                         <div>
                           <label className="mb-1 block text-xs font-medium text-gray-700">
@@ -1388,6 +1606,7 @@ export default function BannerManagementPage() {
                             }
                             placeholder="/products"
                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#CC1C34] focus:outline-none"
+                            disabled={disabled}
                           />
                         </div>
                       </div>
@@ -1410,9 +1629,40 @@ export default function BannerManagementPage() {
             </div>
           </div>
 
-          {/* ==========================================================
-              FEATURE BAR — 4 fixed slots
-          ========================================================== */}
+          {/* ==================================================
+              VIDEO
+          ================================================== */}
+          <div
+            className={`overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm ${
+              mediaMode !== 'video' ? 'opacity-60' : ''
+            }`}
+          >
+            <div className="flex items-center justify-between border-b border-gray-200 p-4">
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+                <Film
+                  className="h-5 w-5"
+                  style={{ color: ACCENT_RED }}
+                />
+                Hero Video
+              </h2>
+              {mediaMode !== 'video' && (
+                <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500">
+                  Inactive
+                </span>
+              )}
+            </div>
+            <div className="p-4">
+              <VideoSection
+                video={video}
+                onChange={setVideo}
+                disabled={mediaMode !== 'video'}
+              />
+            </div>
+          </div>
+
+          {/* ==================================================
+              FEATURE BAR
+          ================================================== */}
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-200 p-4">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
@@ -1426,14 +1676,14 @@ export default function BannerManagementPage() {
                 </span>
               </h2>
               <span className="rounded-full bg-[#CC1C34]/10 px-2.5 py-1 text-xs font-medium text-[#CC1C34]">
-                Fixed layout
+                Always visible
               </span>
             </div>
 
             <div className="p-4">
               <p className="mb-4 text-xs text-gray-500">
                 These four items appear in the floating bar just below the
-                hero banner. Pick an icon and enter a short label for each.
+                hero (works in both image & video mode).
               </p>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1448,13 +1698,13 @@ export default function BannerManagementPage() {
                       </span>
                       Slot {i + 1}
                     </div>
-
                     <div className="flex items-start gap-2">
                       <IconPicker
                         value={feature.icon}
-                        onChange={(icon) => updateFeature(i, 'icon', icon)}
+                        onChange={(icon) =>
+                          updateFeature(i, 'icon', icon)
+                        }
                       />
-
                       <div className="min-w-0 flex-1">
                         <input
                           type="text"
@@ -1477,17 +1727,15 @@ export default function BannerManagementPage() {
             </div>
           </div>
 
-          {/* ==========================================================
-              PREVIEW NOTE
-          ========================================================== */}
+          {/* PREVIEW NOTE */}
           <div className="rounded-lg border border-dashed border-gray-300 bg-white/60 p-4 text-sm text-gray-500">
             <p className="flex items-start gap-2">
               <Eye className="mt-0.5 h-4 w-4 flex-shrink-0" />
               <span>
-                <strong className="text-gray-700">Preview:</strong> Each slide
-                shows only a background image and navigates to its link on
-                click. Hero slides autoplay in this order every 5 seconds. The
-                feature bar below renders the 4 slots above left-to-right.
+                <strong className="text-gray-700">Preview:</strong>{' '}
+                {mediaMode === 'image'
+                  ? 'Each slide shows only a background image and navigates to its link on click. Hero slides autoplay in this order every 5 seconds.'
+                  : 'The hero renders the uploaded video instead of images. Feature bar still renders below.'}
               </span>
             </p>
           </div>

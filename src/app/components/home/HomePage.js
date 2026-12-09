@@ -181,6 +181,7 @@ import BannerSale from './BannerSale.js';
 import Categories from './Categories.js';
 import BigSaleSection from './BigSaleSection.js';
 import ReviewsSection from './ReviewsSection.js';
+import ScrollCharacter from './ScrollCharacter.js';
 
 // Custom section component (used for both 'custom' and 'category' types)
 import ProductGridSection from './ProductGridSection.js';
@@ -338,6 +339,7 @@ export default function HomePage() {
       <Navbar />
       {sections.map((section) => renderSection(section))}
       <Footer />
+       <ScrollCharacter />
     </>
   );
 }

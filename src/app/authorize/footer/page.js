@@ -3255,9 +3255,9 @@ const fetchCategories = async () => {
                         Footer Management
                       </h1>
                     </div>
-                    <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-pink-100 text-black text-[10px] sm:text-xs font-medium rounded-full whitespace-nowrap">
-                      Nishitas Creation
-                    </span>
+                  <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-pink-100 text-black text-[10px] sm:text-xs font-medium rounded-full whitespace-nowrap">
+  ToyMart
+</span>
                   </div>
                   <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1 truncate">
                     Customize footer appearance and content
