@@ -4204,6 +4204,7 @@ export default function CreateProductPage() {
         },
         variantTypes: variantTypes,
         addOnes: addOnes,
+        additionalPoints: additionalPoints,
         lastSaved: new Date().toISOString()
       };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -4316,11 +4317,11 @@ export default function CreateProductPage() {
   useEffect(() => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     autoSaveTimerRef.current = setTimeout(() => {
-      const hasData = formData.productName || formData.shortDescription || formData.fullDescription || productImages.some(img => img.url) || videoUpload.url;
+      const hasData = formData.productName || formData.shortDescription || formData.fullDescription || productImages.some(img => img.url) || videoUpload.url || additionalPoints.length > 0;
       if (hasData && !isRestoringRef.current) saveToLocalStorage();
     }, 3000);
     return () => { if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current); };
-  }, [formData, productImages, videoUpload, youtubeUrl, videoType, variantTypes, addOnes, shortDescEditor?.getHTML(), fullDescEditor?.getHTML(), deliveryInfoEditor?.getHTML()]);
+  }, [formData, productImages, videoUpload, youtubeUrl, videoType, variantTypes, addOnes, additionalPoints, shortDescEditor?.getHTML(), fullDescEditor?.getHTML(), deliveryInfoEditor?.getHTML()]);
 
   useEffect(() => {
     const loadDraft = () => {
@@ -4332,7 +4333,8 @@ export default function CreateProductPage() {
                          (draft.formData?.shortDescription && draft.formData.shortDescription !== '<p></p>') ||
                          (draft.formData?.fullDescription && draft.formData.fullDescription !== '<p></p>') ||
                          (draft.productImages && draft.productImages.some(img => img.url)) ||
-                         (draft.videoUpload?.url);
+                         (draft.videoUpload?.url) ||
+                         (draft.additionalPoints && draft.additionalPoints.length > 0);
           
           if (!hasData) {
             localStorage.removeItem(DRAFT_KEY);
@@ -4384,6 +4386,8 @@ export default function CreateProductPage() {
             setAddOnes(pendingDraft.addOnes);
           }
           
+          setAdditionalPoints(pendingDraft.additionalPoints || []);
+
           if (pendingDraft.variantTypes) {
             setVariantTypes(pendingDraft.variantTypes);
           }
@@ -4470,6 +4474,7 @@ export default function CreateProductPage() {
       });
       setVariantTypes([]);
       setAddOnes([]);
+      setAdditionalPoints([]);
       
       if (shortDescEditor) shortDescEditor.commands.setContent('');
       if (fullDescEditor) fullDescEditor.commands.setContent('');
@@ -5278,7 +5283,8 @@ export default function CreateProductPage() {
         videoType: videoType,
         hasVariants: hasVariants,
         variants: variantData,
-        addOnes: addOnes.map(p => p._id)
+        addOnes: addOnes.map(p => p._id),
+        additionalPoints
       };
 
       const response = await fetch(`${API_URL}/api/products`, {
@@ -5900,9 +5906,9 @@ export default function CreateProductPage() {
                   maxProducts={5}
                 />
                 <AdditionalPointsSection
-  points={additionalPoints}
-  onChange={setAdditionalPoints}
-/>
+                  points={additionalPoints}
+                  onChange={setAdditionalPoints}
+                />
 
                 {/* Additional Information */}
                 <div className="bg-white rounded-xl shadow-sm border border-black/20">

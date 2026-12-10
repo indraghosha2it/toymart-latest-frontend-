@@ -1,219 +1,42 @@
 
-
-// // src/app/authorize/navbar-management/page.js
 // 'use client';
 
 // import { useState, useEffect, useRef } from 'react';
 // import { useRouter } from 'next/navigation';
-// import { 
-//   Save, 
-//   ArrowLeft, 
-//   Loader2, 
-//   Plus, 
-//   X, 
+// import { toast } from 'sonner';
+// import {
 //   Trash2,
-//   RefreshCw,
 //   GripVertical,
-//   MoveUp,
-//   MoveDown,
-//   Home,
-//   Zap,
-//   MapPin,
-//   Info,
-//   Phone,
-//   Package,
-//   User,
-//   Heart,
-//   ChevronDown,
-//   ChevronUp,
-//   CheckCircle,
-//   XCircle,
-//   Upload,
+//   Save,
+//   RotateCcw,
+//   ChevronRight,
+//   FolderTree,
+//   Link2,
 //   Menu,
+//   Loader2,
+//   X,
+//   Upload,
+//   AlignLeft,
+//   AlignCenter,
+//   AlignRight,
 //   Search,
 //   ShoppingCart,
 //   UserCircle,
-//   LogOut,
-//   LayoutDashboard,
-//   ChevronRight,
-//   AlignLeft,
-//   AlignCenter,
-//   AlignRight
+//   ArrowLeft,
+//   RefreshCw,
+//   Package,
+//   Heart,
+//   Flower2,
+//   Tag,
+//   Truck,
 // } from 'lucide-react';
-// import { toast } from 'sonner';
 // import ProtectedRoute from '@/app/components/ProtectedRoute';
 
-// // Icon options for navbar items
-// const ICON_OPTIONS = [
-//   { value: 'Home', label: 'Home', icon: Home },
-//   { value: 'Zap', label: 'Zap', icon: Zap },
-//   { value: 'MapPin', label: 'MapPin', icon: MapPin },
-//   { value: 'Info', label: 'Info', icon: Info },
-//   { value: 'Phone', label: 'Phone', icon: Phone },
-//   { value: 'Package', label: 'Package', icon: Package },
-//   { value: 'User', label: 'User', icon: User },
-//   { value: 'Heart', label: 'Heart', icon: Heart },
- 
-// ];
+// const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-// // Role options for navbar items
-// const ROLE_OPTIONS = [
-//   { value: 'all', label: 'All Users (Public)' },
-//   { value: 'authenticated', label: 'Authenticated Users Only' },
-//   { value: 'admin', label: 'Admin Only' },
-//   { value: 'moderator', label: 'Moderator Only' },
-//   { value: 'call_center_agent', label: 'Call Center Agent Only' },
-//   { value: 'super_admin', label: 'Super Admin Only' },
-// ];
-
-// // Helper function to generate unique ID
-// const generateId = () => `id_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-
-// // Default navbar items for Beauty Bucket
-// const DEFAULT_ITEMS = [
-//   { id: generateId(), name: 'Home', href: '/', icon: 'Home', order: 0, isActive: true, requiredRole: 'all' },
-//   { id: generateId(), name: 'Products', href: '/products', icon: 'Package', order: 1, isActive: true, requiredRole: 'all' },
-//   { id: generateId(), name: 'Track Order', href: '/track', icon: 'MapPin', order: 2, isActive: true, requiredRole: 'all' },
-//   { id: generateId(), name: 'About', href: '/about', icon: 'Info', order: 3, isActive: true, requiredRole: 'all' },
-//   { id: generateId(), name: 'Contact', href: '/contact', icon: 'Phone', order: 4, isActive: true, requiredRole: 'all' },
-// ];
-
-// // Navbar Item Component
-// const NavbarItem = ({ item, index, onUpdate, onRemove, onMoveUp, onMoveDown, isFirst, isLast }) => {
-//   const [isExpanded, setIsExpanded] = useState(false);
-
-//   return (
-//     <div className="bg-white rounded-lg border border-[#F7C7D3]/40 shadow-sm overflow-hidden hover:border-[#73856B]/40 transition-colors">
-//       <div className="flex items-center justify-between p-3 bg-white">
-//         <div className="flex items-center gap-3 flex-1">
-//           <div className="flex-shrink-0 text-[#73856B]">
-//             <GripVertical className="w-4 h-4" />
-//           </div>
-//           <div className="flex items-center gap-2 flex-1">
-//             <span className="text-sm font-medium text-[#2D1B2E]">
-//               {item.name || 'Unnamed Item'}
-//             </span>
-//             <span className="text-xs text-[#73856B]">|</span>
-//             <span className="text-xs text-[#73856B]/60">{item.href || '/'}</span>
-//           </div>
-//           <div className="flex items-center gap-2">
-//             {item.isActive ? (
-//               <span className="inline-flex items-center gap-1 text-xs text-green-700 bg-green-100 px-2 py-0.5 rounded-full border border-green-200">
-//                 <CheckCircle className="w-3 h-3" />
-//                 Active
-//               </span>
-//             ) : (
-//               <span className="inline-flex items-center gap-1 text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200">
-//                 <XCircle className="w-3 h-3" />
-//                 Inactive
-//               </span>
-//             )}
-//             <span className="text-xs text-[#73856B] bg-[#F7C7D3]/20 px-2 py-0.5 rounded">
-//               {ROLE_OPTIONS.find(r => r.value === item.requiredRole)?.label || 'All Users'}
-//             </span>
-//           </div>
-//         </div>
-//         <div className="flex items-center gap-1">
-//           <button
-//             type="button"
-//             onClick={() => setIsExpanded(!isExpanded)}
-//             className="p-1 text-[#73856B] hover:text-[#73856B] rounded hover:bg-[#F7C7D3]/30 transition-colors"
-//           >
-//             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-//           </button>
-//           <button
-//             type="button"
-//             onClick={() => onMoveUp(index)}
-//             disabled={isFirst}
-//             className={`p-1 rounded hover:bg-[#F7C7D3]/30 transition-colors ${isFirst ? 'text-gray-300 cursor-not-allowed' : 'text-[#73856B]'}`}
-//           >
-//             <MoveUp className="w-4 h-4" />
-//           </button>
-//           <button
-//             type="button"
-//             onClick={() => onMoveDown(index)}
-//             disabled={isLast}
-//             className={`p-1 rounded hover:bg-[#F7C7D3]/30 transition-colors ${isLast ? 'text-gray-300 cursor-not-allowed' : 'text-[#73856B]'}`}
-//           >
-//             <MoveDown className="w-4 h-4" />
-//           </button>
-//           <button
-//             type="button"
-//             onClick={() => onRemove(index)}
-//             className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-//           >
-//             <Trash2 className="w-4 h-4" />
-//           </button>
-//         </div>
-//       </div>
-
-//       {isExpanded && (
-//         <div className="p-4 space-y-3">
-//           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-//             <div>
-//               <label className="block text-xs font-medium text-[#2D1B2E] mb-1">
-//                 Item Name <span className="text-[#73856B]">*</span>
-//               </label>
-//               <input
-//                 type="text"
-//                 value={item.name}
-//                 onChange={(e) => onUpdate(index, { ...item, name: e.target.value })}
-//                 placeholder="e.g., Products"
-//                 className="w-full px-3 py-2 text-sm border border-[#F7C7D3]/50 rounded-lg focus:ring-2 focus:ring-[#73856B] focus:border-transparent outline-none transition bg-white hover:border-[#73856B]/30"
-//               />
-//             </div>
-//             <div>
-//               <label className="block text-xs font-medium text-[#2D1B2E] mb-1">
-//                 URL <span className="text-[#73856B]">*</span>
-//               </label>
-//               <input
-//                 type="text"
-//                 value={item.href}
-//                 onChange={(e) => onUpdate(index, { ...item, href: e.target.value })}
-//                 placeholder="e.g., /products"
-//                 className="w-full px-3 py-2 text-sm border border-[#F7C7D3]/50 rounded-lg focus:ring-2 focus:ring-[#73856B] focus:border-transparent outline-none transition bg-white hover:border-[#73856B]/30"
-//               />
-//             </div>
-//           </div>
-
-//           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-//             <div>
-//               <label className="block text-xs font-medium text-[#2D1B2E] mb-1">
-//                 Icon
-//               </label>
-//               <select
-//                 value={item.icon || 'Home'}
-//                 onChange={(e) => onUpdate(index, { ...item, icon: e.target.value })}
-//                 className="w-full px-3 py-2 text-sm border border-[#F7C7D3]/50 rounded-lg focus:ring-2 focus:ring-[#73856B] focus:border-transparent outline-none transition bg-white hover:border-[#73856B]/30"
-//               >
-//                 {ICON_OPTIONS.map(icon => (
-//                   <option key={icon.value} value={icon.value}>
-//                     {icon.label}
-//                   </option>
-//                 ))}
-//               </select>
-//             </div>
-//           </div>
-
-//           <div className="flex items-center gap-4 pt-2 border-t border-[#F7C7D3]/30">
-//             <label className="flex items-center gap-2 cursor-pointer">
-//               <input
-//                 type="checkbox"
-//                 checked={item.isActive}
-//                 onChange={(e) => onUpdate(index, { ...item, isActive: e.target.checked })}
-//                 className="w-4 h-4 rounded border-[#F7C7D3]/50 text-[#73856B] focus:ring-[#73856B]"
-//               />
-//               <span className="text-sm text-[#2D1B2E]">Active</span>
-//             </label>
-//             <span className="text-xs text-[#73856B]/60">Order: {item.order || index}</span>
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// // Logo Upload Component
+// // ============================================================
+// // LOGO UPLOAD COMPONENT
+// // ============================================================
 // const LogoUpload = ({ logoUrl, onLogoChange, onLogoRemove }) => {
 //   const fileInputRef = useRef(null);
 //   const [isUploading, setIsUploading] = useState(false);
@@ -226,39 +49,36 @@
 //   const uploadToCloudinary = async (file) => {
 //     const formData = new FormData();
 //     formData.append('file', file);
-//     formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'smart-gadget');
-    
-//     try {
-//       const response = await fetch(
-//         `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-//         {
-//           method: 'POST',
-//           body: formData,
-//         }
-//       );
-      
-//       const data = await response.json();
-//       if (data.secure_url) {
-//         return {
-//           url: data.secure_url,
-//           publicId: data.public_id,
-//         };
-//       } else {
-//         throw new Error(data.error?.message || 'Upload failed');
-//       }
-//     } catch (error) {
-//       console.error('Cloudinary upload error:', error);
-//       throw error;
+//     formData.append(
+//       'upload_preset',
+//       process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'nishita-creation'
+//     );
+
+//     const response = await fetch(
+//       `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
+//       { method: 'POST', body: formData }
+//     );
+
+//     const data = await response.json();
+//     if (data.secure_url) {
+//       return { url: data.secure_url, publicId: data.public_id };
 //     }
+//     throw new Error(data.error?.message || 'Upload failed');
 //   };
 
 //   const handleFileSelect = async (e) => {
 //     const file = e.target.files[0];
 //     if (!file) return;
 
-//     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+//     const allowedTypes = [
+//       'image/jpeg',
+//       'image/jpg',
+//       'image/png',
+//       'image/webp',
+//       'image/svg+xml',
+//     ];
 //     if (!allowedTypes.includes(file.type)) {
-//       toast.error('Invalid format. Allowed: JPG, PNG, WebP');
+//       toast.error('Invalid format. Allowed: JPG, PNG, WebP, SVG');
 //       return;
 //     }
 //     if (file.size > 5 * 1024 * 1024) {
@@ -269,11 +89,9 @@
 //     setIsUploading(true);
 //     try {
 //       const reader = new FileReader();
-//       reader.onload = (event) => {
-//         setPreview(event.target.result);
-//       };
+//       reader.onload = (event) => setPreview(event.target.result);
 //       reader.readAsDataURL(file);
-      
+
 //       const result = await uploadToCloudinary(file);
 //       if (result && result.url) {
 //         onLogoChange(result.url);
@@ -298,25 +116,25 @@
 //     <div className="space-y-2">
 //       {preview ? (
 //         <div className="relative inline-block">
-//           <div className="w-32 h-16 rounded-lg overflow-hidden border-2 border-[#73856B]/30 bg-gray-100 flex items-center justify-center">
-//             <img 
-//               src={preview} 
-//               alt="Logo" 
-//               className="max-w-full max-h-full object-contain"
+//           <div className="flex h-20 w-40 items-center justify-center overflow-hidden rounded-lg border-2 border-black/30 bg-gray-50">
+//             <img
+//               src={preview}
+//               alt="Logo"
+//               className="max-h-full max-w-full object-contain"
 //               style={{ background: 'transparent' }}
 //             />
 //           </div>
 //           {isUploading && (
-//             <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-//               <Loader2 className="w-6 h-6 text-white animate-spin" />
+//             <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/50">
+//               <Loader2 className="h-6 w-6 animate-spin text-white" />
 //             </div>
 //           )}
 //           <button
 //             type="button"
 //             onClick={handleRemove}
-//             className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+//             className="absolute -right-2 -top-2 rounded-full bg-red-500 p-1 text-white transition-colors hover:bg-red-600"
 //           >
-//             <X className="w-3 h-3" />
+//             <X className="h-3 w-3" />
 //           </button>
 //         </div>
 //       ) : (
@@ -325,52 +143,50 @@
 //             type="button"
 //             onClick={() => fileInputRef.current?.click()}
 //             disabled={isUploading}
-//             className="flex items-center gap-2 px-4 py-2 bg-[#73856B] text-white rounded-lg hover:bg-[#73856B]/80 transition-colors text-sm disabled:opacity-50"
+//             className="flex items-center gap-2 rounded-lg bg-black px-4 py-2 text-sm text-white transition-colors hover:bg-black disabled:opacity-50"
 //           >
 //             {isUploading ? (
-//               <Loader2 className="w-4 h-4 animate-spin" />
+//               <Loader2 className="h-4 w-4 animate-spin" />
 //             ) : (
-//               <Upload className="w-4 h-4" />
+//               <Upload className="h-4 w-4" />
 //             )}
 //             {isUploading ? 'Uploading...' : 'Upload Logo'}
 //           </button>
 //           <input
 //             ref={fileInputRef}
 //             type="file"
-//             accept="image/jpeg,image/jpg,image/png,image/webp"
+//             accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml"
 //             className="hidden"
 //             onChange={handleFileSelect}
 //             disabled={isUploading}
 //           />
-//           <span className="text-xs text-gray-400">JPG, PNG, WebP (max 5MB)</span>
+//           <span className="text-xs text-gray-400">
+//             JPG, PNG, WebP, SVG (max 5MB)
+//           </span>
 //         </div>
 //       )}
 //     </div>
 //   );
 // };
 
-// // Main Navbar Management Component
+// // ============================================================
+// // MAIN COMPONENT
+// // ============================================================
 // export default function NavbarManagement() {
 //   const router = useRouter();
-//   const [isLoading, setIsLoading] = useState(true);
-//   const [isSubmitting, setIsSubmitting] = useState(false);
-//   const [navbarItems, setNavbarItems] = useState(DEFAULT_ITEMS);
-//   const [logoData, setLogoData] = useState({
-//     text: 'Beauty Bucket',
-//     highlightText: '',
-//     icon: 'Package',
-//     logoUrl: ''
-//   });
+//   const [navbar, setNavbar] = useState(null);
+//   const [categories, setCategories] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [saving, setSaving] = useState(false);
 //   const [isActive, setIsActive] = useState(true);
-//   const [user, setUser] = useState(null);
 //   const [authorized, setAuthorized] = useState(false);
 
-//   // Check user role and authorization
+//   /* ---------------- Auth + fetch ---------------- */
 //   useEffect(() => {
 //     const checkAuthorization = () => {
 //       const token = localStorage.getItem('token');
 //       const userData = localStorage.getItem('user');
-      
+
 //       if (!token || !userData) {
 //         toast.error('Please login first');
 //         router.push('/login');
@@ -379,16 +195,12 @@
 
 //       try {
 //         const parsedUser = JSON.parse(userData);
-//         setUser(parsedUser);
-        
-//         // Check if user has authorize role (admin, super_admin, moderator)
 //         const authorizeRoles = ['admin', 'super_admin', 'moderator'];
 //         if (!authorizeRoles.includes(parsedUser.role)) {
 //           toast.error('You do not have permission to access this page');
 //           router.push('/');
 //           return;
 //         }
-        
 //         setAuthorized(true);
 //         fetchNavbarData();
 //       } catch (error) {
@@ -396,27 +208,25 @@
 //         router.push('/login');
 //       }
 //     };
-    
+
 //     checkAuthorization();
 //   }, [router]);
 
-//   // Fetch navbar data
 //   const fetchNavbarData = async () => {
-//     setIsLoading(true);
+//     setLoading(true);
 //     try {
 //       const token = localStorage.getItem('token');
-      
 //       if (!token) {
 //         toast.error('Please login first');
 //         router.push('/login');
 //         return;
 //       }
-      
-//       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/navbar/admin`, {
-//         headers: { 
-//           'Authorization': `Bearer ${token}`,
-//           'Content-Type': 'application/json'
-//         }
+
+//       const response = await fetch(`${API_URL}/api/navbar/admin`, {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//           'Content-Type': 'application/json',
+//         },
 //       });
 
 //       if (response.status === 401) {
@@ -433,164 +243,70 @@
 //         return;
 //       }
 
-//       if (response.ok) {
-//         const data = await response.json();
-//         if (data.success && data.data) {
-//           setNavbarItems(data.data.items || DEFAULT_ITEMS);
-//           setLogoData(data.data.logo || {
-//             text: 'Beauty Bucket',
-//             highlightText: '',
-//             icon: 'Package',
-//             logoUrl: ''
-//           });
-//           setIsActive(data.data.isActive !== false);
-//           toast.success('Navbar data loaded successfully');
-//         } else {
-//           toast.error(data.error || 'Failed to load navbar data');
-//         }
+//       const data = await response.json();
+
+//       if (data.success && data.data) {
+//         const nb = data.data;
+//         nb.categoriesDropdown = nb.categoriesDropdown || {
+//           enabled: true,
+//           showAllCategories: true,
+//           selectedCategoryIds: [],
+//         };
+//         nb.items = (nb.items || []).map((item) => ({
+//           ...item,
+//           badge: item.badge || '',
+//         }));
+//         setNavbar(nb);
+//         setCategories(nb.availableCategories || []);
+//         setIsActive(nb.isActive !== false);
 //       } else {
-//         const errorData = await response.json().catch(() => ({}));
-//         toast.error(errorData.error || 'Failed to load navbar data');
-//         setNavbarItems(DEFAULT_ITEMS);
+//         toast.error(data.error || 'Failed to load navbar data');
 //       }
 //     } catch (error) {
-//       console.error('Error fetching navbar data:', error);
-//       toast.error('Network error. Please try again.');
-//       setNavbarItems(DEFAULT_ITEMS);
+//       console.error('Error fetching navbar:', error);
+//       toast.error('Failed to load navbar data');
 //     } finally {
-//       setIsLoading(false);
+//       setLoading(false);
 //     }
 //   };
 
-//   // Add new item
-//   const addItem = () => {
-//     const newItem = {
-//       id: generateId(),
-//       name: 'New Item',
-//       href: '/',
-//       icon: 'Package',
-//       order: navbarItems.length,
-//       isActive: true,
-//       requiredRole: 'all'
-//     };
-//     setNavbarItems([...navbarItems, newItem]);
-//   };
-
-//   // Update item
-//   const updateItem = (index, updatedItem) => {
-//     const updatedItems = [...navbarItems];
-//     updatedItems[index] = updatedItem;
-//     setNavbarItems(updatedItems);
-//   };
-
-//   // Remove item
-//   const removeItem = (index) => {
-//     if (navbarItems.length <= 1) {
-//       toast.error('You must have at least one navbar item');
-//       return;
-//     }
-//     const updatedItems = navbarItems.filter((_, i) => i !== index);
-//     setNavbarItems(updatedItems);
-//   };
-
-//   // Move item up
-//   const moveItemUp = (index) => {
-//     if (index === 0) return;
-//     const updatedItems = [...navbarItems];
-//     [updatedItems[index - 1], updatedItems[index]] = [updatedItems[index], updatedItems[index - 1]];
-//     updatedItems.forEach((item, idx) => item.order = idx);
-//     setNavbarItems(updatedItems);
-//   };
-
-//   // Move item down
-//   const moveItemDown = (index) => {
-//     if (index === navbarItems.length - 1) return;
-//     const updatedItems = [...navbarItems];
-//     [updatedItems[index + 1], updatedItems[index]] = [updatedItems[index], updatedItems[index + 1]];
-//     updatedItems.forEach((item, idx) => item.order = idx);
-//     setNavbarItems(updatedItems);
-//   };
-
-//   // Reset to default
-//   const handleReset = () => {
-//     if (confirm('Are you sure you want to reset to default navbar configuration?')) {
-//       setNavbarItems(DEFAULT_ITEMS);
-//       setLogoData({
-//         text: 'Beauty Bucket',
-//         highlightText: '',
-//         icon: 'Package',
-//         logoUrl: ''
-//       });
-//       setIsActive(true);
-//       toast.success('Reset to default configuration');
-//     }
-//   };
-
-//   // Submit handler
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     setIsSubmitting(true);
-
+//   /* ---------------- Save ---------------- */
+//   const handleSave = async () => {
+//     setSaving(true);
 //     try {
 //       const token = localStorage.getItem('token');
-      
-//       if (!token) {
-//         toast.error('Please login first');
-//         setIsSubmitting(false);
-//         router.push('/login');
-//         return;
-//       }
-      
-//       const itemsWithOrder = navbarItems.map((item, index) => ({
-//         ...item,
-//         order: index
+
+//       const cleanItems = (navbar.items || []).map((item) => ({
+//         id: item.id,
+//         name: item.name,
+//         href: item.href || '',
+//         type: item.type || 'link',
+//         categoryId: item.categoryId || null,
+//         icon: item.icon || 'Package',
+//         badge: item.badge || '',
+//         order: item.order || 0,
+//         isActive: item.isActive !== false,
+//         showInMobile: item.showInMobile !== false,
+//         requiredRole: item.requiredRole || 'all',
 //       }));
 
-//       const submitData = {
-//         items: itemsWithOrder,
-//         logo: logoData,
-//         isActive: isActive
-//       };
-
-//       console.log('📤 Submitting navbar data:', submitData);
-
-//       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/navbar/admin`, {
+//       const response = await fetch(`${API_URL}/api/navbar/admin`, {
 //         method: 'PUT',
 //         headers: {
-//           'Authorization': `Bearer ${token}`,
-//           'Content-Type': 'application/json'
+//           'Content-Type': 'application/json',
+//           Authorization: `Bearer ${token}`,
 //         },
-//         body: JSON.stringify(submitData)
+//         body: JSON.stringify({
+//           items: cleanItems,
+//           logo: navbar.logo,
+//           categoriesDropdown: navbar.categoriesDropdown,
+//           isActive,
+//         }),
 //       });
 
-//       if (response.status === 401) {
-//         toast.error('Session expired. Please login again.');
-//         localStorage.removeItem('token');
-//         localStorage.removeItem('user');
-//         router.push('/login');
-//         setIsSubmitting(false);
-//         return;
-//       }
+//       const data = await response.json();
 
-//       if (response.status === 403) {
-//         toast.error('You do not have permission to update navbar.');
-//         setIsSubmitting(false);
-//         return;
-//       }
-
-//       const responseText = await response.text();
-//       console.log('📡 Raw response:', responseText);
-
-//       let data = {};
-//       if (responseText) {
-//         try {
-//           data = JSON.parse(responseText);
-//         } catch (parseError) {
-//           console.error('Failed to parse response:', parseError);
-//         }
-//       }
-
-//       if (response.ok && data.success) {
+//       if (data.success) {
 //         toast.success('Navbar updated successfully!');
 //         fetchNavbarData();
 //       } else {
@@ -598,272 +314,729 @@
 //       }
 //     } catch (error) {
 //       console.error('Error saving navbar:', error);
-//       toast.error('Network error. Please try again.');
+//       toast.error('Failed to save navbar');
 //     } finally {
-//       setIsSubmitting(false);
+//       setSaving(false);
 //     }
 //   };
 
-//   // Go back to dashboard
-//   const goBack = () => {
-//     router.push('/authorize/dashboard');
+//   /* ---------------- Reset ---------------- */
+//   const handleReset = async () => {
+//     if (!confirm('Are you sure you want to reset the navbar to default?'))
+//       return;
+
+//     try {
+//       const token = localStorage.getItem('token');
+//       const response = await fetch(`${API_URL}/api/navbar/admin/reset`, {
+//         method: 'POST',
+//         headers: { Authorization: `Bearer ${token}` },
+//       });
+//       const data = await response.json();
+//       if (data.success) {
+//         setNavbar(data.data);
+//         setCategories(data.data.availableCategories || []);
+//         toast.success('Navbar reset to default!');
+//         fetchNavbarData();
+//       }
+//     } catch (error) {
+//       console.error('Error resetting navbar:', error);
+//       toast.error('Failed to reset navbar');
+//     }
 //   };
 
-//   // If not authorized, show nothing (will redirect)
-//   if (!authorized && !isLoading) {
-//     return null;
-//   }
+//   /* ---------------- Item helpers ---------------- */
+//   const addNavItem = (type = 'link') => {
+//     const newItem = {
+//       id: `id_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+//       name: type === 'category' ? 'New Category' : 'New Link',
+//       href: type === 'category' ? '' : '/new-link',
+//       type,
+//       categoryId: null,
+//       icon: 'Package',
+//       badge: '',
+//       order: navbar.items?.length || 0,
+//       isActive: true,
+//       showInMobile: true,
+//       requiredRole: 'all',
+//     };
 
-//   if (isLoading) {
+//     setNavbar((prev) => ({
+//       ...prev,
+//       items: [...(prev.items || []), newItem],
+//     }));
+//   };
+
+//   const updateNavItem = (index, field, value) => {
+//     setNavbar((prev) => {
+//       const newItems = [...prev.items];
+
+//       if (field === 'type') {
+//         if (value === 'category') {
+//           newItems[index] = {
+//             ...newItems[index],
+//             [field]: value,
+//             href: '',
+//             categoryId: null,
+//             category: null,
+//           };
+//         } else {
+//           newItems[index] = {
+//             ...newItems[index],
+//             [field]: value,
+//             categoryId: null,
+//             category: null,
+//           };
+//         }
+//       } else if (field === 'categoryId') {
+//         const selectedCategory = categories.find((c) => c._id === value);
+//         newItems[index] = {
+//           ...newItems[index],
+//           [field]: value,
+//           name: selectedCategory ? selectedCategory.name : newItems[index].name,
+//           href: selectedCategory
+//             ? `/products?category=${selectedCategory.slug}`
+//             : '',
+//           category: selectedCategory || null,
+//         };
+//       } else {
+//         newItems[index] = { ...newItems[index], [field]: value };
+//       }
+
+//       return { ...prev, items: newItems };
+//     });
+//   };
+
+//   const removeNavItem = (index) => {
+//     setNavbar((prev) => ({
+//       ...prev,
+//       items: prev.items.filter((_, i) => i !== index),
+//     }));
+//   };
+
+//   const getSelectedCategory = (categoryId) =>
+//     categories.find((c) => c._id === categoryId);
+
+//   /* ---------------- Categories Dropdown ---------------- */
+//   const updateCategoriesDropdown = (field, value) => {
+//     setNavbar((prev) => ({
+//       ...prev,
+//       categoriesDropdown: {
+//         ...(prev.categoriesDropdown || {
+//           enabled: true,
+//           showAllCategories: true,
+//           selectedCategoryIds: [],
+//         }),
+//         [field]: value,
+//       },
+//     }));
+//   };
+
+//   const toggleCategoryInDropdown = (categoryId) => {
+//     setNavbar((prev) => {
+//       const current = prev.categoriesDropdown?.selectedCategoryIds || [];
+//       const exists = current.includes(categoryId);
+//       return {
+//         ...prev,
+//         categoriesDropdown: {
+//           ...(prev.categoriesDropdown || {}),
+//           selectedCategoryIds: exists
+//             ? current.filter((id) => id !== categoryId)
+//             : [...current, categoryId],
+//         },
+//       };
+//     });
+//   };
+
+//   /* ---------------- Navigation ---------------- */
+//   const goBack = () => router.push('/authorize/dashboard');
+
+//   if (!authorized && !loading) return null;
+
+//   if (loading) {
 //     return (
-//       <div className="min-h-screen bg-[#FFF5F6] flex items-center justify-center">
+//       <div className="flex min-h-screen items-center justify-center bg-white">
 //         <div className="text-center">
-//           <Loader2 className="w-8 h-8 animate-spin text-[#73856B] mx-auto" />
-//           <p className="text-gray-500 mt-2">Loading navbar data...</p>
+//           <Loader2 className="mx-auto h-8 w-8 animate-spin text-black" />
+//           <p className="mt-2 text-gray-500">Loading navbar data...</p>
 //         </div>
 //       </div>
 //     );
 //   }
 
+//   /* ============================================================
+//      RENDER
+//      ============================================================ */
 //   return (
 //     <ProtectedRoute pageKey="manage_navbar">
-//     <div className="min-h-screen bg-white p-4 sm:p-6">
-//       {/* Header */}
-//       <div className="flex items-center justify-between mb-6">
-//         <div className="flex items-center gap-3">
-//           <button
-//             onClick={goBack}
-//             className="p-2 text-[#73856B] hover:bg-[#F7C7D3]/30 rounded-lg transition-colors"
-//           >
-//             <ArrowLeft className="w-5 h-5" />
-//           </button>
-//           <div>
-//             <h1 className="text-2xl font-bold text-[#2D1B2E] flex items-center gap-2">
-//               <Menu className="w-6 h-6 text-[#73856B]" />
-//               Navbar Management
-//             </h1>
-//             <p className="text-sm text-[#73856B]/60 mt-1">
-//               Manage navigation menu - Left: Logo, Center: Menu Items, Right: Actions
-//             </p>
+//       <div className="min-h-screen bg-white p-4 sm:p-6">
+//         {/* HEADER */}
+//         <div className="mb-6 flex items-center justify-between">
+//           <div className="flex items-center gap-3">
+//             <button
+//               onClick={goBack}
+//               className="rounded-lg p-2 text-black transition-colors hover:bg-[#F2F5F0]"
+//             >
+//               <ArrowLeft className="h-5 w-5" />
+//             </button>
+//             <div>
+//               <h1 className="flex items-center gap-2 text-2xl font-bold text-[#2D1B2E]">
+//                 <Menu className="h-6 w-6 text-black" />
+//                 Navbar Management
+//               </h1>
+//               <p className="mt-1 text-sm text-gray-500">
+//                 Logo on the left · Search / Wishlist / Track / Cart / Account are
+//                 fixed on the right
+//               </p>
+//             </div>
+//           </div>
+//           <div className="flex items-center gap-3">
+//             <button
+//               onClick={handleReset}
+//               className="flex items-center gap-2 rounded-lg border border-black/20 bg-[#F2F5F0] px-4 py-2 text-sm text-black transition-colors hover:bg-black/20"
+//             >
+//               <RotateCcw className="h-4 w-4" />
+//               Reset
+//             </button>
+//             <button
+//               onClick={fetchNavbarData}
+//               className="rounded-lg p-2 text-black transition-colors hover:bg-[#F2F5F0]"
+//             >
+//               <RefreshCw className="h-5 w-5" />
+//             </button>
 //           </div>
 //         </div>
-//         <div className="flex items-center gap-3">
-//           <button
-//             onClick={handleReset}
-//             className="flex items-center gap-2 px-4 py-2 text-sm bg-[#73856B]/30 text-[#73856B] rounded-lg hover:bg-[#73856B]/50 transition-colors border border-[#73856B]/20"
-//           >
-//             <RefreshCw className="w-4 h-4" />
-//             Reset
-//           </button>
-//           <button
-//             onClick={fetchNavbarData}
-//             className="p-2 text-[#73856B] hover:bg-[#F7C7D3]/30 rounded-lg transition-colors"
-//           >
-//             <RefreshCw className="w-5 h-5" />
-//           </button>
-//         </div>
-//       </div>
 
-//       <form onSubmit={handleSubmit} className="space-y-6">
-//         {/* Navbar Sections */}
-//         <div className="bg-white rounded-xl shadow-sm border border-[#F7C7D3]/40 overflow-hidden">
-//           <div className="p-4 bg-white border-b border-[#F7C7D3]/40">
-//             <h2 className="text-lg font-semibold text-[#2D1B2E] flex items-center gap-2">
-//               <Menu className="w-5 h-5 text-[#73856B]" />
-//               Navbar Structure
-//               <span className="text-sm font-normal text-[#73856B]/60 ml-2">
-//                 Left | Center | Right
+//         {/* LOGO SETTINGS */}
+//         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+//           <div className="border-b border-gray-100 p-4">
+//             <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
+//               <AlignLeft className="h-5 w-5 text-black" />
+//               Logo Settings
+//               <span className="ml-2 text-sm font-normal text-gray-400">
+//                 Left Section — Logo & Brand
 //               </span>
 //             </h2>
 //           </div>
 
-//           <div className="p-4 space-y-4">
-//             {/* LEFT - Logo Section */}
-//             <div className="border border-[#F7C7D3]/40 rounded-lg p-4">
-//               <div className="flex items-center gap-2 mb-3">
-//                 <AlignLeft className="w-4 h-4 text-[#73856B]" />
-//                 <h3 className="text-sm font-semibold text-[#2D1B2E]">Left Section</h3>
-//                 <span className="text-xs text-[#73856B]/60">Logo & Brand</span>
+//           <div className="space-y-4 p-4">
+//             <div>
+//               <label className="mb-2 block text-xs font-medium text-[#2D1B2E]">
+//                 Logo Image
+//               </label>
+//               <LogoUpload
+//                 logoUrl={navbar?.logo?.logoUrl}
+//                 onLogoChange={(url) =>
+//                   setNavbar((prev) => ({
+//                     ...prev,
+//                     logo: { ...prev.logo, logoUrl: url },
+//                   }))
+//                 }
+//                 onLogoRemove={() =>
+//                   setNavbar((prev) => ({
+//                     ...prev,
+//                     logo: { ...prev.logo, logoUrl: '' },
+//                   }))
+//                 }
+//               />
+//             </div>
+
+//             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+//               <div>
+//                 <label className="mb-1 block text-sm font-medium text-gray-700">
+//                   Brand Name
+//                 </label>
+//                 <input
+//                   type="text"
+//                   value={navbar?.logo?.text || 'TOY Mart'}
+//                   onChange={(e) =>
+//                     setNavbar((prev) => ({
+//                       ...prev,
+//                       logo: { ...prev.logo, text: e.target.value },
+//                     }))
+//                   }
+//                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                   placeholder="e.g., TOY Mart"
+//                 />
 //               </div>
-              
-//               <div className="space-y-3">
-//                 <div>
-//                   <label className="block text-xs font-medium text-[#2D1B2E] mb-1">
-//                     Logo Upload
-//                   </label>
-//                   <LogoUpload
-//                     logoUrl={logoData.logoUrl}
-//                     onLogoChange={(url) => setLogoData({ ...logoData, logoUrl: url })}
-//                     onLogoRemove={() => setLogoData({ ...logoData, logoUrl: '' })}
-//                   />
-//                 </div>
-
-//                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-//                   <div>
-//                     <label className="block text-xs font-medium text-[#2D1B2E] mb-1">
-//                       Brand Name
-//                     </label>
-//                     <input
-//                       type="text"
-//                       value={logoData.text}
-//                       onChange={(e) => setLogoData({ ...logoData, text: e.target.value })}
-//                       className="w-full px-3 py-2 text-sm border border-[#F7C7D3]/50 rounded-lg focus:ring-2 focus:ring-[#73856B] focus:border-transparent outline-none transition bg-white hover:border-[#73856B]/30"
-//                       placeholder="e.g., Beauty Bucket"
-//                     />
-//                   </div>
-//                   <div>
-//                     <label className="block text-xs font-medium text-[#2D1B2E] mb-1">
-//                       Highlight Text (Optional)
-//                     </label>
-//                     <input
-//                       type="text"
-//                       value={logoData.highlightText}
-//                       onChange={(e) => setLogoData({ ...logoData, highlightText: e.target.value })}
-//                       className="w-full px-3 py-2 text-sm border border-[#F7C7D3]/50 rounded-lg focus:ring-2 focus:ring-[#73856B] focus:border-transparent outline-none transition bg-white hover:border-[#73856B]/30"
-//                       placeholder="e.g., Bucket"
-//                     />
-//                   </div>
-//                 </div>
-
-//                 {/* Live Preview */}
-//                 <div className="mt-2 p-3 bg-[#FFF5F6] rounded-lg flex items-center border border-[#F7C7D3]/30">
-//                   {logoData.logoUrl ? (
-//                     <img src={logoData.logoUrl} alt="Logo Preview" className="h-8 w-auto object-contain" />
-//                   ) : (
-//                     <div className="flex items-center gap-2">
-//                       <Package className="w-5 h-5 text-[#73856B]" />
-//                       <span className="text-sm font-bold text-[#2D1B2E]">
-//                         {logoData.text || 'Beauty'}<span className="text-[#73856B]">{logoData.highlightText || ' Bucket'}</span>
-//                       </span>
-//                     </div>
-//                   )}
-//                   <span className="text-xs text-[#73856B]/60 ml-3">Preview</span>
-//                 </div>
+//               <div>
+//                 <label className="mb-1 block text-sm font-medium text-gray-700">
+//                   Highlight Text (Optional)
+//                 </label>
+//                 <input
+//                   type="text"
+//                   value={navbar?.logo?.highlightText || ''}
+//                   onChange={(e) =>
+//                     setNavbar((prev) => ({
+//                       ...prev,
+//                       logo: { ...prev.logo, highlightText: e.target.value },
+//                     }))
+//                   }
+//                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                   placeholder="e.g., Mart"
+//                 />
 //               </div>
 //             </div>
 
-//             {/* CENTER - Navigation Items */}
-//             <div className="border border-[#F7C7D3]/40 rounded-lg p-4">
-//               <div className="flex items-center justify-between mb-3">
+//             {/* Live Preview */}
+//             <div className="mt-2 flex items-center rounded-lg border border-gray-200 bg-gray-50 p-3">
+//               {navbar?.logo?.logoUrl ? (
+//                 <img
+//                   src={navbar.logo.logoUrl}
+//                   alt="Logo Preview"
+//                   className="h-10 w-auto object-contain"
+//                 />
+//               ) : (
 //                 <div className="flex items-center gap-2">
-//                   <AlignCenter className="w-4 h-4 text-[#73856B]" />
-//                   <h3 className="text-sm font-semibold text-[#2D1B2E]">Center Section</h3>
-//                   <span className="text-xs text-[#73856B]/60">Navigation Items</span>
-//                 </div>
-//                 <button
-//                   type="button"
-//                   onClick={addItem}
-//                   className="flex items-center gap-1.5 px-3 py-1.5 bg-[#73856B] text-white rounded-lg hover:bg-[#73856B]/80 transition-colors text-xs font-semibold"
-//                 >
-//                   <Plus className="w-3.5 h-3.5" />
-//                   Add Item
-//                 </button>
-//               </div>
-
-//               <div className="space-y-2">
-//                 {navbarItems.map((item, index) => (
-//                   <NavbarItem
-//                     key={item.id}
-//                     item={item}
-//                     index={index}
-//                     onUpdate={updateItem}
-//                     onRemove={removeItem}
-//                     onMoveUp={moveItemUp}
-//                     onMoveDown={moveItemDown}
-//                     isFirst={index === 0}
-//                     isLast={index === navbarItems.length - 1}
-//                   />
-//                 ))}
-//               </div>
-
-//               {navbarItems.length === 0 && (
-//                 <div className="text-center py-4 text-[#73856B]/60 text-sm">
-//                   No navigation items added. Click "Add Item" to create one.
+//                   <Flower2 className="h-5 w-5 text-black" />
+//                   <span className="text-sm font-bold text-[#2D1B2E]">
+//                     {navbar?.logo?.text || 'TOY Mart'}
+//                     {navbar?.logo?.highlightText && (
+//                       <span className="text-black">
+//                         {' '}
+//                         {navbar.logo.highlightText}
+//                       </span>
+//                     )}
+//                   </span>
 //                 </div>
 //               )}
-//             </div>
-
-//             {/* RIGHT - Fixed Actions */}
-//             <div className="border border-[#F7C7D3]/40 rounded-lg p-4">
-//               <div className="flex items-center gap-2 mb-3">
-//                 <AlignRight className="w-4 h-4 text-[#73856B]" />
-//                 <h3 className="text-sm font-semibold text-[#2D1B2E]">Right Section</h3>
-//                 <span className="text-xs text-[#73856B]/60">Fixed Actions (Always Visible)</span>
-//               </div>
-              
-//               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-//                 <div className="bg-[#FFF5F6] rounded-lg p-3 border border-[#F7C7D3]/30">
-//                   <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
-//                     <Search className="w-4 h-4 text-[#73856B]" />
-//                     <span>Search</span>
-//                   </div>
-//                   <p className="text-xs text-[#73856B]/60 mt-1">Search products</p>
-//                 </div>
-//                 <div className="bg-[#FFF5F6] rounded-lg p-3 border border-[#F7C7D3]/30">
-//                   <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
-//                     <ShoppingCart className="w-4 h-4 text-[#73856B]" />
-//                     <span>Cart</span>
-//                   </div>
-//                   <p className="text-xs text-[#73856B]/60 mt-1">Shopping cart icon with count</p>
-//                 </div>
-//                 <div className="bg-[#FFF5F6] rounded-lg p-3 border border-[#F7C7D3]/30">
-//                   <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
-//                     <UserCircle className="w-4 h-4 text-[#73856B]" />
-//                     <span>User Menu</span>
-//                   </div>
-//                   <p className="text-xs text-[#73856B]/60 mt-1">Sign In / User profile</p>
-//                 </div>
-//               </div>
-//               <p className="text-xs text-[#73856B]/60 mt-3">
-//                 These elements are always visible and managed separately. They cannot be edited here.
-//               </p>
+//               <span className="ml-3 text-xs text-gray-400">Preview</span>
 //             </div>
 //           </div>
 //         </div>
 
-//         {/* Status */}
-//         <div className="bg-white rounded-xl shadow-sm border border-[#F7C7D3]/40 p-4">
+//         {/* NAVIGATION ITEMS */}
+//         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+//           <div className="border-b border-gray-100 p-4">
+//             <div className="flex items-center justify-between">
+//               <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
+//                 <AlignCenter className="h-5 w-5 text-black" />
+//                 Navigation Items
+//                 <span className="ml-2 text-sm font-normal text-gray-400">
+//                   Center Section — Menu Items
+//                 </span>
+//               </h2>
+//               <div className="flex gap-2">
+//                 <button
+//                   onClick={() => addNavItem('link')}
+//                   className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+//                 >
+//                   <Link2 className="h-3 w-3" /> Add Link
+//                 </button>
+//                 <button
+//                   onClick={() => addNavItem('category')}
+//                   className="flex items-center gap-1 rounded-lg bg-black px-3 py-1.5 text-sm font-medium text-white transition hover:bg-black"
+//                 >
+//                   <FolderTree className="h-3 w-3" /> Add Category
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+
+//           <div className="space-y-3 p-4">
+//             {(navbar?.items || []).map((item, index) => {
+//               const selectedCategory = getSelectedCategory(item.categoryId);
+
+//               return (
+//                 <div
+//                   key={item.id || index}
+//                   className="rounded-lg border border-gray-200 p-4 transition-colors hover:border-black/40"
+//                 >
+//                   <div className="flex items-start gap-3">
+//                     <div className="mt-1 cursor-grab text-gray-400">
+//                       <GripVertical className="h-5 w-5" />
+//                     </div>
+
+//                     <div className="flex-1 space-y-3">
+//                       <div className="flex flex-wrap gap-3">
+//                         <div className="min-w-[180px] flex-1">
+//                           <label className="mb-1 block text-xs font-medium text-gray-500">
+//                             Name
+//                           </label>
+//                           <input
+//                             type="text"
+//                             value={item.name}
+//                             onChange={(e) =>
+//                               updateNavItem(index, 'name', e.target.value)
+//                             }
+//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                           />
+//                         </div>
+
+//                         <div className="w-40">
+//                           <label className="mb-1 block text-xs font-medium text-gray-500">
+//                             Type
+//                           </label>
+//                           <select
+//                             value={item.type || 'link'}
+//                             onChange={(e) =>
+//                               updateNavItem(index, 'type', e.target.value)
+//                             }
+//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                           >
+//                             <option value="link">Link</option>
+//                             <option value="category">Category</option>
+//                           </select>
+//                         </div>
+
+//                         <div className="w-40">
+//                           <label className="mb-1 block text-xs font-medium text-gray-500">
+//                             <Tag className="mr-1 inline h-3 w-3" /> Badge
+//                           </label>
+//                           <input
+//                             type="text"
+//                             value={item.badge || ''}
+//                             onChange={(e) =>
+//                               updateNavItem(index, 'badge', e.target.value)
+//                             }
+//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                             placeholder="HOT"
+//                             maxLength={20}
+//                           />
+//                         </div>
+//                       </div>
+
+//                       {item.type === 'category' ? (
+//                         <div>
+//                           <label className="mb-1 block text-xs font-medium text-gray-500">
+//                             Select Category
+//                           </label>
+//                           <select
+//                             value={item.categoryId || ''}
+//                             onChange={(e) =>
+//                               updateNavItem(index, 'categoryId', e.target.value)
+//                             }
+//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                           >
+//                             <option value="">-- Select Category --</option>
+//                             {categories.map((cat) => (
+//                               <option key={cat._id} value={cat._id}>
+//                                 {cat.name}
+//                                 {cat.subcategories?.length > 0
+//                                   ? ` (${cat.subcategories.length} subcategories)`
+//                                   : ''}
+//                               </option>
+//                             ))}
+//                           </select>
+
+//                           {selectedCategory && (
+//                             <div className="mt-2 rounded-lg bg-gray-50 p-3">
+//                               <p className="mb-1 text-xs font-medium text-gray-500">
+//                                 Category Preview:
+//                               </p>
+//                               <div className="space-y-1">
+//                                 <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+//                                   <FolderTree className="h-3.5 w-3.5 text-black" />
+//                                   {selectedCategory.name}
+//                                 </div>
+//                                 {selectedCategory.subcategories?.map((sub) => (
+//                                   <div key={sub._id} className="ml-4">
+//                                     <div className="flex items-center gap-2 text-xs text-gray-600">
+//                                       <ChevronRight className="h-3 w-3" />
+//                                       {sub.name}
+//                                     </div>
+//                                     {sub.children?.map((child) => (
+//                                       <div
+//                                         key={child._id}
+//                                         className="ml-4 flex items-center gap-2 text-xs text-gray-400"
+//                                       >
+//                                         <ChevronRight className="h-2.5 w-2.5" />
+//                                         {child.name}
+//                                       </div>
+//                                     ))}
+//                                   </div>
+//                                 ))}
+//                               </div>
+//                             </div>
+//                           )}
+//                         </div>
+//                       ) : (
+//                         <div>
+//                           <label className="mb-1 block text-xs font-medium text-gray-500">
+//                             Link (href)
+//                           </label>
+//                           <input
+//                             type="text"
+//                             value={item.href || ''}
+//                             onChange={(e) =>
+//                               updateNavItem(index, 'href', e.target.value)
+//                             }
+//                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+//                             placeholder="/products"
+//                           />
+//                         </div>
+//                       )}
+
+//                       <div className="flex flex-wrap items-center gap-4">
+//                         <label className="flex items-center gap-2 text-sm">
+//                           <input
+//                             type="checkbox"
+//                             checked={item.isActive !== false}
+//                             onChange={(e) =>
+//                               updateNavItem(index, 'isActive', e.target.checked)
+//                             }
+//                             className="rounded border-gray-300"
+//                           />
+//                           Active
+//                         </label>
+//                         <label className="flex items-center gap-2 text-sm">
+//                           <input
+//                             type="checkbox"
+//                             checked={item.showInMobile !== false}
+//                             onChange={(e) =>
+//                               updateNavItem(
+//                                 index,
+//                                 'showInMobile',
+//                                 e.target.checked
+//                               )
+//                             }
+//                             className="rounded border-gray-300"
+//                           />
+//                           Show in Mobile
+//                         </label>
+//                         <div className="flex items-center gap-2">
+//                           <label className="text-sm font-medium text-gray-500">
+//                             Order:
+//                           </label>
+//                           <input
+//                             type="number"
+//                             value={item.order || 0}
+//                             onChange={(e) =>
+//                               updateNavItem(
+//                                 index,
+//                                 'order',
+//                                 parseInt(e.target.value) || 0
+//                               )
+//                             }
+//                             onWheel={(e) => e.target.blur()}
+//                             className="w-16 rounded border border-gray-300 px-2 py-1 text-sm"
+//                           />
+//                         </div>
+//                       </div>
+//                     </div>
+
+//                     <button
+//                       onClick={() => removeNavItem(index)}
+//                       className="mt-1 rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-500"
+//                     >
+//                       <Trash2 className="h-4 w-4" />
+//                     </button>
+//                   </div>
+//                 </div>
+//               );
+//             })}
+
+//             {(!navbar?.items || navbar.items.length === 0) && (
+//               <div className="py-12 text-center text-gray-500">
+//                 <p>
+//                   No navigation items yet. Click &quot;Add Link&quot; or
+//                   &quot;Add Category&quot; to get started.
+//                 </p>
+//               </div>
+//             )}
+//           </div>
+//         </div>
+
+//         {/* CATEGORIES DROPDOWN SETTINGS */}
+//         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+//           <div className="border-b border-gray-100 p-4">
+//             <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
+//               <FolderTree className="h-5 w-5 text-black" />
+//               Categories Dropdown
+//               <span className="ml-2 text-sm font-normal text-gray-400">
+//                 Controls the &quot;Categories&quot; dropdown menu on the navbar
+//               </span>
+//             </h2>
+//           </div>
+
+//           <div className="space-y-4 p-4">
+//             <div className="flex items-center gap-4">
+//               <label className="flex cursor-pointer items-center gap-2">
+//                 <input
+//                   type="checkbox"
+//                   checked={navbar?.categoriesDropdown?.enabled !== false}
+//                   onChange={(e) =>
+//                     updateCategoriesDropdown('enabled', e.target.checked)
+//                   }
+//                   className="h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
+//                 />
+//                 <span className="text-sm font-medium text-[#2D1B2E]">
+//                   Enable Categories Dropdown
+//                 </span>
+//               </label>
+//               <span className="text-xs text-gray-500">
+//                 {navbar?.categoriesDropdown?.enabled !== false
+//                   ? 'Visible on navbar'
+//                   : 'Hidden from navbar'}
+//               </span>
+//             </div>
+
+//             <label className="flex cursor-pointer items-center gap-2">
+//               <input
+//                 type="checkbox"
+//                 checked={
+//                   navbar?.categoriesDropdown?.showAllCategories !== false
+//                 }
+//                 onChange={(e) =>
+//                   updateCategoriesDropdown(
+//                     'showAllCategories',
+//                     e.target.checked
+//                   )
+//                 }
+//                 className="h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
+//                 disabled={navbar?.categoriesDropdown?.enabled === false}
+//               />
+//               <span className="text-sm font-medium text-[#2D1B2E]">
+//                 Show All Categories
+//               </span>
+//             </label>
+
+//             {navbar?.categoriesDropdown?.showAllCategories === false && (
+//               <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+//                 <p className="mb-2 text-xs font-medium text-gray-600">
+//                   Select which categories to show in the dropdown:
+//                 </p>
+//                 <div className="grid max-h-64 grid-cols-1 gap-1.5 overflow-y-auto md:grid-cols-2">
+//                   {categories.map((cat) => {
+//                     const checked = (
+//                       navbar?.categoriesDropdown?.selectedCategoryIds || []
+//                     ).includes(cat._id);
+//                     return (
+//                       <label
+//                         key={cat._id}
+//                         className="flex cursor-pointer items-center gap-2 rounded-md bg-white px-2 py-1.5 text-sm hover:bg-gray-100"
+//                       >
+//                         <input
+//                           type="checkbox"
+//                           checked={checked}
+//                           onChange={() => toggleCategoryInDropdown(cat._id)}
+//                           className="rounded border-gray-300"
+//                         />
+//                         <span className="truncate text-gray-700">
+//                           {cat.name}
+//                         </span>
+//                       </label>
+//                     );
+//                   })}
+//                   {categories.length === 0 && (
+//                     <p className="text-xs text-gray-400">
+//                       No categories available.
+//                     </p>
+//                   )}
+//                 </div>
+//               </div>
+//             )}
+//           </div>
+//         </div>
+
+//         {/* RIGHT SECTION INFO */}
+//         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+//           <div className="border-b border-gray-100 p-4">
+//             <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
+//               <AlignRight className="h-5 w-5 text-black" />
+//               Right Section
+//               <span className="ml-2 text-sm font-normal text-gray-400">
+//                 Fixed Actions (Always Visible)
+//               </span>
+//             </h2>
+//           </div>
+//           <div className="grid grid-cols-2 gap-3 p-4 md:grid-cols-3">
+//             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+//               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+//                 <Search className="h-4 w-4 text-black" />
+//                 <span>Search</span>
+//               </div>
+//               <p className="mt-1 text-xs text-gray-500">
+//                 Product search with typewriter placeholder
+//               </p>
+//             </div>
+//             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+//               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+//                 <Heart className="h-4 w-4 text-black" />
+//                 <span>Wishlist</span>
+//               </div>
+//               <p className="mt-1 text-xs text-gray-500">
+//                 Hidden on scroll (desktop)
+//               </p>
+//             </div>
+//             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+//               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+//                 <Package className="h-4 w-4 text-black" />
+//                 <span>Track Order</span>
+//               </div>
+//               <p className="mt-1 text-xs text-gray-500">
+//                 Hidden on scroll (desktop)
+//               </p>
+//             </div>
+//             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+//               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+//                 <ShoppingCart className="h-4 w-4 text-black" />
+//                 <span>Cart</span>
+//               </div>
+//               <p className="mt-1 text-xs text-gray-500">
+//                 Opens cart sidebar · with count badge
+//               </p>
+//             </div>
+//             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+//               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+//                 <UserCircle className="h-4 w-4 text-black" />
+//                 <span>Account</span>
+//               </div>
+//               <p className="mt-1 text-xs text-gray-500">
+//                 Sign In / User profile menu
+//               </p>
+//             </div>
+//           </div>
+//           <p className="px-4 pb-4 text-xs text-gray-500">
+//             These elements are always visible and managed separately. They cannot
+//             be edited here.
+//           </p>
+//         </div>
+
+//         {/* STATUS */}
+//         <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
 //           <div className="flex items-center gap-3">
-//             <label className="flex items-center gap-2 cursor-pointer">
+//             <label className="flex cursor-pointer items-center gap-2">
 //               <input
 //                 type="checkbox"
 //                 checked={isActive}
 //                 onChange={(e) => setIsActive(e.target.checked)}
-//                 className="w-4 h-4 rounded border-[#F7C7D3]/50 text-[#73856B] focus:ring-[#73856B]"
+//                 className="h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
 //               />
-//               <span className="text-sm font-medium text-[#2D1B2E]">Navbar Active</span>
+//               <span className="text-sm font-medium text-[#2D1B2E]">
+//                 Navbar Active
+//               </span>
 //             </label>
-//             <span className="text-xs text-[#73856B]/60">
+//             <span className="text-xs text-gray-500">
 //               {isActive ? 'Visible on website' : 'Hidden from website'}
 //             </span>
 //           </div>
 //         </div>
 
-//         {/* Submit Button */}
+//         {/* SAVE */}
 //         <div className="flex justify-end">
 //           <button
-//             type="submit"
-//             disabled={isSubmitting}
-//             className="flex items-center gap-2 px-6 py-3 bg-[#73856B]  text-white font-medium rounded-lg hover:shadow-lg hover:shadow-[#73856B]/25 transition-all duration-300 disabled:opacity-50 text-sm shadow-md"
+//             onClick={handleSave}
+//             disabled={saving}
+//             className="flex items-center gap-2 rounded-lg bg-black px-6 py-3 text-sm font-medium text-white shadow-md transition-all duration-300 hover:bg-black hover:shadow-lg disabled:opacity-50"
 //           >
-//             {isSubmitting ? (
+//             {saving ? (
 //               <>
-//                 <Loader2 className="w-4 h-4 animate-spin" />
+//                 <Loader2 className="h-4 w-4 animate-spin" />
 //                 <span>Saving...</span>
 //               </>
 //             ) : (
 //               <>
-//                 <Save className="w-4 h-4" />
+//                 <Save className="h-4 w-4" />
 //                 <span>Save Navbar</span>
 //               </>
 //             )}
 //           </button>
 //         </div>
-//       </form>
-//     </div>
+//       </div>
 //     </ProtectedRoute>
 //   );
 // }
+
 
 'use client';
 
@@ -876,15 +1049,10 @@ import {
   GripVertical,
   Save,
   RotateCcw,
-  Phone,
-  MapPin,
-  Truck,
-  Palette,
-  Store,
-  ChevronDown,
   ChevronRight,
   FolderTree,
   Link2,
+  Grid3x3,
   Menu,
   Loader2,
   X,
@@ -897,38 +1065,15 @@ import {
   UserCircle,
   ArrowLeft,
   RefreshCw,
-  Home,
-  Zap,
-  Info,
   Package,
-  User,
   Heart,
-  Sparkles,
   Flower2,
-  ShoppingBag,
+  Tag,
+  Type,
 } from 'lucide-react';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-
-// ============================================================
-// ICON OPTIONS
-// ============================================================
-const ICON_OPTIONS = [
-  { value: 'Home', label: 'Home', icon: Home },
-  { value: 'Zap', label: 'Zap', icon: Zap },
-  { value: 'MapPin', label: 'MapPin', icon: MapPin },
-  { value: 'Info', label: 'Info', icon: Info },
-  { value: 'Phone', label: 'Phone', icon: Phone },
-  { value: 'Package', label: 'Package', icon: Package },
-  { value: 'User', label: 'User', icon: User },
-  { value: 'Heart', label: 'Heart', icon: Heart },
-  { value: 'Sparkles', label: 'Sparkles', icon: Sparkles },
-  { value: 'Flower2', label: 'Flower2', icon: Flower2 },
-  { value: 'ShoppingBag', label: 'ShoppingBag', icon: ShoppingBag },
-  { value: 'Truck', label: 'Truck', icon: Truck },
-  { value: 'Store', label: 'Store', icon: Store },
-];
 
 // ============================================================
 // LOGO UPLOAD COMPONENT
@@ -950,35 +1095,29 @@ const LogoUpload = ({ logoUrl, onLogoChange, onLogoRemove }) => {
       process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'nishita-creation'
     );
 
-    try {
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-        {
-          method: 'POST',
-          body: formData,
-        }
-      );
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
+      { method: 'POST', body: formData }
+    );
 
-      const data = await response.json();
-      if (data.secure_url) {
-        return {
-          url: data.secure_url,
-          publicId: data.public_id,
-        };
-      } else {
-        throw new Error(data.error?.message || 'Upload failed');
-      }
-    } catch (error) {
-      console.error('Cloudinary upload error:', error);
-      throw error;
+    const data = await response.json();
+    if (data.secure_url) {
+      return { url: data.secure_url, publicId: data.public_id };
     }
+    throw new Error(data.error?.message || 'Upload failed');
   };
 
   const handleFileSelect = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/svg+xml',
+    ];
     if (!allowedTypes.includes(file.type)) {
       toast.error('Invalid format. Allowed: JPG, PNG, WebP, SVG');
       return;
@@ -991,9 +1130,7 @@ const LogoUpload = ({ logoUrl, onLogoChange, onLogoRemove }) => {
     setIsUploading(true);
     try {
       const reader = new FileReader();
-      reader.onload = (event) => {
-        setPreview(event.target.result);
-      };
+      reader.onload = (event) => setPreview(event.target.result);
       reader.readAsDataURL(file);
 
       const result = await uploadToCloudinary(file);
@@ -1064,9 +1201,296 @@ const LogoUpload = ({ logoUrl, onLogoChange, onLogoRemove }) => {
             onChange={handleFileSelect}
             disabled={isUploading}
           />
-          <span className="text-xs text-gray-400">JPG, PNG, WebP, SVG (max 5MB)</span>
+          <span className="text-xs text-gray-400">
+            JPG, PNG, WebP, SVG (max 5MB)
+          </span>
         </div>
       )}
+    </div>
+  );
+};
+
+// ============================================================
+// DROPDOWN CONFIG EDITOR
+// ============================================================
+const DropdownConfigEditor = ({ item, index, categories, updateNavItem }) => {
+  const cfg = item.dropdownConfig || {
+    enabled: true,
+    showAllCategories: true,
+    selectedCategoryIds: [],
+  };
+
+  const selectedIds = cfg.selectedCategoryIds || [];
+
+  const selectedCategories = categories.filter((c) =>
+    selectedIds.includes(c._id)
+  );
+  const unselectedCategories = categories.filter(
+    (c) => !selectedIds.includes(c._id)
+  );
+
+  const updateCfg = (field, value) => {
+    updateNavItem(index, 'dropdownConfig', { ...cfg, [field]: value });
+  };
+
+  const addCategory = (categoryId) => {
+    if (selectedIds.includes(categoryId)) return;
+    updateCfg('selectedCategoryIds', [...selectedIds, categoryId]);
+  };
+
+  const removeCategory = (categoryId) => {
+    updateCfg(
+      'selectedCategoryIds',
+      selectedIds.filter((id) => id !== categoryId)
+    );
+  };
+
+  return (
+    <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/30 p-3">
+      <div className="flex items-center gap-4">
+        <label className="flex cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            checked={cfg.enabled !== false}
+            onChange={(e) => updateCfg('enabled', e.target.checked)}
+            className="h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
+          />
+          <span className="text-sm font-medium text-[#2D1B2E]">
+            Dropdown Enabled
+          </span>
+        </label>
+        <span className="text-xs text-gray-500">
+          {cfg.enabled !== false ? 'Visible on navbar' : 'Hidden from navbar'}
+        </span>
+      </div>
+
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          checked={cfg.showAllCategories !== false}
+          onChange={(e) => updateCfg('showAllCategories', e.target.checked)}
+          className="h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
+          disabled={cfg.enabled === false}
+        />
+        <span className="text-sm font-medium text-[#2D1B2E]">
+          Show All Categories
+        </span>
+        <span className="text-xs text-gray-500">
+          {cfg.showAllCategories !== false
+            ? '(All categories will show in their default order)'
+            : '(Only the categories selected below will show)'}
+        </span>
+      </label>
+
+      {cfg.showAllCategories === false && (
+        <div className="space-y-2 rounded-md border border-gray-200 bg-white p-2">
+          <div>
+            <p className="mb-1 text-xs font-semibold text-gray-700">
+              Selected Categories ({selectedCategories.length})
+            </p>
+            {selectedCategories.length === 0 ? (
+              <div className="rounded border border-dashed border-gray-300 py-3 text-center text-xs text-gray-500">
+                None selected yet — add from below.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-1 md:grid-cols-2">
+                {selectedCategories.map((cat) => (
+                  <div
+                    key={cat._id}
+                    className="flex items-center gap-1 rounded bg-gray-50 px-2 py-1 text-xs"
+                  >
+                    <span className="flex-1 truncate text-gray-700">
+                      {cat.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeCategory(cat._id)}
+                      className="rounded p-0.5 text-gray-400 hover:bg-red-50 hover:text-red-500"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <p className="mb-1 text-xs font-semibold text-gray-600">
+              Available Categories
+            </p>
+            <div className="grid max-h-40 grid-cols-1 gap-1 overflow-y-auto md:grid-cols-2">
+              {unselectedCategories.map((cat) => (
+                <div
+                  key={cat._id}
+                  className="flex items-center gap-1 rounded bg-gray-50 px-2 py-1 text-xs"
+                >
+                  <span className="flex-1 truncate text-gray-700">
+                    {cat.name}
+                  </span>
+                <button
+  type="button"
+  onClick={() => addCategory(cat._id)}
+  className="flex h-6 w-6 items-center justify-center rounded bg-blue-500 text-white hover:bg-green-500"
+  title="Add category"
+>
+  <Plus className="h-4 w-4" />
+</button>
+                </div>
+              ))}
+              {unselectedCategories.length === 0 && (
+                <p className="text-xs text-gray-400">All categories added.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============================================================
+// SEARCH PLACEHOLDER EDITOR
+// ============================================================
+const SearchPlaceholderEditor = ({ phrases, onChange }) => {
+  const list = Array.isArray(phrases) ? phrases : [];
+
+  const addPhrase = () => {
+    onChange([...list, '']);
+  };
+
+  const updatePhrase = (index, value) => {
+    const next = [...list];
+    next[index] = value;
+    onChange(next);
+  };
+
+  const removePhrase = (index) => {
+    onChange(list.filter((_, i) => i !== index));
+  };
+
+  const movePhrase = (index, dir) => {
+    const next = [...list];
+    const target = index + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  const addSuggestion = (text) => {
+    if (list.includes(text)) return;
+    onChange([...list, text]);
+  };
+
+  const SUGGESTIONS = [
+    'Search toys, brands, or age...',
+    'Search "RC cars"...',
+    'Search "soft toys"...',
+    'Search "STEM kits"...',
+    'Search "puzzles"...',
+    'Search "educational toys"...',
+    'Search by brand...',
+  ];
+
+  return (
+    <div className="space-y-3">
+      {list.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 py-8 text-center">
+          <Type className="mx-auto mb-2 h-8 w-8 text-gray-300" />
+          <p className="text-sm text-gray-500">
+            No phrases yet. Click <b>Add Phrase</b> to create one, or pick a
+            suggestion below.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {list.map((phrase, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2"
+            >
+              <div className="flex flex-shrink-0 flex-col">
+                <button
+                  type="button"
+                  onClick={() => movePhrase(index, -1)}
+                  disabled={index === 0}
+                  className="rounded px-1 text-gray-400 hover:bg-gray-200 hover:text-black disabled:opacity-30"
+                  title="Move up"
+                >
+                  ▲
+                </button>
+                <button
+                  type="button"
+                  onClick={() => movePhrase(index, 1)}
+                  disabled={index === list.length - 1}
+                  className="rounded px-1 text-gray-400 hover:bg-gray-200 hover:text-black disabled:opacity-30"
+                  title="Move down"
+                >
+                  ▼
+                </button>
+              </div>
+              <span className="flex-shrink-0 rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-semibold text-gray-700">
+                #{index + 1}
+              </span>
+              <input
+                type="text"
+                value={phrase}
+                onChange={(e) => updatePhrase(index, e.target.value)}
+                placeholder="e.g., Search toys, brands, or age..."
+                maxLength={80}
+                className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-black focus:outline-none"
+              />
+              <span className="flex-shrink-0 text-[11px] text-gray-400">
+                {phrase.length}/80
+              </span>
+              <button
+                type="button"
+                onClick={() => removePhrase(index)}
+                className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-500"
+                title="Remove phrase"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={addPhrase}
+          className="flex items-center gap-1 rounded-lg bg-black px-3 py-1.5 text-sm font-medium text-white transition hover:opacity-90"
+        >
+          <Plus className="h-3 w-3" /> Add Phrase
+        </button>
+        <span className="text-xs text-gray-400">
+          {list.length} phrase{list.length === 1 ? '' : 's'}
+        </span>
+      </div>
+
+      <div>
+        <p className="mb-1 text-xs font-semibold text-gray-600">
+          Quick suggestions (click to add)
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {SUGGESTIONS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => addSuggestion(s)}
+              className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] text-gray-600 transition hover:border-black hover:text-black"
+            >
+              + {s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        💡 These phrases animate in the navbar search box (typewriter effect),
+        looping in order. Empty phrases are ignored when saving.
+      </p>
     </div>
   );
 };
@@ -1083,9 +1507,11 @@ export default function NavbarManagement() {
   const [isActive, setIsActive] = useState(true);
   const [authorized, setAuthorized] = useState(false);
 
-  // ============================================================
-  // CHECK AUTHORIZATION & FETCH DATA
-  // ============================================================
+  // Nav item drag state
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+
+  /* ---------------- Auth + fetch ---------------- */
   useEffect(() => {
     const checkAuthorization = () => {
       const token = localStorage.getItem('token');
@@ -1099,14 +1525,12 @@ export default function NavbarManagement() {
 
       try {
         const parsedUser = JSON.parse(userData);
-
         const authorizeRoles = ['admin', 'super_admin', 'moderator'];
         if (!authorizeRoles.includes(parsedUser.role)) {
           toast.error('You do not have permission to access this page');
           router.push('/');
           return;
         }
-
         setAuthorized(true);
         fetchNavbarData();
       } catch (error) {
@@ -1118,14 +1542,10 @@ export default function NavbarManagement() {
     checkAuthorization();
   }, [router]);
 
-  // ============================================================
-  // FETCH NAVBAR DATA
-  // ============================================================
   const fetchNavbarData = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-
       if (!token) {
         toast.error('Please login first');
         router.push('/login');
@@ -1156,9 +1576,29 @@ export default function NavbarManagement() {
       const data = await response.json();
 
       if (data.success && data.data) {
-        setNavbar(data.data);
-        setCategories(data.data.availableCategories || []);
-        setIsActive(data.data.isActive !== false);
+        const nb = data.data;
+
+        nb.items = (nb.items || [])
+          .map((item) => {
+            const base = { ...item, badge: item.badge || '' };
+            if (item.type === 'dropdown') {
+              base.dropdownConfig = item.dropdownConfig || {
+                enabled: true,
+                showAllCategories: true,
+                selectedCategoryIds: [],
+              };
+            }
+            return base;
+          })
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+        nb.searchPlaceholders = Array.isArray(nb.searchPlaceholders)
+          ? nb.searchPlaceholders
+          : [];
+
+        setNavbar(nb);
+        setCategories(nb.availableCategories || []);
+        setIsActive(nb.isActive !== false);
       } else {
         toast.error(data.error || 'Failed to load navbar data');
       }
@@ -1170,29 +1610,39 @@ export default function NavbarManagement() {
     }
   };
 
-  // ============================================================
-  // SAVE NAVBAR
-  // ============================================================
+  /* ---------------- Save ---------------- */
   const handleSave = async () => {
     setSaving(true);
     try {
       const token = localStorage.getItem('token');
 
-      // Clean items before sending - remove populated category data
-      const cleanItems = (navbar.items || []).map((item) => ({
-        id: item.id,
-        name: item.name,
-        href: item.href || '',
-        type: item.type || 'link',
-        categoryId: item.categoryId || null,
-        subcategoryId: item.subcategoryId || null,
-        icon: item.icon || 'Package',
-        order: item.order || 0,
-        isActive: item.isActive !== false,
-        showInMobile: item.showInMobile !== false,
-        highlight: item.highlight === true,
-        requiredRole: item.requiredRole || 'all',
-      }));
+      const cleanItems = (navbar.items || []).map((item, index) => {
+        const base = {
+          id: item.id,
+          name: item.name,
+          href: item.href || '',
+          type: item.type || 'link',
+          categoryId: item.categoryId || null,
+          icon: item.icon || 'Package',
+          badge: item.badge || '',
+          order: index,
+          isActive: item.isActive !== false,
+          showInMobile: item.showInMobile !== false,
+          requiredRole: item.requiredRole || 'all',
+        };
+        if (item.type === 'dropdown') {
+          base.dropdownConfig = item.dropdownConfig || {
+            enabled: true,
+            showAllCategories: true,
+            selectedCategoryIds: [],
+          };
+        }
+        return base;
+      });
+
+      const cleanPhrases = (navbar.searchPlaceholders || [])
+        .map((p) => (typeof p === 'string' ? p.trim() : ''))
+        .filter((p) => p.length > 0);
 
       const response = await fetch(`${API_URL}/api/navbar/admin`, {
         method: 'PUT',
@@ -1203,9 +1653,8 @@ export default function NavbarManagement() {
         body: JSON.stringify({
           items: cleanItems,
           logo: navbar.logo,
-          topBar: navbar.topBar,
-          outlet: navbar.outlet,
-          isActive: isActive,
+          isActive,
+          searchPlaceholders: cleanPhrases,
         }),
       });
 
@@ -1225,11 +1674,10 @@ export default function NavbarManagement() {
     }
   };
 
-  // ============================================================
-  // RESET NAVBAR
-  // ============================================================
+  /* ---------------- Reset ---------------- */
   const handleReset = async () => {
-    if (!confirm('Are you sure you want to reset the navbar to default?')) return;
+    if (!confirm('Are you sure you want to reset the navbar to default?'))
+      return;
 
     try {
       const token = localStorage.getItem('token');
@@ -1238,12 +1686,26 @@ export default function NavbarManagement() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      if (response.status === 401) {
+        toast.error('Session expired. Please login again.');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        router.push('/login');
+        return;
+      }
+
+      if (response.status === 403) {
+        toast.error('You do not have permission to reset navbar');
+        return;
+      }
+
       const data = await response.json();
 
       if (data.success) {
-        setNavbar(data.data);
-        setCategories(data.data.availableCategories || []);
         toast.success('Navbar reset to default!');
+        await fetchNavbarData();
+      } else {
+        toast.error(data.error || 'Failed to reset navbar');
       }
     } catch (error) {
       console.error('Error resetting navbar:', error);
@@ -1251,34 +1713,41 @@ export default function NavbarManagement() {
     }
   };
 
-  // ============================================================
-  // ADD NAV ITEM
-  // ============================================================
+  /* ---------------- Item helpers ---------------- */
   const addNavItem = (type = 'link') => {
-    const newItem = {
+    const base = {
       id: `id_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      name: type === 'category' ? 'New Category' : 'New Link',
-      href: type === 'category' ? '' : '/new-link',
+      name:
+        type === 'category'
+          ? 'New Category'
+          : type === 'dropdown'
+          ? 'Categories'
+          : 'New Link',
+      href: type === 'category' || type === 'dropdown' ? '' : '/new-link',
       type,
       categoryId: null,
-      subcategoryId: null,
-      icon: 'Package',
+      icon: type === 'dropdown' ? 'Grid3x3' : 'Package',
+      badge: '',
       order: navbar.items?.length || 0,
       isActive: true,
       showInMobile: true,
-      highlight: false,
       requiredRole: 'all',
     };
 
+    if (type === 'dropdown') {
+      base.dropdownConfig = {
+        enabled: true,
+        showAllCategories: true,
+        selectedCategoryIds: [],
+      };
+    }
+
     setNavbar((prev) => ({
       ...prev,
-      items: [...(prev.items || []), newItem],
+      items: [...(prev.items || []), base],
     }));
   };
 
-  // ============================================================
-  // UPDATE NAV ITEM
-  // ============================================================
   const updateNavItem = (index, field, value) => {
     setNavbar((prev) => {
       const newItems = [...prev.items];
@@ -1291,6 +1760,20 @@ export default function NavbarManagement() {
             href: '',
             categoryId: null,
             category: null,
+            dropdownConfig: undefined,
+          };
+        } else if (value === 'dropdown') {
+          newItems[index] = {
+            ...newItems[index],
+            [field]: value,
+            href: '',
+            categoryId: null,
+            category: null,
+            dropdownConfig: newItems[index].dropdownConfig || {
+              enabled: true,
+              showAllCategories: true,
+              selectedCategoryIds: [],
+            },
           };
         } else {
           newItems[index] = {
@@ -1298,6 +1781,7 @@ export default function NavbarManagement() {
             [field]: value,
             categoryId: null,
             category: null,
+            dropdownConfig: undefined,
           };
         }
       } else if (field === 'categoryId') {
@@ -1306,7 +1790,9 @@ export default function NavbarManagement() {
           ...newItems[index],
           [field]: value,
           name: selectedCategory ? selectedCategory.name : newItems[index].name,
-          href: selectedCategory ? `/products?category=${selectedCategory.slug}` : '',
+          href: selectedCategory
+            ? `/products?category=${selectedCategory.slug}`
+            : '',
           category: selectedCategory || null,
         };
       } else {
@@ -1317,36 +1803,64 @@ export default function NavbarManagement() {
     });
   };
 
-  // ============================================================
-  // REMOVE NAV ITEM
-  // ============================================================
   const removeNavItem = (index) => {
     setNavbar((prev) => ({
       ...prev,
-      items: prev.items.filter((_, i) => i !== index),
+      items: prev.items
+        .filter((_, i) => i !== index)
+        .map((item, i) => ({ ...item, order: i })),
     }));
   };
 
-  // ============================================================
-  // GET SELECTED CATEGORY
-  // ============================================================
-  const getSelectedCategory = (categoryId) => {
-    return categories.find((c) => c._id === categoryId);
+  const getSelectedCategory = (categoryId) =>
+    categories.find((c) => c._id === categoryId);
+
+  /* ---------------- NAV ITEM DRAG & DROP ---------------- */
+  const handleDragStart = (e, index) => {
+    setDragIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', index.toString());
   };
 
-  // ============================================================
-  // GO BACK
-  // ============================================================
-  const goBack = () => {
-    router.push('/authorize/dashboard');
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverIndex !== index) setDragOverIndex(index);
   };
 
-  // ============================================================
-  // LOADING STATE
-  // ============================================================
-  if (!authorized && !loading) {
-    return null;
-  }
+  const handleDragEnd = () => {
+    setDragIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = (e, dropIndex) => {
+    e.preventDefault();
+
+    if (dragIndex === null || dragIndex === dropIndex) {
+      setDragIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    setNavbar((prev) => {
+      const reordered = [...prev.items];
+      const [dragged] = reordered.splice(dragIndex, 1);
+      reordered.splice(dropIndex, 0, dragged);
+      return {
+        ...prev,
+        items: reordered.map((item, i) => ({ ...item, order: i })),
+      };
+    });
+
+    setDragIndex(null);
+    setDragOverIndex(null);
+    toast.success('Item moved — click Save to persist');
+  };
+
+  /* ---------------- Navigation ---------------- */
+  const goBack = () => router.push('/authorize/dashboard');
+
+  if (!authorized && !loading) return null;
 
   if (loading) {
     return (
@@ -1359,15 +1873,13 @@ export default function NavbarManagement() {
     );
   }
 
-  // ============================================================
-  // RENDER
-  // ============================================================
+  /* ============================================================
+     RENDER
+     ============================================================ */
   return (
     <ProtectedRoute pageKey="manage_navbar">
       <div className="min-h-screen bg-white p-4 sm:p-6">
-        {/* ==================================================
-            HEADER
-        ================================================== */}
+        {/* HEADER */}
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
@@ -1382,7 +1894,8 @@ export default function NavbarManagement() {
                 Navbar Management
               </h1>
               <p className="mt-1 text-sm text-gray-500">
-                Manage navigation menu - Left: Logo, Center: Menu Items, Right: Actions
+                Drag the <GripVertical className="inline h-3 w-3" /> handle to
+                reorder. Changes save when you click <b>Save Navbar</b>.
               </p>
             </div>
           </div>
@@ -1403,22 +1916,19 @@ export default function NavbarManagement() {
           </div>
         </div>
 
-        {/* ==================================================
-            LOGO SETTINGS
-        ================================================== */}
+        {/* LOGO SETTINGS */}
         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-100 p-4">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
               <AlignLeft className="h-5 w-5 text-black" />
               Logo Settings
               <span className="ml-2 text-sm font-normal text-gray-400">
-                Left Section - Logo & Brand
+                Left Section — Logo & Brand
               </span>
             </h2>
           </div>
 
           <div className="space-y-4 p-4">
-            {/* Logo Upload */}
             <div>
               <label className="mb-2 block text-xs font-medium text-[#2D1B2E]">
                 Logo Image
@@ -1447,7 +1957,7 @@ export default function NavbarManagement() {
                 </label>
                 <input
                   type="text"
-                  value={navbar?.logo?.text || "Nishat's Collection"}
+                  value={navbar?.logo?.text || 'TOY Mart'}
                   onChange={(e) =>
                     setNavbar((prev) => ({
                       ...prev,
@@ -1455,7 +1965,7 @@ export default function NavbarManagement() {
                     }))
                   }
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                  placeholder="e.g., Nishat's Collection"
+                  placeholder="e.g., TOY Mart"
                 />
               </div>
               <div>
@@ -1472,12 +1982,11 @@ export default function NavbarManagement() {
                     }))
                   }
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                  placeholder="e.g., BEAUTY"
+                  placeholder="e.g., Mart"
                 />
               </div>
             </div>
 
-            {/* Live Preview */}
             <div className="mt-2 flex items-center rounded-lg border border-gray-200 bg-gray-50 p-3">
               {navbar?.logo?.logoUrl ? (
                 <img
@@ -1489,7 +1998,7 @@ export default function NavbarManagement() {
                 <div className="flex items-center gap-2">
                   <Flower2 className="h-5 w-5 text-black" />
                   <span className="text-sm font-bold text-[#2D1B2E]">
-                    {navbar?.logo?.text || "Nishat's Collection"}
+                    {navbar?.logo?.text || 'TOY Mart'}
                     {navbar?.logo?.highlightText && (
                       <span className="text-black">
                         {' '}
@@ -1504,210 +2013,10 @@ export default function NavbarManagement() {
           </div>
         </div>
 
-        {/* ==================================================
-            TOP BAR SETTINGS
-        ================================================== */}
-        <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="border-b border-gray-100 p-4">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
-              <Phone className="h-5 w-5 text-black" />
-              Top Bar Settings
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 gap-4 p-4">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                <Phone className="mr-1 inline h-4 w-4" /> Phone Number
-              </label>
-              <input
-                type="text"
-                value={navbar?.topBar?.phone || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    topBar: { ...prev.topBar, phone: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="+880 1XXXXXXXXX"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Phone Link
-              </label>
-              <input
-                type="text"
-                value={navbar?.topBar?.phoneLink || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    topBar: { ...prev.topBar, phoneLink: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="/contact"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Track Order Link
-              </label>
-              <input
-                type="text"
-                value={navbar?.topBar?.trackOrderLink || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    topBar: { ...prev.topBar, trackOrderLink: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="/track"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Track Order Text
-              </label>
-              <input
-                type="text"
-                value={navbar?.topBar?.trackOrderText || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    topBar: { ...prev.topBar, trackOrderText: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="Track Order"
-              />
-            </div>
-          </div>
-        </div>
+        {/* SEARCH PLACEHOLDER PHRASES */}
+      
 
-        {/* ==================================================
-            OUTLET SETTINGS
-        ================================================== */}
-        <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="border-b border-gray-100 p-4">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
-              <Store className="h-5 w-5 text-black" />
-              Outlet Settings
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 gap-4 p-4">
-            <div className="col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Outlet Name
-              </label>
-              <input
-                type="text"
-                value={navbar?.outlet?.name || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    outlet: { ...prev.outlet, name: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="Nishat's Collection Main Outlet"
-              />
-            </div>
-            <div className="col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Address
-              </label>
-              <textarea
-                value={navbar?.outlet?.address || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    outlet: { ...prev.outlet, address: e.target.value },
-                  }))
-                }
-                rows={2}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="123 Beauty Street, Gulshan-2, Dhaka 1212, Bangladesh"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Phone
-              </label>
-              <input
-                type="text"
-                value={navbar?.outlet?.phone || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    outlet: { ...prev.outlet, phone: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="+880 1712-345678"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Email
-              </label>
-              <input
-                type="text"
-                value={navbar?.outlet?.email || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    outlet: { ...prev.outlet, email: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="hello@nishatscollection.com"
-              />
-            </div>
-            <div className="col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Google Maps Embed URL (iframe src)
-              </label>
-              <textarea
-                value={navbar?.outlet?.googleMapsEmbedUrl || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    outlet: { ...prev.outlet, googleMapsEmbedUrl: e.target.value },
-                  }))
-                }
-                rows={2}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="https://www.google.com/maps/embed?pb=..."
-              />
-              <p className="mt-1 text-xs text-gray-400">
-                Get this from Google Maps → Share → Embed a map → Copy the src URL
-              </p>
-            </div>
-            <div className="col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Google Maps Link (Open in Maps button)
-              </label>
-              <input
-                type="text"
-                value={navbar?.outlet?.googleMapsLink || ''}
-                onChange={(e) =>
-                  setNavbar((prev) => ({
-                    ...prev,
-                    outlet: { ...prev.outlet, googleMapsLink: e.target.value },
-                  }))
-                }
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                placeholder="https://maps.google.com/?q=..."
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* ==================================================
-            NAVIGATION ITEMS
-        ================================================== */}
+        {/* NAVIGATION ITEMS */}
         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-100 p-4">
             <div className="flex items-center justify-between">
@@ -1715,7 +2024,8 @@ export default function NavbarManagement() {
                 <AlignCenter className="h-5 w-5 text-black" />
                 Navigation Items
                 <span className="ml-2 text-sm font-normal text-gray-400">
-                  Center Section - Menu Items
+                  Drag <GripVertical className="inline h-3 w-3" /> to reorder
+                  — Categories Dropdown is also draggable here
                 </span>
               </h2>
               <div className="flex gap-2">
@@ -1727,9 +2037,15 @@ export default function NavbarManagement() {
                 </button>
                 <button
                   onClick={() => addNavItem('category')}
-                  className="flex items-center gap-1 rounded-lg bg-black px-3 py-1.5 text-sm font-medium text-white transition hover:bg-black"
+                  className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                 >
                   <FolderTree className="h-3 w-3" /> Add Category
+                </button>
+                <button
+                  onClick={() => addNavItem('dropdown')}
+                  className="flex items-center gap-1 rounded-lg bg-black px-3 py-1.5 text-sm font-medium text-white transition hover:bg-black"
+                >
+                  <Grid3x3 className="h-3 w-3" /> Add Dropdown
                 </button>
               </div>
             </div>
@@ -1738,155 +2054,213 @@ export default function NavbarManagement() {
           <div className="space-y-3 p-4">
             {(navbar?.items || []).map((item, index) => {
               const selectedCategory = getSelectedCategory(item.categoryId);
+              const isDragging = dragIndex === index;
+              const isDragOver =
+                dragOverIndex === index && dragIndex !== index;
+              const isDropdown = item.type === 'dropdown';
 
               return (
                 <div
                   key={item.id || index}
-                  className="rounded-lg border border-gray-200 p-4 transition-colors hover:border-black/40"
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDragEnd={handleDragEnd}
+                  onDrop={(e) => handleDrop(e, index)}
+                  className={`rounded-lg border p-4 transition-all ${
+                    isDragging
+                      ? 'cursor-grabbing border-gray-300 bg-gray-50 opacity-50'
+                      : 'cursor-grab border-gray-200 hover:border-black/40'
+                  } ${
+                    isDragOver
+                      ? 'border-black ring-2 ring-black/20 shadow-md'
+                      : ''
+                  } ${isDropdown ? 'bg-blue-50/20 border-blue-200' : ''}`}
                 >
                   <div className="flex items-start gap-3">
                     <div className="mt-1 cursor-grab text-gray-400">
                       <GripVertical className="h-5 w-5" />
                     </div>
 
-                    <div className="flex-1 space-y-3">
-                      <div className="flex gap-3">
-                        <div className="flex-1">
-                          <label className="mb-1 block text-xs font-medium text-gray-500">
-                            Name
-                          </label>
-                          <input
-                            type="text"
-                            value={item.name}
-                            onChange={(e) => updateNavItem(index, 'name', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                          />
-                        </div>
-
-                        <div className="w-40">
-                          <label className="mb-1 block text-xs font-medium text-gray-500">
-                            Type
-                          </label>
-                          <select
-                            value={item.type || 'link'}
-                            onChange={(e) => updateNavItem(index, 'type', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                          >
-                            <option value="link">Link</option>
-                            <option value="category">Category</option>
-                          </select>
-                        </div>
+                    <div className="flex flex-1 items-start gap-3">
+                      <div className="mt-1 flex-shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
+                        #{index + 1}
                       </div>
 
-                      {item.type === 'category' ? (
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-gray-500">
-                            Select Category
-                          </label>
-                          <select
-                            value={item.categoryId || ''}
-                            onChange={(e) => updateNavItem(index, 'categoryId', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                          >
-                            <option value="">-- Select Category --</option>
-                            {categories.map((cat) => (
-                              <option key={cat._id} value={cat._id}>
-                                {cat.name}
-                                {cat.subcategories?.length > 0
-                                  ? ` (${cat.subcategories.length} subcategories)`
-                                  : ''}
+                      <div className="flex-1 space-y-3">
+                        <div className="flex flex-wrap gap-3">
+                          <div className="min-w-[180px] flex-1">
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              Name
+                            </label>
+                            <input
+                              type="text"
+                              value={item.name}
+                              onChange={(e) =>
+                                updateNavItem(index, 'name', e.target.value)
+                              }
+                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                            />
+                          </div>
+
+                          <div className="w-44">
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              Type
+                            </label>
+                            <select
+                              value={item.type || 'link'}
+                              onChange={(e) =>
+                                updateNavItem(index, 'type', e.target.value)
+                              }
+                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                            >
+                              <option value="link">Link</option>
+                              <option value="category">Category</option>
+                              <option value="dropdown">
+                                Dropdown (Categories)
                               </option>
-                            ))}
-                          </select>
+                            </select>
+                          </div>
 
-                          {/* Category Structure Preview */}
-                          {selectedCategory && (
-                            <div className="mt-2 rounded-lg bg-gray-50 p-3">
-                              <p className="mb-1 text-xs font-medium text-gray-500">
-                                Category Preview:
-                              </p>
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                  <FolderTree className="h-3.5 w-3.5 text-black" />
-                                  {selectedCategory.name}
-                                </div>
-                                {selectedCategory.subcategories?.map((sub) => (
-                                  <div key={sub._id} className="ml-4">
-                                    <div className="flex items-center gap-2 text-xs text-gray-600">
-                                      <ChevronRight className="h-3 w-3" />
-                                      {sub.name}
-                                    </div>
-                                    {sub.children?.map((child) => (
-                                      <div
-                                        key={child._id}
-                                        className="ml-4 flex items-center gap-2 text-xs text-gray-400"
-                                      >
-                                        <ChevronRight className="h-2.5 w-2.5" />
-                                        {child.name}
-                                      </div>
-                                    ))}
+                          <div className="w-40">
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              <Tag className="mr-1 inline h-3 w-3" /> Badge
+                            </label>
+                            <input
+                              type="text"
+                              value={item.badge || ''}
+                              onChange={(e) =>
+                                updateNavItem(index, 'badge', e.target.value)
+                              }
+                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                              placeholder="HOT"
+                              maxLength={20}
+                            />
+                          </div>
+                        </div>
+
+                        {item.type === 'category' && (
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              Select Category
+                            </label>
+                            <select
+                              value={item.categoryId || ''}
+                              onChange={(e) =>
+                                updateNavItem(
+                                  index,
+                                  'categoryId',
+                                  e.target.value
+                                )
+                              }
+                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                            >
+                              <option value="">-- Select Category --</option>
+                              {categories.map((cat) => (
+                                <option key={cat._id} value={cat._id}>
+                                  {cat.name}
+                                  {cat.subcategories?.length > 0
+                                    ? ` (${cat.subcategories.length} subcategories)`
+                                    : ''}
+                                </option>
+                              ))}
+                            </select>
+
+                            {selectedCategory && (
+                              <div className="mt-2 rounded-lg bg-gray-50 p-3">
+                                <p className="mb-1 text-xs font-medium text-gray-500">
+                                  Category Preview:
+                                </p>
+                                <div className="space-y-1">
+                                  <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                                    <FolderTree className="h-3.5 w-3.5 text-black" />
+                                    {selectedCategory.name}
                                   </div>
-                                ))}
+                                  {selectedCategory.subcategories?.map(
+                                    (sub) => (
+                                      <div key={sub._id} className="ml-4">
+                                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                                          <ChevronRight className="h-3 w-3" />
+                                          {sub.name}
+                                        </div>
+                                        {sub.children?.map((child) => (
+                                          <div
+                                            key={child._id}
+                                            className="ml-4 flex items-center gap-2 text-xs text-gray-400"
+                                          >
+                                            <ChevronRight className="h-2.5 w-2.5" />
+                                            {child.name}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-gray-500">
-                            Link (href)
-                          </label>
-                          <input
-                            type="text"
-                            value={item.href || ''}
-                            onChange={(e) => updateNavItem(index, 'href', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                            placeholder="/products"
-                          />
-                        </div>
-                      )}
+                            )}
+                          </div>
+                        )}
 
-                      <div className="flex flex-wrap items-center gap-4">
-                        <label className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
-                            checked={item.isActive !== false}
-                            onChange={(e) => updateNavItem(index, 'isActive', e.target.checked)}
-                            className="rounded border-gray-300"
+                        {item.type === 'link' && (
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              Link (href)
+                            </label>
+                            <input
+                              type="text"
+                              value={item.href || ''}
+                              onChange={(e) =>
+                                updateNavItem(index, 'href', e.target.value)
+                              }
+                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                              placeholder="/products"
+                            />
+                          </div>
+                        )}
+
+                        {isDropdown && (
+                          <DropdownConfigEditor
+                            item={item}
+                            index={index}
+                            categories={categories}
+                            updateNavItem={updateNavItem}
                           />
-                          Active
-                        </label>
-                        <label className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
-                            checked={item.showInMobile !== false}
-                            onChange={(e) =>
-                              updateNavItem(index, 'showInMobile', e.target.checked)
-                            }
-                            className="rounded border-gray-300"
-                          />
-                          Show in Mobile
-                        </label>
-                        <label className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
-                            checked={item.highlight === true}
-                            onChange={(e) => updateNavItem(index, 'highlight', e.target.checked)}
-                            className="rounded border-gray-300"
-                          />
-                          Highlight (Red)
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <label className="text-sm font-medium text-gray-500">Order:</label>
-                          <input
-                            type="number"
-                            value={item.order || 0}
-                            onChange={(e) =>
-                              updateNavItem(index, 'order', parseInt(e.target.value) || 0)
-                            }
-                            onWheel={(e) => e.target.blur()}
-                            className="w-16 rounded border border-gray-300 px-2 py-1 text-sm"
-                          />
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-4">
+                          <label className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={item.isActive !== false}
+                              onChange={(e) =>
+                                updateNavItem(
+                                  index,
+                                  'isActive',
+                                  e.target.checked
+                                )
+                              }
+                              className="rounded border-gray-300"
+                            />
+                            Active
+                          </label>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={item.showInMobile !== false}
+                              onChange={(e) =>
+                                updateNavItem(
+                                  index,
+                                  'showInMobile',
+                                  e.target.checked
+                                )
+                              }
+                              className="rounded border-gray-300"
+                            />
+                            Show in Mobile
+                          </label>
+                          <div className="text-xs text-gray-400">
+                            Order: <b>#{index + 1}</b>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1905,17 +2279,38 @@ export default function NavbarManagement() {
             {(!navbar?.items || navbar.items.length === 0) && (
               <div className="py-12 text-center text-gray-500">
                 <p>
-                  No navigation items yet. Click &quot;Add Link&quot; or &quot;Add
-                  Category&quot; to get started.
+                  No navigation items yet. Click &quot;Add Link&quot;,
+                  &quot;Add Category&quot;, or &quot;Add Dropdown&quot;.
                 </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* ==================================================
-            RIGHT SECTION - FIXED ACTIONS INFO
-        ================================================== */}
+          <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="border-b border-gray-100 p-4">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
+              <Search className="h-5 w-5 text-black" />
+              Search Placeholder Phrases
+              <span className="ml-2 text-sm font-normal text-gray-400">
+                Animated typewriter text in the navbar search box
+              </span>
+            </h2>
+          </div>
+          <div className="p-4">
+            <SearchPlaceholderEditor
+              phrases={navbar?.searchPlaceholders || []}
+              onChange={(next) =>
+                setNavbar((prev) => ({
+                  ...prev,
+                  searchPlaceholders: next,
+                }))
+              }
+            />
+          </div>
+        </div>
+
+        {/* RIGHT SECTION INFO */}
         <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-100 p-4">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-[#2D1B2E]">
@@ -1932,31 +2327,54 @@ export default function NavbarManagement() {
                 <Search className="h-4 w-4 text-black" />
                 <span>Search</span>
               </div>
-              <p className="mt-1 text-xs text-gray-500">Search products</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Product search with typewriter placeholder
+              </p>
+            </div>
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+                <Heart className="h-4 w-4 text-black" />
+                <span>Wishlist</span>
+              </div>
+              <p className="mt-1 text-xs text-gray-500">
+                Hidden on scroll (desktop)
+              </p>
+            </div>
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
+                <Package className="h-4 w-4 text-black" />
+                <span>Track Order</span>
+              </div>
+              <p className="mt-1 text-xs text-gray-500">
+                Hidden on scroll (desktop)
+              </p>
             </div>
             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
                 <ShoppingCart className="h-4 w-4 text-black" />
                 <span>Cart</span>
               </div>
-              <p className="mt-1 text-xs text-gray-500">Shopping cart icon with count</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Opens cart sidebar · with count badge
+              </p>
             </div>
             <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
               <div className="flex items-center gap-2 text-sm text-[#2D1B2E]">
                 <UserCircle className="h-4 w-4 text-black" />
-                <span>User Menu</span>
+                <span>Account</span>
               </div>
-              <p className="mt-1 text-xs text-gray-500">Sign In / User profile</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Sign In / User profile menu
+              </p>
             </div>
           </div>
           <p className="px-4 pb-4 text-xs text-gray-500">
-            These elements are always visible and managed separately. They cannot be edited here.
+            These elements are always visible and managed separately. They
+            cannot be edited here.
           </p>
         </div>
 
-        {/* ==================================================
-            STATUS
-        ================================================== */}
+        {/* STATUS */}
         <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <label className="flex cursor-pointer items-center gap-2">
@@ -1966,7 +2384,9 @@ export default function NavbarManagement() {
                 onChange={(e) => setIsActive(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
               />
-              <span className="text-sm font-medium text-[#2D1B2E]">Navbar Active</span>
+              <span className="text-sm font-medium text-[#2D1B2E]">
+                Navbar Active
+              </span>
             </label>
             <span className="text-xs text-gray-500">
               {isActive ? 'Visible on website' : 'Hidden from website'}
@@ -1974,9 +2394,7 @@ export default function NavbarManagement() {
           </div>
         </div>
 
-        {/* ==================================================
-            SAVE BUTTON
-        ================================================== */}
+        {/* SAVE */}
         <div className="flex justify-end">
           <button
             onClick={handleSave}

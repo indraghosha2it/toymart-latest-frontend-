@@ -1850,6 +1850,114 @@ const AddOnesSection = ({ addOnes, onAddProduct, onRemoveProduct, maxProducts = 
   );
 };
 
+const AdditionalPointsSection = ({ points, onChange }) => {
+  const addPoint = () => {
+    onChange([
+      ...points,
+      {
+        id: `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        icon: '',
+        title: '',
+        details: '',
+        url: ''
+      }
+    ]);
+  };
+
+  const updatePoint = (index, field, value) => {
+    const updated = [...points];
+    updated[index] = { ...updated[index], [field]: value };
+    onChange(updated);
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-black/20">
+      <div className="p-5 border-b border-black/20 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-[#004767] flex items-center gap-2">
+            <Info className="w-5 h-5 text-black" />
+            Additional Points <span className="text-gray-400 text-xs">(Optional)</span>
+          </h2>
+          <p className="text-xs text-gray-500 mt-1">
+            Add highlight points, features, or selling points for this product
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={addPoint}
+          className="px-4 py-2 bg-black text-white rounded-lg hover:bg-black/80 transition-colors text-sm flex items-center gap-2"
+        >
+          <Plus className="w-4 h-4" />
+          Add Point
+        </button>
+      </div>
+      <div className="p-5 space-y-3">
+        {points.length === 0 ? (
+          <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+            <Info className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+            <p className="text-sm text-gray-500">No additional points added yet</p>
+          </div>
+        ) : points.map((point, index) => (
+          <div key={point.id || index} className="border border-gray-200 rounded-lg p-4 bg-gray-50/50">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-medium text-gray-500">Point #{index + 1}</span>
+              <button
+                type="button"
+                onClick={() => onChange(points.filter((_, pointIndex) => pointIndex !== index))}
+                className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg"
+                aria-label={`Remove point ${index + 1}`}
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label className="block text-xs font-medium text-gray-700">
+                Icon
+                <input
+                  type="text"
+                  value={point.icon || ''}
+                  onChange={(e) => updatePoint(index, 'icon', e.target.value)}
+                  placeholder="Emoji, SVG, or icon text"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+                />
+              </label>
+              <label className="block text-xs font-medium text-gray-700">
+                Title
+                <input
+                  type="text"
+                  value={point.title || ''}
+                  onChange={(e) => updatePoint(index, 'title', e.target.value)}
+                  placeholder="e.g., Free Shipping"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+                />
+              </label>
+              <label className="block text-xs font-medium text-gray-700 md:col-span-2">
+                Details / Short Description
+                <textarea
+                  value={point.details || ''}
+                  onChange={(e) => updatePoint(index, 'details', e.target.value)}
+                  rows={2}
+                  className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+                />
+              </label>
+              <label className="block text-xs font-medium text-gray-700 md:col-span-2">
+                URL
+                <input
+                  type="url"
+                  value={point.url || ''}
+                  onChange={(e) => updatePoint(index, 'url', e.target.value)}
+                  placeholder="https://example.com/returns-policy"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
+                />
+              </label>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // ============================================================
 // IMAGE UPLOAD HELPERS
 // ============================================================
@@ -2016,6 +2124,7 @@ export default function EditProductPage() {
 
   // Add-Ones State
   const [addOnes, setAddOnes] = useState([]);
+  const [additionalPoints, setAdditionalPoints] = useState([]);
 
   const shortDescContentSet = useRef(false);
   const fullDescContentSet = useRef(false);
@@ -2693,6 +2802,7 @@ export default function EditProductPage() {
           });
         }
         setAddOnes(addOnesData);
+        setAdditionalPoints(product.additionalPoints || []);
         
         // ✅ Load all form data including barcode, comingSoon, isActive
         const newFormData = {
@@ -2815,6 +2925,7 @@ export default function EditProductPage() {
     if (formData.videoUrl !== (originalProduct.videoUrl || '')) return true;
     if (formData.videoType !== (originalProduct.videoType || 'upload')) return true;
     if (JSON.stringify(formData.additionalInfo) !== JSON.stringify(originalProduct.additionalInfo || [])) return true;
+    if (JSON.stringify(additionalPoints) !== JSON.stringify(originalProduct.additionalPoints || [])) return true;
     if (JSON.stringify(formData.metaSettings) !== JSON.stringify(originalProduct.metaSettings || {})) return true;
     if (JSON.stringify(formData.faqs) !== JSON.stringify(originalProduct.faqs || [])) return true;
     if (JSON.stringify(variantTypes) !== JSON.stringify(originalProduct.variantTypes || [])) return true;
@@ -2952,7 +3063,8 @@ export default function EditProductPage() {
         imagesToDelete: imagesToDelete,
         hasVariants: hasVariants,
         variants: variantData,
-        addOnes: addOnes.map(p => p._id)
+        addOnes: addOnes.map(p => p._id),
+        additionalPoints
       };
 
       const response = await fetch(`${API_URL}/api/products/${productId}`, {
@@ -3354,6 +3466,7 @@ export default function EditProductPage() {
 
                   {/* ADD-ONES SECTION */}
                   <AddOnesSection addOnes={addOnes} onAddProduct={handleAddAddOne} onRemoveProduct={handleRemoveAddOne} maxProducts={5} />
+                  <AdditionalPointsSection points={additionalPoints} onChange={setAdditionalPoints} />
 
                   {/* Additional Information */}
                   <div className="bg-white rounded-xl shadow-sm border border-black/20">
