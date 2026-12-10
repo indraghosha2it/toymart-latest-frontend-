@@ -1035,6 +1035,173 @@ const AddOnesSection = ({
 };
 
 // ============================================================
+// ADDITIONAL POINTS SECTION COMPONENT
+// ============================================================
+const AdditionalPointsSection = ({ points, onChange }) => {
+  const addPoint = () => {
+    onChange([
+      ...points,
+      {
+        id: `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        icon: '',
+        title: '',
+        details: '',
+        url: ''
+      }
+    ]);
+  };
+
+  const updatePoint = (index, field, value) => {
+    const updated = [...points];
+    updated[index] = { ...updated[index], [field]: value };
+    onChange(updated);
+  };
+
+  const removePoint = (index) => {
+    onChange(points.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-black/20">
+      <div className="p-5 border-b border-black/20 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-[#004767] flex items-center gap-2">
+            <Info className="w-5 h-5 text-black" />
+            Additional Points <span className="text-gray-400 text-xs">(Optional)</span>
+          </h2>
+          <p className="text-xs text-gray-500 mt-1">
+            Add highlight points, features, or selling points for this product
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={addPoint}
+          className="px-4 py-2 bg-black text-white rounded-lg hover:bg-black/80 transition-colors text-sm flex items-center gap-2"
+        >
+          <Plus className="w-4 h-4" />
+          Add Point
+        </button>
+      </div>
+
+      <div className="p-5 space-y-3">
+        {points.length === 0 ? (
+          <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+            <Info className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+            <p className="text-sm text-gray-500">No additional points added yet</p>
+            <p className="text-xs text-gray-400 mt-1">
+              Click "Add Point" to add highlights like "Free Shipping", "1 Year Warranty", etc.
+            </p>
+          </div>
+        ) : (
+          points.map((point, index) => (
+            <div
+              key={point.id || index}
+              className="border border-gray-200 rounded-lg p-4 bg-gray-50/50 hover:border-black/30 transition-colors"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-medium text-gray-500">Point #{index + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => removePoint(index)}
+                  className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {/* Icon field */}
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Icon <span className="text-gray-400">(emoji, SVG, or icon text)</span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div className="w-10 h-10 rounded-lg border border-gray-300 bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
+                      {point.icon ? (
+                        point.icon.trim().startsWith('<svg') ? (
+                          <div
+                            className="w-full h-full flex items-center justify-center [&>svg]:w-6 [&>svg]:h-6"
+                            dangerouslySetInnerHTML={{ __html: point.icon }}
+                          />
+                        ) : (
+                          <span className="text-lg">{point.icon}</span>
+                        )
+                      ) : (
+                        <ImageIcon className="w-5 h-5 text-gray-300" />
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={point.icon}
+                      onChange={(e) => updatePoint(index, 'icon', e.target.value)}
+                      placeholder="🚚 or <svg>...</svg>"
+                      className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition font-mono"
+                    />
+                  </div>
+                  <p className="text-[10px] text-gray-400 mt-1">
+                    Paste an emoji or SVG code
+                  </p>
+                </div>
+
+                {/* Title field (required) */}
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Title <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={point.title}
+                    onChange={(e) => updatePoint(index, 'title', e.target.value)}
+                    placeholder="e.g., Free Shipping"
+                    className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition ${
+                      !point.title.trim() ? 'border-red-300' : 'border-gray-300'
+                    }`}
+                  />
+                </div>
+
+                {/* Details field */}
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Details / Short Description <span className="text-gray-400">(Optional)</span>
+                  </label>
+                  <textarea
+                    value={point.details}
+                    onChange={(e) => updatePoint(index, 'details', e.target.value)}
+                    rows={2}
+                    placeholder="e.g., Free delivery on orders over ৳500 within Dhaka city"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition resize-none"
+                  />
+                </div>
+
+                {/* URL field */}
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    URL <span className="text-gray-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="url"
+                    value={point.url}
+                    onChange={(e) => updatePoint(index, 'url', e.target.value)}
+                    placeholder="https://example.com/returns-policy"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition"
+                  />
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+
+        {points.length > 0 && (
+          <p className="text-xs text-gray-400 text-center">
+            {points.length} point(s) added
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================
 // VARIANT COLOR PICKER COMPONENT
 // ============================================================
 const VariantColorPicker = ({ color, onChange, onRemove }) => {
@@ -3635,6 +3802,7 @@ export default function CreateProductPage() {
   
   // ========== ADD-ONES STATE ==========
   const [addOnes, setAddOnes] = useState([]);
+  const [additionalPoints, setAdditionalPoints] = useState([]);
   
   // Video states
   const [videoType, setVideoType] = useState('upload');
@@ -5627,13 +5795,6 @@ export default function CreateProductPage() {
                   </div>
                 </div>
 
-                {/* ADD-ONES SECTION */}
-                <AddOnesSection 
-                  addOnes={addOnes}
-                  onAddProduct={handleAddAddOne}
-                  onRemoveProduct={handleRemoveAddOne}
-                  maxProducts={5}
-                />
 
                 {/* VARIANT SECTION */}
                 <div className="bg-white rounded-xl shadow-sm border border-black/20">
@@ -5730,6 +5891,19 @@ export default function CreateProductPage() {
                   </div>
                 </div>
 
+
+                {/* ADD-ONES SECTION */}
+                <AddOnesSection 
+                  addOnes={addOnes}
+                  onAddProduct={handleAddAddOne}
+                  onRemoveProduct={handleRemoveAddOne}
+                  maxProducts={5}
+                />
+                <AdditionalPointsSection
+  points={additionalPoints}
+  onChange={setAdditionalPoints}
+/>
+
                 {/* Additional Information */}
                 <div className="bg-white rounded-xl shadow-sm border border-black/20">
                   <div className="p-5 border-b border-black/20">
@@ -5753,6 +5927,8 @@ export default function CreateProductPage() {
                     </div>
                   )}
                 </div>
+
+   
 
                 {/* Delivery Details */}
                 <div className="bg-white rounded-xl shadow-sm border border-black/20">

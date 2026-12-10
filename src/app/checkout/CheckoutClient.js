@@ -4750,6 +4750,54 @@ export default function CheckoutClient() {
     return () => window.removeEventListener('cart-update', handleCartUpdate);
   }, []);
 
+
+  
+
+    // ========== BUY NOW HANDLER ==========
+  // Reads ?buyNow=<productId> from the URL, scrolls to & highlights
+  // that item in the cart summary so the buyer immediately sees it,
+  // then cleans the query param so a refresh doesn't re-trigger.
+  // useEffect(() => {
+  //   if (typeof window === 'undefined') return;
+
+  //   const params = new URLSearchParams(window.location.search);
+  //   const buyNowId = params.get('buyNow');
+  //   if (!buyNowId) return;
+
+  //   // Wait until the cart has actually loaded
+  //   if (!cart?.items?.length) return;
+
+  //   const match = cart.items.find(
+  //     (item) => String(item.productId) === String(buyNowId)
+  //   );
+
+  //   if (match) {
+  //     // Small delay so the DOM has rendered the cart rows
+  //     setTimeout(() => {
+  //       const el = document.querySelector(
+  //         `[data-cart-item-id="${match._id}"]`
+  //       );
+  //       if (el) {
+  //         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  //         el.classList.add('ring-2', 'ring-[#CC1D34]', 'ring-offset-2');
+  //         setTimeout(() => {
+  //           el.classList.remove('ring-2', 'ring-[#CC1D34]', 'ring-offset-2');
+  //         }, 2200);
+  //       }
+  //     }, 400);
+
+  //     toast.success(`Ready to checkout: ${match.productName}`, {
+  //       description: 'Complete your address details below.',
+  //     });
+  //   }
+
+  //   // Clean the URL so refresh doesn't re-highlight
+  //   const url = new URL(window.location.href);
+  //   url.searchParams.delete('buyNow');
+  //   window.history.replaceState({}, '', url.toString());
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [cart?.items?.length]);
+
   const validateBangladeshPhone = (phone) => {
     const cleaned = phone.replace(/\D/g, '');
     const bdPhoneRegex = /^(?:01|8801)\d{9}$/;

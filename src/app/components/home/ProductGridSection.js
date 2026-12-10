@@ -1065,6 +1065,7 @@ import {
   Heart,
   Eye,
   CheckCircle,
+   Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import CartSidebar from '../CartSidebar';
@@ -1084,9 +1085,6 @@ const calculateDiscountPercentage = (regularPrice, discountPrice) => {
 const formatPrice = (price) =>
   Number(price || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 });
 
-// ============================================================
-// Product Card — matches FeaturedProducts design (compact)
-// ============================================================
 function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onViewInCart }) {
   const [cartStatusLoading, setCartStatusLoading] = useState(false);
   const [isInCart, setIsInCart] = useState(propIsInCart || false);
@@ -1097,6 +1095,7 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
   const [hasUserNavigated, setHasUserNavigated] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [likedLoading, setLikedLoading] = useState(false);
+  const [buyNowLoading, setBuyNowLoading] = useState(false);
 
   const productId = product?._id || product?.id || 'unknown';
   const productName = product?.productName || product?.name || 'Product';
@@ -1129,9 +1128,6 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
   const fullStars = Math.floor(rating);
   const hasHalfStar = rating - fullStars >= 0.5;
 
-  // ------------------------------------------------------------
-  // Mobile detection
-  // ------------------------------------------------------------
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
@@ -1141,9 +1137,6 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
 
   useEffect(() => setIsInCart(propIsInCart || false), [propIsInCart]);
 
-  // ------------------------------------------------------------
-  // Wishlist — check current state
-  // ------------------------------------------------------------
   useEffect(() => {
     const fetchWishlistState = async () => {
       if (!productId || productId === 'unknown') return;
@@ -1173,9 +1166,6 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
     }
   }, [isHovered]);
 
-  // ------------------------------------------------------------
-  // Wishlist toggle
-  // ------------------------------------------------------------
   const handleToggleLike = async (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -1215,9 +1205,6 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
     }
   };
 
-  // ------------------------------------------------------------
-  // Add to cart
-  // ------------------------------------------------------------
   const handleAddToCart = async (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -1262,6 +1249,60 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
       toast.error('Network error. Please try again.', { id: toastId });
     } finally {
       setCartStatusLoading(false);
+    }
+  };
+
+  const handleBuyNow = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isOutOfStock) {
+      toast.error('Product is out of stock!');
+      return;
+    }
+    if (buyNowLoading) return;
+    setBuyNowLoading(true);
+
+    const toastId = toast.loading('Preparing checkout...');
+    try {
+      const token = localStorage.getItem('token');
+      let sessionId = localStorage.getItem('cartSessionId');
+      const headers = { 'Content-Type': 'application/json' };
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem('cartSessionId', sessionId);
+      }
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else if (sessionId) headers['x-session-id'] = sessionId;
+
+      const response = await fetch(`${API_URL}/api/cart`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ productId, quantity: 1 }),
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        if (data.sessionId && !token)
+          localStorage.setItem('cartSessionId', data.sessionId);
+        setIsInCart(true);
+        onCartStatusChange?.(productId, true);
+        window.dispatchEvent(new Event('cart-update'));
+
+        sessionStorage.setItem(
+          'buyNow',
+          JSON.stringify({ productId, productName, productSlug, ts: Date.now() })
+        );
+
+        toast.success('Redirecting to checkout...', { id: toastId });
+        window.location.href = `/checkout?buyNow=${productId}`;
+      } else {
+        toast.error(data.error || 'Failed to buy now', { id: toastId });
+      }
+    } catch (error) {
+      console.error('Buy now error:', error);
+      toast.error('Network error. Please try again.', { id: toastId });
+    } finally {
+      setBuyNowLoading(false);
     }
   };
 
@@ -1324,7 +1365,7 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
       <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#efe6d8] bg-[#FFFAF2] shadow-[0_2px_8px_rgba(120,90,40,0.04)] transition-all duration-500 ease-out hover:-translate-y-1 hover:border-[#e3d5bf] hover:shadow-[0_18px_40px_-12px_rgba(50,121,183,0.18),0_8px_20px_-8px_rgba(120,90,40,0.12)]">
         <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#3279B7] via-[#5aa0dc] to-[#3279B7] transition-transform duration-500 ease-out group-hover:scale-x-100" />
 
-        {/* IMAGE — square aspect for compact height */}
+        {/* IMAGE */}
         <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#fbf6ee] to-[#f4ecdf]">
           <Link href={`/product/${productSlug}`} className="absolute inset-0">
             <Image
@@ -1364,7 +1405,6 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
             </span>
           )}
 
-          {/* Floating actions — reduced size */}
           <div
             className={`absolute right-2 top-2 z-30 flex flex-col gap-1.5 transition-all duration-300 ${actionVisibility}`}
           >
@@ -1395,36 +1435,36 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
             </button>
           </div>
 
-       {/* Image navigation — bottom-center, no background */}
-{hasMultipleImages && (
-  <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 opacity-0 transition-all duration-300 group-hover:opacity-100">
-    <button
-      type="button"
-      onClick={(event) => changeImage(event, 'prev')}
-      aria-label="Previous image"
-      className="rounded-full p-0.5 transition-transform duration-200 hover:scale-125"
-    >
-      <ChevronLeft className="h-4 w-4 text-[#1f1f1f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
-    </button>
-    <button
-      type="button"
-      onClick={(event) => changeImage(event, 'next')}
-      aria-label="Next image"
-      className="rounded-full p-0.5 transition-transform duration-200 hover:scale-125"
-    >
-      <ChevronRight className="h-4 w-4 text-[#1f1f1f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
-    </button>
-  </div>
-)}
+          {hasMultipleImages && (
+            <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 opacity-0 transition-all duration-300 group-hover:opacity-100">
+              <button
+                type="button"
+                onClick={(event) => changeImage(event, 'prev')}
+                aria-label="Previous image"
+                className="rounded-full p-0.5 transition-transform duration-200 hover:scale-125"
+              >
+                <ChevronLeft className="h-4 w-4 text-[#1f1f1f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
+              </button>
+              <button
+                type="button"
+                onClick={(event) => changeImage(event, 'next')}
+                aria-label="Next image"
+                className="rounded-full p-0.5 transition-transform duration-200 hover:scale-125"
+              >
+                <ChevronRight className="h-4 w-4 text-[#1f1f1f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* DETAILS — compact paddings */}
+        {/* DETAILS */}
         <div className="relative flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-3">
           <Link href={`/product/${productSlug}`} className="min-h-[34px]">
             <h3 className="line-clamp-2 text-[12px] font-medium leading-[1.4] text-[#2b2b2b] transition-colors duration-300 group-hover:text-[#3279B7] sm:text-[13px]">
               {productName}
             </h3>
           </Link>
+
           <div className="mt-1 flex items-center gap-1">
             <div className="flex items-center gap-0.5">{renderStars()}</div>
             <span className="text-[10px] font-medium text-gray-600">
@@ -1436,50 +1476,65 @@ function ProductCard({ product, isInCart: propIsInCart, onCartStatusChange, onVi
               </span>
             )}
           </div>
-<div className="mt-1.5 flex items-end justify-between gap-2 border-t border-[#efe6d8]/70 pt-2">
-  {/* Price (left) */}
-  <div className="min-w-0">
-    <p className="text-[13px] font-bold tracking-tight text-[#1f1f1f] sm:text-[14px]">
-      <span className="text-[10px] font-semibold text-[#8a7a63]">Tk.</span>{' '}
+
+        
+<div className="mt-1.5 flex w-full min-w-0 items-center justify-between gap-1 border-t border-[#efe6d8]/70 pt-2">
+
+  {/* PRICE */}
+  <div className="min-w-0 flex-1 overflow-hidden">
+    <p className="whitespace-nowrap text-[10px] font-bold tracking-tight text-[#1f1f1f] sm:text-[12px] lg:text-[14px]">
+      <span className="text-[9px] font-semibold text-[#8a7a63] sm:text-[10px]">Tk.</span>{' '}
       {formatPrice(currentPrice)}
     </p>
+
     {discountPercent > 0 && (
-      <p className="text-[10px] text-gray-400 line-through">
+      <p className="whitespace-nowrap text-[9px] text-gray-400 line-through sm:text-[10px]">
         Tk. {formatPrice(regularPrice)}
       </p>
     )}
   </div>
 
-  {/* Cart button (right) */}
-  <button
-    type="button"
-    onClick={handleAddToCart}
-    disabled={isOutOfStock || cartStatusLoading}
-    aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-    className={`group/cart relative flex shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full px-2.5 py-1.5 text-[10px] font-semibold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 sm:text-[11px] ${
-      isInCart
-        ? 'bg-[#1e8a4a] text-white shadow-[0_3px_10px_rgba(30,138,74,0.28)] hover:scale-[1.03] hover:bg-[#167038] hover:shadow-[0_5px_14px_rgba(30,138,74,0.35)]'
-        : 'bg-[#3279B7] text-white shadow-[0_3px_10px_rgba(50,121,183,0.25)] hover:scale-[1.03] hover:shadow-[0_5px_14px_rgba(50,121,183,0.4)]'
-    }`}
-  >
-    <span className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover/cart:opacity-100" />
-    {cartStatusLoading ? (
-      <>
-        <Loader2 className="relative h-3 w-3 animate-spin" />
-        <span className="relative">Adding...</span>
-      </>
-    ) : isInCart ? (
-      <>
-        <CheckCircle className="relative h-3 w-3" strokeWidth={2.5} />
-        <span className="relative">View Cart</span>
-      </>
-    ) : (
-      <>
-        <ShoppingCart className="relative h-3 w-3" strokeWidth={2.2} />
-        <span className="relative">Add to Cart</span>
-      </>
-    )}
-  </button>
+  {/* BUTTONS */}
+  <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-1.5">
+
+    {/* BUY NOW */}
+    <button
+      type="button"
+      onClick={handleBuyNow}
+      disabled={isOutOfStock || buyNowLoading}
+      aria-label="Buy now"
+      className="flex h-6 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#3279B7] px-1.5 text-[8px] font-semibold text-white shadow-[0_3px_10px_rgba(50,121,183,0.25)] transition-all duration-300 hover:bg-[#2868a0] disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:gap-1 sm:px-2 sm:text-[10px] md:h-8 md:px-2.5 md:text-[11px]"
+    >
+      {buyNowLoading ? (
+        <Loader2 className="h-2.5 w-2.5 animate-spin" />
+      ) : (
+        <>
+          <Zap className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
+          <span>Buy Now</span>
+        </>
+      )}
+    </button>
+
+    {/* CART */}
+    <button
+      type="button"
+      onClick={handleAddToCart}
+      disabled={isOutOfStock || cartStatusLoading}
+      aria-label={isInCart ? 'View in cart' : 'Add to cart'}
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:w-7 md:h-8 md:w-8 ${
+        isInCart
+          ? 'bg-[#2B7D4A] text-white'
+          : 'border border-[#3279B7]/30 bg-white text-[#3279B7]'
+      }`}
+    >
+      {cartStatusLoading ? (
+        <Loader2 className="h-2.5 w-2.5 animate-spin sm:h-3 sm:w-3" />
+      ) : (
+        <ShoppingCart className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+      )}
+    </button>
+
+  </div>
 </div>
 
         </div>

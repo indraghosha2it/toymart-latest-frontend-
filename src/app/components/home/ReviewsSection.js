@@ -784,7 +784,7 @@ export default function ReviewsSection() {
         {/* Heading */}
         <div className="mb-5 text-center">
           <h2 className="text-base font-extrabold tracking-tight text-[#343a32] sm:text-lg md:text-xl">
-            Loved by Parents, Trusted by Families
+            What Parents Say
             <span className="ml-2 text-[#f4a49b]">♥</span>
           </h2>
         </div>
