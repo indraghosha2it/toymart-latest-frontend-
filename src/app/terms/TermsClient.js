@@ -1,7 +1,4 @@
 
-
-
-// // app/terms/page.js
 // 'use client';
 
 // import { motion } from 'framer-motion';
@@ -19,21 +16,32 @@
 //   FaLock,
 //   FaExclamationTriangle,
 //   FaBalanceScale,
-//   FaPrint,
 //   FaListUl,
-//   FaHeart,
-//   FaSparkles
+//   FaChevronDown,
+//   FaChevronUp,
 // } from 'react-icons/fa';
 // import { GiSparkles } from 'react-icons/gi';
 // import Navbar from '../components/layout/Navbar';
 // import Footer from '../components/layout/Footer';
 
-// // Font constants - Same as Contact page
-// const FONT_FAMILY = "'Raleway', 'Inter', sans-serif";
-// const FONT_FAMILY_PLAYFAIR = "'Playfair Display', Georgia, serif";
-// const FONT_FAMILY_INTER = "'Inter', sans-serif";
+// // ============================================================
+// // FONTS & COLORS — Nishita's Collection
+// // ============================================================
 
-// // Animation variants
+// const BRAND = '#CC1D34';
+// const BG_PRIMARY = '#f7f4ef';
+// const BG_SOFT = '#edf1ea';
+// const TEXT_PRIMARY = '#29362f';
+// const TEXT_MUTED = '#687169';
+// const TEXT_SOFT = '#7e897e';
+
+// const FONT_SERIF = "Georgia, 'Times New Roman', serif";
+// const FONT_BODY = "'Inter', system-ui, sans-serif";
+
+// // ============================================================
+// // ANIMATIONS
+// // ============================================================
+
 // const fadeInUp = {
 //   hidden: { opacity: 0, y: 20 },
 //   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
@@ -41,11 +49,7 @@
 
 // const fadeInLeft = {
 //   hidden: { opacity: 0, x: -40 },
-//   visible: {
-//     opacity: 1,
-//     x: 0,
-//     transition: { duration: 0.7, ease: 'easeOut' },
-//   },
+//   visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: 'easeOut' } },
 // };
 
 // const staggerContainer = {
@@ -56,52 +60,51 @@
 //   },
 // };
 
-// // Icon mapping
+// // ============================================================
+// // ICON MAP
+// // ============================================================
+
 // const ICON_MAP = {
-//   FaFileContract: FaFileContract,
-//   FaShoppingBag: FaShoppingBag,
-//   FaCreditCard: FaCreditCard,
-//   FaTruck: FaTruck,
-//   FaHands: FaHands,
-//   FaUserShield: FaUserShield,
-//   FaLock: FaLock,
-//   FaBalanceScale: FaBalanceScale,
-//   FaExclamationTriangle: FaExclamationTriangle,
+//   FaFileContract,
+//   FaShoppingBag,
+//   FaCreditCard,
+//   FaTruck,
+//   FaHands,
+//   FaUserShield,
+//   FaLock,
+//   FaBalanceScale,
+//   FaExclamationTriangle,
 // };
 
-// const getIcon = (iconName) => {
-//   const Icon = ICON_MAP[iconName];
-//   return Icon || FaFileContract;
-// };
+// const getIcon = (iconName) => ICON_MAP[iconName] || FaFileContract;
+
+// // ============================================================
+// // COMPONENT
+// // ============================================================
 
 // export default function TermsPage() {
 //   const [termsData, setTermsData] = useState(null);
 //   const [isLoading, setIsLoading] = useState(true);
 //   const [activeId, setActiveId] = useState(1);
+//   const [mobileTocOpen, setMobileTocOpen] = useState(false);
 
-//   // Fetch terms data from backend
 //   useEffect(() => {
 //     const fetchTermsData = async () => {
 //       try {
 //         setIsLoading(true);
 //         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-        
 //         const response = await fetch(`${apiUrl}/api/terms`, {
 //           method: 'GET',
-//           headers: {
-//             'Content-Type': 'application/json',
-//           },
+//           headers: { 'Content-Type': 'application/json' },
 //         });
-        
-//         if (!response.ok) {
-//           throw new Error(`Failed to fetch terms: ${response.status}`);
-//         }
-        
+
+//         if (!response.ok) throw new Error(`Failed to fetch terms: ${response.status}`);
+
 //         const result = await response.json();
-        
+
 //         if (result.success && result.data) {
 //           setTermsData(result.data);
-//           if (result.data.sections && result.data.sections.length > 0) {
+//           if (result.data.sections?.length > 0) {
 //             setActiveId(result.data.sections[0].id);
 //           }
 //         } else {
@@ -120,124 +123,21 @@
 
 //   const getDefaultData = () => ({
 //     heroTitle: 'Terms & Conditions',
-//     heroDescription: 'Please read these terms carefully before using our website and services. By accessing our platform, you agree to be bound by these terms.',
-//     introText: 'Welcome to BeautyBucket. These Terms & Conditions ("Terms") govern your use of the BeautyBucket website, mobile application, and all related services (collectively, the "Platform"). By accessing or using our Platform, you agree to be bound by these Terms. If you do not agree to these Terms, please do not use our Platform.',
-//     heroImage: '/images/bg10.jpg',
-//     ctaImage: '/images/pattern.png',
-//     lastUpdated: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-//     sections: [
-//       {
-//         id: 1,
-//         title: 'Acceptance of Terms',
-//         icon: 'FaFileContract',
-//         description: 'By using BeautyBucket\'s website and services, you agree to comply with and be bound by these Terms & Conditions.',
-//         details: [
-//           'These terms apply to all users of the BeautyBucket platform',
-//           'By placing an order, you accept these terms in full',
-//           'We reserve the right to update these terms at any time',
-//           'Continued use constitutes acceptance of updated terms'
-//         ]
-//       },
-//       {
-//         id: 2,
-//         title: 'User Accounts',
-//         icon: 'FaUserShield',
-//         description: 'To access certain features of our Platform, you may be required to create a user account.',
-//         details: [
-//           'You are responsible for maintaining the confidentiality of your account credentials',
-//           'You agree to provide accurate and complete information when creating your account',
-//           'You are solely responsible for all activities that occur under your account',
-//           'We reserve the right to suspend or terminate accounts that violate these terms'
-//         ]
-//       },
-//       {
-//         id: 3,
-//         title: 'Product Information & Pricing',
-//         icon: 'FaShoppingBag',
-//         description: 'We strive to provide accurate product descriptions, images, and pricing information on our Platform.',
-//         details: [
-//           'Product images are for illustrative purposes and may vary from actual products',
-//           'Prices are subject to change without prior notice',
-//           'We reserve the right to correct any errors in pricing or product information',
-//           'All products are subject to availability'
-//         ]
-//       },
-//       {
-//         id: 4,
-//         title: 'Payments & Transactions',
-//         icon: 'FaCreditCard',
-//         description: 'All payments made through our Platform are processed securely through our trusted payment partners.',
-//         details: [
-//           'We accept various payment methods including credit/debit cards and mobile payments',
-//           'All transactions are processed in BDT (Bangladeshi Taka)',
-//           'You agree to pay all charges incurred under your account',
-//           'We use SSL encryption to protect your payment information'
-//         ]
-//       },
-//       {
-//         id: 5,
-//         title: 'Shipping & Delivery',
-//         icon: 'FaTruck',
-//         description: 'We are committed to delivering your orders in a timely and efficient manner.',
-//         details: [
-//           'Delivery times are estimated and may vary based on location',
-//           'You will receive a tracking number once your order is shipped',
-//           'We are not responsible for delays caused by courier services or customs',
-//           'Please ensure your delivery address is accurate and complete'
-//         ]
-//       },
-//       {
-//         id: 6,
-//         title: 'Returns & Refunds',
-//         icon: 'FaHands',
-//         description: 'Your satisfaction is our priority. We offer a transparent returns and refunds policy.',
-//         details: [
-//           'Returns are accepted within 7 days of delivery with original packaging',
-//           'Products must be unused and in original condition',
-//           'Refunds will be processed within 5-7 business days',
-//           'Shipping charges are non-refundable'
-//         ]
-//       },
-//       {
-//         id: 7,
-//         title: 'Intellectual Property',
-//         icon: 'FaBalanceScale',
-//         description: 'All content on our Platform is protected by copyright, trademark, and other intellectual property laws.',
-//         details: [
-//           'All content including text, images, logos, and designs are owned by BeautyBucket',
-//           'You may not reproduce, distribute, or create derivative works without permission',
-//           'Trademarks and logos may not be used without prior written consent',
-//           'Unauthorized use of our intellectual property will result in legal action'
-//         ]
-//       },
-//       {
-//         id: 8,
-//         title: 'Limitation of Liability',
-//         icon: 'FaExclamationTriangle',
-//         description: 'BeautyBucket provides the Platform and services "as is" without warranties of any kind.',
-//         details: [
-//           'We are not liable for any indirect, incidental, or consequential damages',
-//           'Our liability is limited to the purchase price of the product',
-//           'We do not guarantee that the Platform will be uninterrupted or error-free',
-//           'You use the Platform at your own risk'
-//         ]
-//       },
-//       {
-//         id: 9,
-//         title: 'Governing Law',
-//         icon: 'FaBalanceScale',
-//         description: 'These Terms are governed by and construed in accordance with the laws of Bangladesh.',
-//         details: [
-//           'Any disputes shall be subject to the exclusive jurisdiction of Dhaka courts',
-//           'Bangladesh laws shall apply to all matters relating to these terms',
-//           'If any provision is found to be invalid, the remaining provisions remain in effect',
-//           'These terms constitute the entire agreement between you and BeautyBucket'
-//         ]
-//       }
-//     ]
+//     heroDescription:
+//       'Please read these terms carefully before using our website and services.',
+//     introText:
+//       "Welcome to Nishita's Collection. These Terms & Conditions govern your use of our website and services.",
+//     heroImage: '/images/contact-hero.jpg',
+//     ctaImage: '/images/cta-bg.jpg',
+//     lastUpdated: new Date().toLocaleDateString('en-US', {
+//       month: 'long', day: 'numeric', year: 'numeric',
+//     }),
+//     sections: [],
 //   });
 
-//   // Track which section is in view to highlight the sidebar TOC
+//   // ----------------------------------------------------------
+//   // TOC active-section tracker (same logic as working green page)
+//   // ----------------------------------------------------------
 //   useEffect(() => {
 //     if (!termsData?.sections) return;
 
@@ -250,7 +150,7 @@
 //           }
 //         });
 //       },
-//       { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
+//       { rootMargin: '-20% 0px -70% 0px', threshold: 0 },
 //     );
 
 //     termsData.sections.forEach((section) => {
@@ -261,14 +161,16 @@
 //     return () => observer.disconnect();
 //   }, [termsData]);
 
+//   const handleTocClick = () => setMobileTocOpen(false);
+
 //   if (isLoading) {
 //     return (
 //       <>
 //         <Navbar />
-//         <div className="min-h-screen bg-[#f8f7f2] flex items-center justify-center -mt-20">
+//         <div className="flex min-h-screen items-center justify-center bg-[#f7f4ef] -mt-20">
 //           <div className="text-center">
-//             <div className="inline-block w-8 h-8 border-4 border-[#8B9D83] border-t-transparent rounded-full animate-spin"></div>
-//             <p className="text-[#53645a] mt-3 text-sm" style={{ fontFamily: FONT_FAMILY }}>
+//             <div className="mx-auto inline-block h-8 w-8 animate-spin rounded-full border-4 border-[#7e897e] border-t-transparent" />
+//             <p className="mt-3 text-sm text-[#687169]" style={{ fontFamily: FONT_BODY }}>
 //               Loading...
 //             </p>
 //           </div>
@@ -285,103 +187,152 @@
 //     <>
 //       <Navbar />
 
-//       <main className="min-h-screen bg-[#f8f7f2] -mt-20">
+//       {/* ⚠️ NOTE: NO `overflow-hidden` on <main> — that would break the sticky sidebar */}
+//       <main className="relative min-h-screen bg-[#f7f4ef]">
 
 //         {/* ======================================================
-//             HERO - Green Theme (Same as Contact)
+//             HERO
 //         ====================================================== */}
-
-//         <section className="relative min-h-[180px] sm:min-h-[180px] lg:min-h-[250px] overflow-hidden bg-[#f3eee7]">
-//           {/* Background */}
+//         <section className="relative overflow-hidden bg-[#f7f4ef] -mt-16">
 //           <div className="absolute inset-0">
 //             <div
 //               className="absolute inset-0 bg-cover bg-center"
-//               style={{
-//                 backgroundImage: `url('${heroImage || '/images/bg10.jpg'}')`,
-//               }}
+//               style={{ backgroundImage: `url('${heroImage || '/images/contact-hero.jpg'}')` }}
 //             />
-//             {/* Soft cream overlay */}
-//             <div className="absolute inset-0 bg-[#f3eee7]/35" />
-//             {/* Left side readability gradient */}
-//             <div className="absolute inset-0 bg-gradient-to-r from-[#f3eee7]/35 via-[#f3eee7]/15 to-transparent" />
-//             {/* Very subtle right fade */}
-//             <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-transparent to-[#f3eee7]/10" />
+//             <div className="absolute inset-0 bg-black/10" />
+//             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/75 to-transparent" />
 //           </div>
 
-//           {/* Decorative soft shapes */}
-//           <div className="absolute -left-20 -top-20 w-56 h-56 rounded-full bg-white/30 blur-3xl" />
-//           <div className="absolute right-0 bottom-0 w-72 h-72 rounded-full bg-[#c9bca8]/10 blur-3xl" />
+//           <div className="absolute -left-20 top-10 h-56 w-56 rounded-full bg-white/10 blur-3xl sm:h-72 sm:w-72" />
 
-//           <div className="container mx-auto px-5 sm:px-8 lg:px-10 relative z-10 h-full">
-//             <div className="min-h-[180px] sm:min-h-[180px] lg:min-h-[250px] flex items-center">
-//               <motion.div
-//                 initial="hidden"
-//                 animate="visible"
-//                 variants={fadeInLeft}
-//                 className="w-full max-w-[390px] sm:max-w-[460px] lg:max-w-[510px] py-10 sm:py-12 lg:py-14"
+//           <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
+//             <motion.div
+//               initial="hidden"
+//               animate="visible"
+//               variants={fadeInLeft}
+//               className="mx-auto flex min-h-[180px] max-w-2xl flex-col items-center py-8 text-center sm:min-h-[220px] sm:py-12 md:min-h-[260px] md:py-16"
+//             >
+//               <div className="mb-2 flex items-center justify-center gap-2 sm:mb-3">
+//                 <span className="h-px w-6 bg-white/70 sm:w-8" />
+//                 <span
+//                   className="text-[9px] font-medium uppercase tracking-[0.28em] text-white/85 sm:text-[10px] md:text-xs"
+//                   style={{ fontFamily: FONT_BODY }}
+//                 >
+//                   Legal Agreement
+//                 </span>
+//                 <span className="h-px w-6 bg-white/70 sm:w-8" />
+//               </div>
+
+//               <h1
+//                 className="text-2xl leading-[1.05] font-normal text-white sm:text-3xl md:text-4xl lg:text-5xl"
+//                 style={{ fontFamily: FONT_SERIF }}
 //               >
-//                 {/* Small editorial label */}
-//                 <div className="flex items-center gap-2 mb-3 sm:mb-4">
-//                   <span className="w-7 sm:w-9 h-px bg-[#8B9D83]" />
-//                   <span
-//                     className="text-[8px] sm:text-[9px] uppercase tracking-[0.28em] text-[#68776b]"
-//                     style={{ fontFamily: FONT_FAMILY }}
-//                   >
-//                     Legal Agreement
-//                   </span>
-//                 </div>
+//                 {heroTitle || 'Terms & Conditions'}
+//               </h1>
 
-//                 {/* Main Heading */}
-//                 <h1
-//                   className="text-[32px] leading-[0.98] sm:text-[40px] sm:leading-[1] lg:text-[50px] lg:leading-[1] font-normal text-[#263b32] tracking-[-0.025em]"
-//                   style={{ fontFamily: FONT_FAMILY_PLAYFAIR }}
-//                 >
-//                   {heroTitle || 'Terms & Conditions'}
-//                 </h1>
+//               <div className="mt-3 mb-2 flex items-center justify-center gap-2 sm:mt-4 sm:mb-3">
+//                 <span className="h-px w-10 bg-white/50 sm:w-14" />
+//                 <span className="h-1 w-1 rounded-full bg-white" />
+//                 <span className="h-px w-10 bg-white/50 sm:w-14" />
+//               </div>
 
-//                 {/* Small decorative line */}
-//                 <div className="flex items-center gap-2 mt-4 mb-3">
-//                   <span className="w-12 sm:w-16 h-[1px] bg-[#8B9D83]/60" />
-//                   <span className="w-1 h-1 rounded-full bg-[#8B9D83]" />
-//                 </div>
-
-//                 {/* Description */}
-//                 <p
-//                   className="max-w-[330px] sm:max-w-[390px] text-[9px] sm:text-[10px] lg:text-[11px] leading-[1.7] text-[#59655d]"
-//                   style={{ fontFamily: FONT_FAMILY_PLAYFAIR }}
-//                 >
-//                   {heroDescription || 'Please read these terms carefully before using our website and services.'}
-//                 </p>
-//               </motion.div>
-//             </div>
+//               <p
+//                 className="mx-auto max-w-lg text-[10px] leading-5 text-white/90 sm:text-[11px] sm:leading-6 md:text-xs md:leading-7"
+//                 style={{ fontFamily: FONT_BODY }}
+//               >
+//                 {heroDescription || 'Please read these terms carefully before using our website and services.'}
+//               </p>
+//             </motion.div>
 //           </div>
 //         </section>
 
 //         {/* ======================================================
-//             BODY - Green Theme
+//             BODY — TOC + Content
 //         ====================================================== */}
+//         <section className="py-8 sm:py-10 lg:py-16" style={{ backgroundColor: BG_PRIMARY }}>
+//           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
-//         <section className="py-12 lg:py-16 bg-[#f8f7f2]">
-//           <div className="container mx-auto px-4">
-//             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-10 lg:gap-14">
-//               {/* Sidebar TOC - Green Theme */}
+//             {/* Mobile TOC */}
+//             {sections?.length > 0 && (
+//               <div className="mb-6 lg:hidden">
+//                 <button
+//                   type="button"
+//                   onClick={() => setMobileTocOpen((v) => !v)}
+//                   className="flex w-full items-center justify-between rounded-xl border border-[#e2ddd4] bg-white px-4 py-3 text-left transition-colors hover:bg-[#f0f5ed]"
+//                 >
+//                   <span
+//                     className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider"
+//                     style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+//                   >
+//                     <FaListUl className="h-3.5 w-3.5" style={{ color: BRAND }} />
+//                     On this page
+//                     <span className="text-xs font-normal text-gray-400">
+//                       ({sections.length})
+//                     </span>
+//                   </span>
+//                   {mobileTocOpen ? (
+//                     <FaChevronUp className="h-3.5 w-3.5" style={{ color: BRAND }} />
+//                   ) : (
+//                     <FaChevronDown className="h-3.5 w-3.5" style={{ color: BRAND }} />
+//                   )}
+//                 </button>
+
+//                 {mobileTocOpen && (
+//                   <nav className="mt-2 overflow-hidden rounded-xl border border-[#e2ddd4] bg-white">
+//                     <ul className="divide-y divide-[#e2ddd4]">
+//                       {sections.map((section) => (
+//                         <li key={section.id}>
+//                           <a
+//                             href={`#section-${section.id}`}
+//                             onClick={handleTocClick}
+//                             className="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-[#f0f5ed]"
+//                             style={{
+//                               fontFamily: FONT_BODY,
+//                               color: activeId === section.id ? BRAND : TEXT_MUTED,
+//                               fontWeight: activeId === section.id ? 500 : 400,
+//                             }}
+//                           >
+//                             <span
+//                               className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded border border-[#e2ddd4] text-[10px] font-semibold"
+//                               style={{ color: BRAND }}
+//                             >
+//                               {String(section.id).padStart(2, '0')}
+//                             </span>
+//                             <span className="truncate">{section.title}</span>
+//                           </a>
+//                         </li>
+//                       ))}
+//                     </ul>
+//                   </nav>
+//                 )}
+//               </div>
+//             )}
+
+//             {/* Grid: sticky sidebar (desktop) + content */}
+//             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-[240px_1fr] lg:gap-14">
+
+//               {/* Desktop sticky sidebar */}
 //               <aside className="hidden lg:block">
 //                 <div className="sticky top-28">
-//                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#263b32] mb-4" style={{ fontFamily: FONT_FAMILY_INTER }}>
-//                     <FaListUl className="w-3.5 h-3.5 text-[#8B9D83]" />
+//                   <div
+//                     className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
+//                     style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+//                   >
+//                     <FaListUl className="h-3.5 w-3.5" style={{ color: BRAND }} />
 //                     On this page
 //                   </div>
-//                   <nav className="space-y-1 border-l border-[#c5d5be]/60">
-//                     {sections && sections.map((section) => (
+//                   <nav className="space-y-1 border-l border-[#e2ddd4]">
+//                     {sections?.map((section) => (
 //                       <a
 //                         key={section.id}
 //                         href={`#section-${section.id}`}
-//                         className={`block pl-4 pr-2 py-1.5 -ml-px border-l text-sm transition-colors ${
-//                           activeId === section.id
-//                             ? 'border-[#8B9D83] text-[#8B9D83] font-medium'
-//                             : 'border-transparent text-[#53645a] hover:text-[#263b32]'
-//                         }`}
-//                         style={{ fontFamily: FONT_FAMILY_INTER }}
+//                         className="block -ml-px border-l py-1.5 pl-4 pr-2 text-sm transition-colors"
+//                         style={{
+//                           fontFamily: FONT_BODY,
+//                           borderColor: activeId === section.id ? BRAND : 'transparent',
+//                           color: activeId === section.id ? BRAND : TEXT_MUTED,
+//                           fontWeight: activeId === section.id ? 500 : 400,
+//                         }}
 //                       >
 //                         {String(section.id).padStart(2, '0')}. {section.title}
 //                       </a>
@@ -390,7 +341,7 @@
 //                 </div>
 //               </aside>
 
-//               {/* Content - Green Theme */}
+//               {/* Content */}
 //               <motion.div
 //                 initial="hidden"
 //                 whileInView="visible"
@@ -399,13 +350,13 @@
 //               >
 //                 <motion.p
 //                   variants={fadeInUp}
-//                   className="text-[#53645a] leading-relaxed text-sm lg:text-base pb-8 mb-8 border-b border-[#c5d5be]/40"
-//                   style={{ fontFamily: FONT_FAMILY_INTER }}
+//                   className="mb-6 border-b border-[#e2ddd4] pb-6 text-xs leading-relaxed sm:mb-8 sm:pb-8 sm:text-sm lg:text-base"
+//                   style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
 //                 >
-//                   {introText || 'Welcome to BeautyBucket. These Terms & Conditions govern your use of our website and services.'}
+//                   {introText}
 //                 </motion.p>
 
-//                 {sections && sections.map((section) => {
+//                 {sections?.map((section) => {
 //                   const Icon = getIcon(section.icon);
 //                   return (
 //                     <motion.div
@@ -413,86 +364,117 @@
 //                       variants={fadeInUp}
 //                       id={`section-${section.id}`}
 //                       data-section-id={section.id}
-//                       className="mb-10 lg:mb-12 scroll-mt-28"
+//                       className="mb-8 scroll-mt-24 sm:mb-10 lg:mb-12 lg:scroll-mt-28"
 //                     >
-//                       <div className="flex items-start gap-4 mb-4">
-//                         <div className="flex items-center justify-center w-9 h-9 rounded-lg border border-[#c5d5be]/60 bg-white text-[#8B9D83] flex-shrink-0 text-xs font-semibold" style={{ fontFamily: FONT_FAMILY_INTER }}>
+//                       <div className="mb-3 flex items-start gap-2.5 sm:mb-4 sm:gap-3 lg:gap-4">
+//                         <div
+//                           className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[#e2ddd4] bg-white text-[10px] font-semibold sm:h-9 sm:w-9 sm:text-xs"
+//                           style={{ color: BRAND, fontFamily: FONT_BODY }}
+//                         >
 //                           {String(section.id).padStart(2, '0')}
 //                         </div>
 //                         <div className="flex-1 pt-1">
-//                           <h2 className="text-lg lg:text-xl font-light text-[#263b32] flex items-center gap-2" style={{ fontFamily: FONT_FAMILY }}>
+//                           <h2
+//                             className="flex items-start gap-2 text-base font-normal leading-tight sm:text-lg lg:text-xl"
+//                             style={{ color: TEXT_PRIMARY, fontFamily: FONT_SERIF }}
+//                           >
+//                             <Icon
+//                               className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4"
+//                               style={{ color: BRAND }}
+//                             />
 //                             {section.title}
 //                           </h2>
 //                         </div>
 //                       </div>
 
-//                       <div className="pl-13 lg:pl-13">
-//                         <p className="text-sm lg:text-base text-[#53645a] leading-relaxed mb-4" style={{ fontFamily: FONT_FAMILY_INTER }}>
+//                       <div className="pl-10 sm:pl-12">
+//                         <p
+//                           className="mb-3 text-xs leading-relaxed sm:mb-4 sm:text-sm lg:text-base"
+//                           style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+//                         >
 //                           {section.description}
 //                         </p>
 
-//                         <ul className="space-y-2.5">
-//                           {section.details && section.details.map((detail, idx) => (
+//                         <ul className="space-y-2 sm:space-y-2.5">
+//                           {section.details?.map((detail, idx) => (
 //                             <li
 //                               key={idx}
-//                               className="flex items-start gap-2.5 text-sm text-[#263b32] leading-relaxed" style={{ fontFamily: FONT_FAMILY_INTER }}
+//                               className="flex items-start gap-2 text-xs leading-relaxed sm:gap-2.5 sm:text-sm"
+//                               style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
 //                             >
-//                               <FaCheckCircle className="w-3.5 h-3.5 text-[#8B9D83] mt-0.5 flex-shrink-0" />
+//                               <FaCheckCircle
+//                                 className="mt-0.5 h-3 w-3 flex-shrink-0 sm:h-3.5 sm:w-3.5"
+//                                 style={{ color: BRAND }}
+//                               />
 //                               <span>{detail}</span>
 //                             </li>
 //                           ))}
 //                         </ul>
 //                       </div>
 
-//                       <div className="mt-8 border-t border-[#c5d5be]/30" />
+//                       <div className="mt-6 border-t border-[#e2ddd4] sm:mt-8" />
 //                     </motion.div>
 //                   );
 //                 })}
 
-//                 {/* Important Notice - Green Theme */}
+//                 {/* Important Notice */}
 //                 <motion.div
 //                   variants={fadeInUp}
-//                   className="bg-white rounded-xl p-6 lg:p-8 border border-[#c5d5be]/60 mt-4 shadow-sm"
+//                   className="mt-4 rounded-xl border border-[#e2ddd4] bg-white p-5 shadow-sm sm:p-6 lg:p-8"
 //                 >
-//                   <div className="flex items-start gap-4">
-//                     <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#f0f5ed] flex-shrink-0">
-//                       <FaExclamationTriangle className="w-4 h-4 text-[#8B9D83]" />
+//                   <div className="flex items-start gap-3 sm:gap-4">
+//                     <div
+//                       className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9"
+//                       style={{ backgroundColor: BG_SOFT }}
+//                     >
+//                       <FaExclamationTriangle
+//                         className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+//                         style={{ color: BRAND }}
+//                       />
 //                     </div>
-//                     <div>
-//                       <h3 className="text-base font-light text-[#263b32] mb-2" style={{ fontFamily: FONT_FAMILY }}>
+//                     <div className="min-w-0">
+//                       <h3
+//                         className="mb-2 text-sm font-normal sm:text-base"
+//                         style={{ color: TEXT_PRIMARY, fontFamily: FONT_SERIF }}
+//                       >
 //                         Important Notice
 //                       </h3>
-//                       <p className="text-sm text-[#53645a] leading-relaxed" style={{ fontFamily: FONT_FAMILY_INTER }}>
-//                         These Terms & Conditions are a legal agreement between you and BeautyBucket.
-//                         By using our Platform, you acknowledge that you have read, understood, and agree
-//                         to be bound by these Terms. If you have any questions, please contact our support team.
+//                       <p
+//                         className="text-xs leading-relaxed sm:text-sm"
+//                         style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+//                       >
+//                         These Terms & Conditions are a legal agreement between you and
+//                         Nishita's Collection. By using our Platform, you acknowledge that you have
+//                         read, understood, and agree to be bound by these Terms. If you have any
+//                         questions, please contact our support team.
 //                       </p>
-//                       <div className="flex flex-wrap gap-5 mt-4">
+//                       <div className="mt-3 flex flex-wrap gap-4 sm:mt-4 sm:gap-5">
 //                         <Link
 //                           href="/contact"
-//                           className="inline-flex items-center gap-1.5 text-[#8B9D83] hover:text-[#6b7d63] font-medium text-sm transition-colors" style={{ fontFamily: FONT_FAMILY_INTER }}
+//                           className="inline-flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80 sm:text-sm"
+//                           style={{ color: BRAND, fontFamily: FONT_BODY }}
 //                         >
 //                           Contact Us
-//                           <FaArrowRight className="w-3 h-3" />
+//                           <FaArrowRight className="h-3 w-3" />
 //                         </Link>
 //                         <Link
 //                           href="/privacy"
-//                           className="inline-flex items-center gap-1.5 text-[#8B9D83] hover:text-[#6b7d63] font-medium text-sm transition-colors" style={{ fontFamily: FONT_FAMILY_INTER }}
+//                           className="inline-flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80 sm:text-sm"
+//                           style={{ color: BRAND, fontFamily: FONT_BODY }}
 //                         >
 //                           Privacy Policy
-//                           <FaArrowRight className="w-3 h-3" />
+//                           <FaArrowRight className="h-3 w-3" />
 //                         </Link>
 //                       </div>
 //                     </div>
 //                   </div>
 //                 </motion.div>
 
-//                 {/* Last Updated */}
 //                 {lastUpdated && (
 //                   <motion.p
 //                     variants={fadeInUp}
-//                     className="text-xs text-[#8B9D83]/50 mt-6 text-right"
-//                     style={{ fontFamily: FONT_FAMILY_INTER }}
+//                     className="mt-5 text-right text-[10px] sm:mt-6 sm:text-xs"
+//                     style={{ color: TEXT_SOFT, fontFamily: FONT_BODY }}
 //                   >
 //                     Last Updated: {lastUpdated}
 //                   </motion.p>
@@ -503,74 +485,62 @@
 //         </section>
 
 //         {/* ======================================================
-//             CTA - Green Theme (Left Aligned)
+//             CTA
 //         ====================================================== */}
+//         <section className="relative overflow-hidden">
+//           <div className="relative min-h-[200px] sm:min-h-[240px] md:min-h-[280px]">
+//             {ctaImage && (
+//               <img
+//                 src={ctaImage}
+//                 alt="Have questions"
+//                 className="absolute inset-0 h-full w-full object-cover"
+//               />
+//             )}
 
-//         <section className="relative py-12 sm:py-16 lg:py-20 overflow-hidden">
-//           <div className="absolute inset-0">
-//             <div
-//               className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-//               style={{ 
-//                 backgroundImage: `url('${ctaImage || '/images/cta-bg.jpg'}')`,
-//                 backgroundSize: 'cover',
-//                 backgroundPosition: 'center',
-//               }}
-//             />
-//             <div className="absolute inset-0 bg-gradient-to-br from-[#8B9D83]/85 to-[#6b7d63]/85" />
-//             <div className="absolute inset-0 bg-black/10" />
-//             <div className="absolute -top-20 -right-20 w-72 h-72 bg-white/5 rounded-full blur-3xl" />
-//             <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-white/5 rounded-full blur-3xl" />
-//           </div>
+//             <div className="absolute inset-0 bg-[#F1EFE3]/75" />
 
-//           <div className="container mx-auto px-4 sm:px-8 lg:px-10 relative z-10">
-//             <motion.div
-//               initial="hidden"
-//               whileInView="visible"
-//               viewport={{ once: true }}
-//               variants={fadeInUp}
-//               className="max-w-3xl"
-//             >
-//               <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-4">
-//                 <GiSparkles className="w-3.5 h-3.5 text-white" />
-//                 <span className="text-xs sm:text-sm text-white font-medium" style={{ fontFamily: FONT_FAMILY }}>
-//                   Have Questions?
-//                 </span>
-//               </div>
-
-//               <h2 
-//                 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-light text-white mb-3 leading-tight" 
-//                 style={{ fontFamily: FONT_FAMILY }}
-//               >
-//                 Have Questions About Our Terms?
-//               </h2>
-
-//               <p 
-//                 className="text-xs sm:text-sm lg:text-base text-white/90 max-w-xl mb-7 leading-relaxed" 
-//                 style={{ fontFamily: FONT_FAMILY_PLAYFAIR }}
-//               >
-//                 Our team is here to help you understand our policies and ensure your experience is seamless.
-//               </p>
-
-//               <div className="flex flex-wrap gap-3">
-//                 <Link 
-//                   href="/contact"
-//                   className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-white text-[#8B9D83] rounded-xl text-xs sm:text-sm font-medium hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
-//                   style={{ fontFamily: FONT_FAMILY_PLAYFAIR }}
+//             <div className="relative z-10 flex min-h-[200px] items-center justify-center px-4 text-center sm:min-h-[240px] sm:px-5 md:min-h-[280px]">
+//               <div className="max-w-xl" style={{ color: TEXT_PRIMARY }}>
+//                 <GiSparkles
+//                   className="mx-auto mb-2.5 opacity-70 sm:mb-3"
+//                   size={18}
+//                   strokeWidth={1.2}
+//                   style={{ color: BRAND }}
+//                 />
+//                 <h2
+//                   className="text-xl sm:text-2xl md:text-3xl"
+//                   style={{ fontFamily: FONT_SERIF }}
 //                 >
-//                   <FaArrowRight className="w-3.5 h-3.5" />
-//                   Contact Support
-//                 </Link>
-
-//                 <Link 
-//                   href="/products"
-//                   className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 border border-white/40 text-white rounded-xl text-xs sm:text-sm font-medium hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-300"
-//                   style={{ fontFamily: FONT_FAMILY_PLAYFAIR }}
+//                   Have Questions About Our Terms?
+//                 </h2>
+//                 <p
+//                   className="mx-auto mt-2.5 max-w-md text-[11px] leading-5 sm:mt-3 sm:text-xs md:text-sm"
+//                   style={{ color: '#5a6660', fontFamily: FONT_BODY }}
 //                 >
-//                   <FaShoppingBag className="w-3.5 h-3.5" />
-//                   Start Shopping
-//                 </Link>
+//                   Our team is here to help you understand our policies and ensure your
+//                   experience is seamless.
+//                 </p>
+
+//                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+//                   <Link
+//                     href="/contact"
+//                     className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-medium text-white transition hover:opacity-90 sm:px-5 sm:py-2.5"
+//                     style={{ backgroundColor: BRAND, fontFamily: FONT_BODY }}
+//                   >
+//                     <FaArrowRight className="h-3 w-3" />
+//                     Contact Support
+//                   </Link>
+//                   <Link
+//                     href="/products"
+//                     className="inline-flex items-center gap-2 rounded-full border border-[#29362f]/25 px-4 py-2 text-[11px] font-medium transition hover:bg-[#29362f]/5 sm:px-5 sm:py-2.5"
+//                     style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+//                   >
+//                     <FaShoppingBag className="h-3 w-3" />
+//                     Start Shopping
+//                   </Link>
+//                 </div>
 //               </div>
-//             </motion.div>
+//             </div>
 //           </div>
 //         </section>
 
@@ -602,51 +572,54 @@ import {
   FaListUl,
   FaChevronDown,
   FaChevronUp,
+  FaHeart,
+  FaStar,
 } from 'react-icons/fa';
 import { GiSparkles } from 'react-icons/gi';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
 // ============================================================
-// FONTS & COLORS — Nishita's Collection
+// TOYMART BRAND TOKENS
 // ============================================================
+const BRAND = '#2f686e';
+const BRAND_BLUE = '#3279B7';
+const BRAND_LIGHT = '#D4EDEE';
+const BRAND_SOFT_BG = '#F8FBFB';
+const TEXT_PRIMARY = '#1f2937';
+const TEXT_MUTED = '#6b7280';
+const TEXT_SOFT = '#9ca3af';
+const BORDER = '#e5e7eb';
 
-const BRAND = '#CC1D34';
-const BG_PRIMARY = '#f7f4ef';
-const BG_SOFT = '#edf1ea';
-const TEXT_PRIMARY = '#29362f';
-const TEXT_MUTED = '#687169';
-const TEXT_SOFT = '#7e897e';
-
-const FONT_SERIF = "Georgia, 'Times New Roman', serif";
-const FONT_BODY = "'Inter', system-ui, sans-serif";
+const FONT_HEADING =
+  "'Poppins', 'Inter', system-ui, -apple-system, sans-serif";
+const FONT_BODY =
+  "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 // ============================================================
 // ANIMATIONS
 // ============================================================
-
 const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
 
 const fadeInLeft = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: 'easeOut' } },
+  hidden: { opacity: 0, x: -14 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 };
 
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
+    transition: { staggerChildren: 0.05, delayChildren: 0.02 },
   },
 };
 
 // ============================================================
 // ICON MAP
 // ============================================================
-
 const ICON_MAP = {
   FaFileContract,
   FaShoppingBag,
@@ -662,9 +635,128 @@ const ICON_MAP = {
 const getIcon = (iconName) => ICON_MAP[iconName] || FaFileContract;
 
 // ============================================================
+// FALLBACK DATA
+// ============================================================
+function getDefaultData() {
+  return {
+    heroTitle: 'Terms & Conditions',
+    heroDescription:
+      'Plain-English terms — no legalese, no surprises. Just how we work together.',
+    introText:
+      "Welcome to TOY Mart! By using our website, app, or services you agree to these Terms & Conditions. We've kept them short and friendly — because legal stuff shouldn't feel scary.",
+    heroImage: '/images/contact-hero.jpg',
+    lastUpdated: new Date().toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }),
+    sections: [
+      {
+        id: 1,
+        title: 'Introduction',
+        icon: 'FaFileContract',
+        description: 'Quick overview of who we are and what these terms cover.',
+        details: [
+          'These terms apply to all visitors, shoppers, and registered users of TOY Mart.',
+          'By browsing our site you accept these terms in full.',
+          "We may update these terms occasionally — you'll always find the latest version here.",
+        ],
+      },
+      {
+        id: 2,
+        title: 'Your Account',
+        icon: 'FaUserShield',
+        description: 'How your account works and what we expect from each other.',
+        details: [
+          'Keep your login details safe — never share your password.',
+          'Provide accurate info (email, phone, address) so we can reach you.',
+          'You are responsible for all activity under your account.',
+        ],
+      },
+      {
+        id: 3,
+        title: 'Orders & Payments',
+        icon: 'FaCreditCard',
+        description: 'How placing an order and paying for it works.',
+        details: [
+          'All prices are in Bangladeshi Taka (৳) and include applicable taxes.',
+          'We accept bKash, Nagad, Rocket, Visa, Mastercard, and Cash on Delivery.',
+          'Order confirmation does not guarantee acceptance — acceptance happens when we ship.',
+        ],
+      },
+      {
+        id: 4,
+        title: 'Shipping & Delivery',
+        icon: 'FaTruck',
+        description: 'When and how your toys will reach you.',
+        details: [
+          'Typical delivery: 1–3 business days in Dhaka, 3–7 days outside Dhaka.',
+          'Delays from weather or strikes can happen — we will always inform you.',
+          'Please double-check your delivery address — shipped orders cannot be redirected for free.',
+        ],
+      },
+      {
+        id: 5,
+        title: 'Returns & Refunds',
+        icon: 'FaShoppingBag',
+        description: "If something isn't right, here's how to fix it.",
+        details: [
+          'Return most items within 7 days of delivery if unused and in original packaging.',
+          'Refunds to online payments arrive within 5–10 business days after inspection.',
+          'Hygiene-sensitive items cannot be returned — this is marked on the product page.',
+        ],
+      },
+      {
+        id: 6,
+        title: 'Using Our Site Fairly',
+        icon: 'FaHands',
+        description: 'A few simple rules so everyone has a great experience.',
+        details: [
+          "Please don't scrape our data, post fake reviews, or attempt to hack our systems.",
+          'Reviews must be honest, respectful, and free of offensive content.',
+          'Accounts that violate these rules may be suspended or terminated.',
+        ],
+      },
+      {
+        id: 7,
+        title: 'Privacy & Security',
+        icon: 'FaLock',
+        description: 'How we protect your data and your trust.',
+        details: [
+          'Your personal information is protected using industry-standard security.',
+          'We never sell your data to third parties.',
+          'See our Privacy Policy for full details on data collection and your rights.',
+        ],
+      },
+      {
+        id: 8,
+        title: 'Liability Limits',
+        icon: 'FaBalanceScale',
+        description: 'What we are and are not responsible for.',
+        details: [
+          'We are not liable for indirect damages (e.g., lost profits, lost time).',
+          'Our maximum liability for any purchase equals what you paid for that product.',
+          'Your statutory rights as a consumer are always protected by law.',
+        ],
+      },
+      {
+        id: 9,
+        title: 'Important Notice',
+        icon: 'FaExclamationTriangle',
+        description: 'The key takeaway before you start shopping.',
+        details: [
+          'By using TOY Mart you confirm you have read and accepted these Terms.',
+          'If you have questions, our friendly support team is one click away.',
+          'These terms are governed by the laws of Bangladesh.',
+        ],
+      },
+    ],
+  };
+}
+
+// ============================================================
 // COMPONENT
 // ============================================================
-
 export default function TermsPage() {
   const [termsData, setTermsData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -675,13 +767,15 @@ export default function TermsPage() {
     const fetchTermsData = async () => {
       try {
         setIsLoading(true);
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const apiUrl =
+          process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
         const response = await fetch(`${apiUrl}/api/terms`, {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },
         });
 
-        if (!response.ok) throw new Error(`Failed to fetch terms: ${response.status}`);
+        if (!response.ok)
+          throw new Error(`Failed to fetch terms: ${response.status}`);
 
         const result = await response.json();
 
@@ -704,25 +798,8 @@ export default function TermsPage() {
     fetchTermsData();
   }, []);
 
-  const getDefaultData = () => ({
-    heroTitle: 'Terms & Conditions',
-    heroDescription:
-      'Please read these terms carefully before using our website and services.',
-    introText:
-      "Welcome to Nishita's Collection. These Terms & Conditions govern your use of our website and services.",
-    heroImage: '/images/contact-hero.jpg',
-    ctaImage: '/images/cta-bg.jpg',
-    lastUpdated: new Date().toLocaleDateString('en-US', {
-      month: 'long', day: 'numeric', year: 'numeric',
-    }),
-    sections: [],
-  });
-
-  // ----------------------------------------------------------
-  // TOC active-section tracker (same logic as working green page)
-  // ----------------------------------------------------------
   useEffect(() => {
-    if (!termsData?.sections) return;
+    if (!termsData?.sections?.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -733,7 +810,7 @@ export default function TermsPage() {
           }
         });
       },
-      { rootMargin: '-20% 0px -70% 0px', threshold: 0 },
+      { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
     );
 
     termsData.sections.forEach((section) => {
@@ -750,10 +827,16 @@ export default function TermsPage() {
     return (
       <>
         <Navbar />
-        <div className="flex min-h-screen items-center justify-center bg-[#f7f4ef] -mt-20">
+        <div className="flex min-h-screen items-center justify-center bg-white -mt-20">
           <div className="text-center">
-            <div className="mx-auto inline-block h-8 w-8 animate-spin rounded-full border-4 border-[#7e897e] border-t-transparent" />
-            <p className="mt-3 text-sm text-[#687169]" style={{ fontFamily: FONT_BODY }}>
+            <div
+              className="mx-auto inline-block h-8 w-8 animate-spin rounded-full border-4 border-t-transparent"
+              style={{ borderColor: BRAND, borderTopColor: 'transparent' }}
+            />
+            <p
+              className="mt-3 text-sm"
+              style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+            >
               Loading...
             </p>
           </div>
@@ -764,120 +847,169 @@ export default function TermsPage() {
   }
 
   const data = termsData || getDefaultData();
-  const { heroTitle, heroDescription, introText, heroImage, ctaImage, sections, lastUpdated } = data;
+  const {
+    heroTitle,
+    heroDescription,
+    introText,
+    heroImage,
+    sections,
+    lastUpdated,
+  } = data;
 
   return (
     <>
       <Navbar />
 
-      {/* ⚠️ NOTE: NO `overflow-hidden` on <main> — that would break the sticky sidebar */}
-      <main className="relative min-h-screen bg-[#f7f4ef]">
-
+      <main className="relative min-h-screen bg-white">
         {/* ======================================================
-            HERO
+            HEADER — background image + left-aligned text
         ====================================================== */}
-        <section className="relative overflow-hidden bg-[#f7f4ef] -mt-16">
-          <div className="absolute inset-0">
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('${heroImage || '/images/contact-hero.jpg'}')` }}
-            />
-            <div className="absolute inset-0 bg-black/10" />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/75 to-transparent" />
-          </div>
+        <section
+          className="relative overflow-hidden border-b border-gray-100 -mt-16"
+          style={{
+            // Fallback gradient shows if the image fails to load
+            background:
+              'linear-gradient(135deg, #2f686e 0%, #3279B7 100%)',
+          }}
+        >
+          {/* Background image layer */}
+          <img
+            src={heroImage || '/images/contact-hero.jpg'}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            aria-hidden="true"
+            onError={(e) => {
+              // If image fails, hide it — the gradient fallback shows through
+              e.currentTarget.style.display = 'none';
+            }}
+          />
 
-          <div className="absolute -left-20 top-10 h-56 w-56 rounded-full bg-white/10 blur-3xl sm:h-72 sm:w-72" />
+          {/* Overlay — dark on left, lighter on right for readability */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.15) 100%)',
+            }}
+          />
 
+          {/* Subtle decorative glow */}
+          <div className="absolute -left-20 top-10 h-40 w-40 rounded-full bg-white/10 blur-3xl sm:h-56 sm:w-56" />
+
+          {/* Content — left-aligned */}
           <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial="hidden"
               animate="visible"
               variants={fadeInLeft}
-              className="mx-auto flex min-h-[180px] max-w-2xl flex-col items-center py-8 text-center sm:min-h-[220px] sm:py-12 md:min-h-[260px] md:py-16"
+              className="flex max-w-2xl flex-col items-start py-10 text-left sm:py-12 md:py-14"
             >
-              <div className="mb-2 flex items-center justify-center gap-2 sm:mb-3">
-                <span className="h-px w-6 bg-white/70 sm:w-8" />
-                <span
-                  className="text-[9px] font-medium uppercase tracking-[0.28em] text-white/85 sm:text-[10px] md:text-xs"
-                  style={{ fontFamily: FONT_BODY }}
-                >
-                  Legal Agreement
-                </span>
-                <span className="h-px w-6 bg-white/70 sm:w-8" />
-              </div>
+              {/* Pill */}
+              <span
+                className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm"
+                style={{ fontFamily: FONT_BODY }}
+              >
+                <FaFileContract className="h-2.5 w-2.5" />
+                Legal Agreement
+              </span>
 
+              {/* Title */}
               <h1
-                className="text-2xl leading-[1.05] font-normal text-white sm:text-3xl md:text-4xl lg:text-5xl"
-                style={{ fontFamily: FONT_SERIF }}
+                className="text-2xl font-bold leading-tight text-white sm:text-3xl md:text-4xl"
+                style={{ fontFamily: FONT_HEADING }}
               >
                 {heroTitle || 'Terms & Conditions'}
               </h1>
 
-              <div className="mt-3 mb-2 flex items-center justify-center gap-2 sm:mt-4 sm:mb-3">
-                <span className="h-px w-10 bg-white/50 sm:w-14" />
+              {/* Divider */}
+              <div className="mt-2 mb-2 flex items-center gap-2">
+                <span className="h-px w-8 bg-white/50" />
                 <span className="h-1 w-1 rounded-full bg-white" />
-                <span className="h-px w-10 bg-white/50 sm:w-14" />
+                <span className="h-px w-8 bg-white/50" />
               </div>
 
+              {/* Description */}
               <p
-                className="mx-auto max-w-lg text-[10px] leading-5 text-white/90 sm:text-[11px] sm:leading-6 md:text-xs md:leading-7"
+                className="max-w-xl text-xs leading-relaxed text-white/90 sm:text-sm"
                 style={{ fontFamily: FONT_BODY }}
               >
-                {heroDescription || 'Please read these terms carefully before using our website and services.'}
+                {heroDescription ||
+                  'Plain-English terms so you always know where you stand.'}
               </p>
+
             </motion.div>
           </div>
         </section>
 
         {/* ======================================================
-            BODY — TOC + Content
+            BODY — sticky sidebar + content
         ====================================================== */}
-        <section className="py-8 sm:py-10 lg:py-16" style={{ backgroundColor: BG_PRIMARY }}>
+        <section
+          className="py-6 sm:py-8 lg:py-10"
+          style={{ backgroundColor: BRAND_SOFT_BG }}
+        >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-
             {/* Mobile TOC */}
             {sections?.length > 0 && (
-              <div className="mb-6 lg:hidden">
+              <div className="mb-4 lg:hidden">
                 <button
                   type="button"
                   onClick={() => setMobileTocOpen((v) => !v)}
-                  className="flex w-full items-center justify-between rounded-xl border border-[#e2ddd4] bg-white px-4 py-3 text-left transition-colors hover:bg-[#f0f5ed]"
+                  className="flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-left transition hover:bg-gray-50"
+                  style={{ borderColor: BORDER }}
                 >
                   <span
-                    className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider"
+                    className="flex items-center gap-2 text-xs font-semibold"
                     style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
                   >
-                    <FaListUl className="h-3.5 w-3.5" style={{ color: BRAND }} />
+                    <FaListUl
+                      className="h-3 w-3"
+                      style={{ color: BRAND }}
+                    />
                     On this page
-                    <span className="text-xs font-normal text-gray-400">
+                    <span className="text-[10px] font-normal text-gray-400">
                       ({sections.length})
                     </span>
                   </span>
                   {mobileTocOpen ? (
-                    <FaChevronUp className="h-3.5 w-3.5" style={{ color: BRAND }} />
+                    <FaChevronUp
+                      className="h-3 w-3"
+                      style={{ color: BRAND }}
+                    />
                   ) : (
-                    <FaChevronDown className="h-3.5 w-3.5" style={{ color: BRAND }} />
+                    <FaChevronDown
+                      className="h-3 w-3"
+                      style={{ color: BRAND }}
+                    />
                   )}
                 </button>
 
                 {mobileTocOpen && (
-                  <nav className="mt-2 overflow-hidden rounded-xl border border-[#e2ddd4] bg-white">
-                    <ul className="divide-y divide-[#e2ddd4]">
+                  <nav className="mt-2 overflow-hidden rounded-lg border border-gray-200 bg-white">
+                    <ul className="divide-y divide-gray-100">
                       {sections.map((section) => (
                         <li key={section.id}>
                           <a
                             href={`#section-${section.id}`}
                             onClick={handleTocClick}
-                            className="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-[#f0f5ed]"
+                            className="flex items-center gap-2 px-3 py-2 text-xs transition hover:bg-gray-50"
                             style={{
                               fontFamily: FONT_BODY,
-                              color: activeId === section.id ? BRAND : TEXT_MUTED,
-                              fontWeight: activeId === section.id ? 500 : 400,
+                              color:
+                                activeId === section.id ? BRAND : TEXT_MUTED,
+                              fontWeight:
+                                activeId === section.id ? 600 : 400,
                             }}
                           >
                             <span
-                              className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded border border-[#e2ddd4] text-[10px] font-semibold"
-                              style={{ color: BRAND }}
+                              className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-[9px] font-bold"
+                              style={{
+                                backgroundColor:
+                                  activeId === section.id
+                                    ? BRAND_LIGHT
+                                    : '#f3f4f6',
+                                color: BRAND,
+                              }}
                             >
                               {String(section.id).padStart(2, '0')}
                             </span>
@@ -891,54 +1023,113 @@ export default function TermsPage() {
               </div>
             )}
 
-            {/* Grid: sticky sidebar (desktop) + content */}
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-[240px_1fr] lg:gap-14">
-
-              {/* Desktop sticky sidebar */}
+            {/* Desktop layout */}
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[220px_1fr] lg:gap-10">
+              {/* ============ STICKY SIDEBAR ============ */}
               <aside className="hidden lg:block">
-                <div className="sticky top-28">
+                <div className="sticky top-20">
                   <div
-                    className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
+                    className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider"
                     style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
                   >
-                    <FaListUl className="h-3.5 w-3.5" style={{ color: BRAND }} />
+                    <FaListUl
+                      className="h-3 w-3"
+                      style={{ color: BRAND }}
+                    />
                     On this page
                   </div>
-                  <nav className="space-y-1 border-l border-[#e2ddd4]">
-                    {sections?.map((section) => (
-                      <a
-                        key={section.id}
-                        href={`#section-${section.id}`}
-                        className="block -ml-px border-l py-1.5 pl-4 pr-2 text-sm transition-colors"
-                        style={{
-                          fontFamily: FONT_BODY,
-                          borderColor: activeId === section.id ? BRAND : 'transparent',
-                          color: activeId === section.id ? BRAND : TEXT_MUTED,
-                          fontWeight: activeId === section.id ? 500 : 400,
-                        }}
-                      >
-                        {String(section.id).padStart(2, '0')}. {section.title}
-                      </a>
-                    ))}
+
+                  <nav className="space-y-0.5 border-l border-gray-200">
+                    {sections?.map((section) => {
+                      const active = activeId === section.id;
+                      return (
+                        <a
+                          key={section.id}
+                          href={`#section-${section.id}`}
+                          className="-ml-px flex items-center gap-2 border-l-2 py-1.5 pl-2.5 pr-2 text-[12px] transition-colors"
+                          style={{
+                            fontFamily: FONT_BODY,
+                            borderColor: active ? BRAND : 'transparent',
+                            color: active ? BRAND : TEXT_MUTED,
+                            fontWeight: active ? 600 : 400,
+                          }}
+                        >
+                          <span
+                            className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded text-[8px] font-bold"
+                            style={{
+                              backgroundColor: active
+                                ? BRAND_LIGHT
+                                : '#f3f4f6',
+                              color: active ? BRAND : '#9ca3af',
+                            }}
+                          >
+                            {String(section.id).padStart(2, '0')}
+                          </span>
+                          <span className="truncate">{section.title}</span>
+                        </a>
+                      );
+                    })}
                   </nav>
+
+                  {/* Sidebar CTA */}
+                  <div
+                    className="mt-4 rounded-lg p-3"
+                    style={{ backgroundColor: BRAND_LIGHT }}
+                  >
+                    <div className="mb-1 flex items-center gap-1.5">
+                      <FaHeart
+                        className="h-3 w-3"
+                        style={{ color: BRAND }}
+                      />
+                      <p
+                        className="text-[11px] font-semibold"
+                        style={{ color: BRAND, fontFamily: FONT_BODY }}
+                      >
+                        Need a hand?
+                      </p>
+                    </div>
+                    <p
+                      className="mb-2 text-[11px] leading-relaxed"
+                      style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+                    >
+                      Our team loves helping out — reach us anytime.
+                    </p>
+                    <Link
+                      href="/contact"
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold text-white transition hover:opacity-90"
+                      style={{
+                        backgroundColor: BRAND,
+                        fontFamily: FONT_BODY,
+                      }}
+                    >
+                      Contact Support
+                      <FaArrowRight className="h-2 w-2" />
+                    </Link>
+                  </div>
                 </div>
               </aside>
 
-              {/* Content */}
+              {/* ============ CONTENT ============ */}
               <motion.div
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={staggerContainer}
               >
+                {/* Intro */}
                 <motion.p
                   variants={fadeInUp}
-                  className="mb-6 border-b border-[#e2ddd4] pb-6 text-xs leading-relaxed sm:mb-8 sm:pb-8 sm:text-sm lg:text-base"
-                  style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+                  className="mb-4 rounded-xl border bg-white p-4 text-[13px] leading-relaxed"
+                  style={{
+                    borderColor: BORDER,
+                    color: TEXT_PRIMARY,
+                    fontFamily: FONT_BODY,
+                  }}
                 >
                   {introText}
                 </motion.p>
 
+                {/* Sections */}
                 {sections?.map((section) => {
                   const Icon = getIcon(section.icon);
                   return (
@@ -947,55 +1138,73 @@ export default function TermsPage() {
                       variants={fadeInUp}
                       id={`section-${section.id}`}
                       data-section-id={section.id}
-                      className="mb-8 scroll-mt-24 sm:mb-10 lg:mb-12 lg:scroll-mt-28"
+                      className="mb-3 scroll-mt-20 rounded-xl border bg-white p-4 sm:mb-4 sm:p-5"
+                      style={{ borderColor: BORDER }}
                     >
-                      <div className="mb-3 flex items-start gap-2.5 sm:mb-4 sm:gap-3 lg:gap-4">
+                      <div className="mb-2 flex items-start gap-2.5">
                         <div
-                          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[#e2ddd4] bg-white text-[10px] font-semibold sm:h-9 sm:w-9 sm:text-xs"
-                          style={{ color: BRAND, fontFamily: FONT_BODY }}
+                          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
+                          style={{ backgroundColor: BRAND_LIGHT }}
                         >
-                          {String(section.id).padStart(2, '0')}
+                          <Icon
+                            className="h-3.5 w-3.5"
+                            style={{ color: BRAND }}
+                          />
                         </div>
-                        <div className="flex-1 pt-1">
-                          <h2
-                            className="flex items-start gap-2 text-base font-normal leading-tight sm:text-lg lg:text-xl"
-                            style={{ color: TEXT_PRIMARY, fontFamily: FONT_SERIF }}
+                        <div className="flex-1 pt-0.5">
+                          <p
+                            className="text-[9px] font-semibold uppercase tracking-wider mb-0.5"
+                            style={{
+                              color: TEXT_SOFT,
+                              fontFamily: FONT_BODY,
+                            }}
                           >
-                            <Icon
-                              className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4"
-                              style={{ color: BRAND }}
-                            />
+                            Section {String(section.id).padStart(2, '0')}
+                          </p>
+                          <h2
+                            className="text-base font-bold leading-tight sm:text-lg"
+                            style={{
+                              color: TEXT_PRIMARY,
+                              fontFamily: FONT_HEADING,
+                            }}
+                          >
                             {section.title}
                           </h2>
                         </div>
                       </div>
 
-                      <div className="pl-10 sm:pl-12">
+                      {section.description && (
                         <p
-                          className="mb-3 text-xs leading-relaxed sm:mb-4 sm:text-sm lg:text-base"
-                          style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+                          className="mb-2 text-[13px] leading-relaxed"
+                          style={{
+                            color: TEXT_MUTED,
+                            fontFamily: FONT_BODY,
+                          }}
                         >
                           {section.description}
                         </p>
+                      )}
 
-                        <ul className="space-y-2 sm:space-y-2.5">
-                          {section.details?.map((detail, idx) => (
+                      {section.details?.length > 0 && (
+                        <ul className="space-y-1.5">
+                          {section.details.map((detail, idx) => (
                             <li
                               key={idx}
-                              className="flex items-start gap-2 text-xs leading-relaxed sm:gap-2.5 sm:text-sm"
-                              style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+                              className="flex items-start gap-2 text-[13px] leading-relaxed"
+                              style={{
+                                color: TEXT_PRIMARY,
+                                fontFamily: FONT_BODY,
+                              }}
                             >
                               <FaCheckCircle
-                                className="mt-0.5 h-3 w-3 flex-shrink-0 sm:h-3.5 sm:w-3.5"
+                                className="mt-0.5 h-3 w-3 flex-shrink-0"
                                 style={{ color: BRAND }}
                               />
                               <span>{detail}</span>
                             </li>
                           ))}
                         </ul>
-                      </div>
-
-                      <div className="mt-6 border-t border-[#e2ddd4] sm:mt-8" />
+                      )}
                     </motion.div>
                   );
                 })}
@@ -1003,50 +1212,67 @@ export default function TermsPage() {
                 {/* Important Notice */}
                 <motion.div
                   variants={fadeInUp}
-                  className="mt-4 rounded-xl border border-[#e2ddd4] bg-white p-5 shadow-sm sm:p-6 lg:p-8"
+                  className="mt-1 rounded-xl border p-4 sm:p-5"
+                  style={{
+                    borderColor: BORDER,
+                    background:
+                      'linear-gradient(135deg, #FFF7F9 0%, #F4FAFA 100%)',
+                  }}
                 >
-                  <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="flex items-start gap-2.5">
                     <div
-                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9"
-                      style={{ backgroundColor: BG_SOFT }}
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
+                      style={{ backgroundColor: '#FFF1E5' }}
                     >
                       <FaExclamationTriangle
-                        className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                        style={{ color: BRAND }}
+                        className="h-3.5 w-3.5"
+                        style={{ color: '#D97706' }}
                       />
                     </div>
                     <div className="min-w-0">
                       <h3
-                        className="mb-2 text-sm font-normal sm:text-base"
-                        style={{ color: TEXT_PRIMARY, fontFamily: FONT_SERIF }}
+                        className="mb-1 text-sm font-bold"
+                        style={{
+                          color: TEXT_PRIMARY,
+                          fontFamily: FONT_HEADING,
+                        }}
                       >
-                        Important Notice
+                        A quick reminder
                       </h3>
                       <p
-                        className="text-xs leading-relaxed sm:text-sm"
-                        style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+                        className="text-[13px] leading-relaxed"
+                        style={{
+                          color: TEXT_MUTED,
+                          fontFamily: FONT_BODY,
+                        }}
                       >
-                        These Terms & Conditions are a legal agreement between you and
-                        Nishita's Collection. By using our Platform, you acknowledge that you have
-                        read, understood, and agree to be bound by these Terms. If you have any
-                        questions, please contact our support team.
+                        These Terms & Conditions are a legal agreement between
+                        you and <b>TOY Mart</b>. By using our platform you
+                        confirm you&apos;ve read and agree to them. If anything
+                        is unclear, reach out — we&apos;re always happy to help.
                       </p>
-                      <div className="mt-3 flex flex-wrap gap-4 sm:mt-4 sm:gap-5">
+                      <div className="mt-2 flex flex-wrap gap-3">
                         <Link
                           href="/contact"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80 sm:text-sm"
-                          style={{ color: BRAND, fontFamily: FONT_BODY }}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold transition hover:opacity-80"
+                          style={{
+                            color: BRAND,
+                            fontFamily: FONT_BODY,
+                          }}
                         >
                           Contact Us
-                          <FaArrowRight className="h-3 w-3" />
+                          <FaArrowRight className="h-2 w-2" />
                         </Link>
                         <Link
                           href="/privacy"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80 sm:text-sm"
-                          style={{ color: BRAND, fontFamily: FONT_BODY }}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold transition hover:opacity-80"
+                          style={{
+                            color: BRAND,
+                            fontFamily: FONT_BODY,
+                          }}
                         >
                           Privacy Policy
-                          <FaArrowRight className="h-3 w-3" />
+                          <FaArrowRight className="h-2 w-2" />
                         </Link>
                       </div>
                     </div>
@@ -1056,10 +1282,13 @@ export default function TermsPage() {
                 {lastUpdated && (
                   <motion.p
                     variants={fadeInUp}
-                    className="mt-5 text-right text-[10px] sm:mt-6 sm:text-xs"
-                    style={{ color: TEXT_SOFT, fontFamily: FONT_BODY }}
+                    className="mt-3 text-right text-[10px]"
+                    style={{
+                      color: TEXT_SOFT,
+                      fontFamily: FONT_BODY,
+                    }}
                   >
-                    Last Updated: {lastUpdated}
+                    Last updated: {lastUpdated}
                   </motion.p>
                 )}
               </motion.div>
@@ -1068,65 +1297,75 @@ export default function TermsPage() {
         </section>
 
         {/* ======================================================
-            CTA
+            CTA — compact gradient block
         ====================================================== */}
-        <section className="relative overflow-hidden">
-          <div className="relative min-h-[200px] sm:min-h-[240px] md:min-h-[280px]">
-            {ctaImage && (
-              <img
-                src={ctaImage}
-                alt="Have questions"
-                className="absolute inset-0 h-full w-full object-cover"
+        <section className="bg-white py-6 sm:py-8">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div
+              className="mx-auto max-w-3xl overflow-hidden rounded-2xl p-6 text-center sm:p-7"
+              style={{
+                background:
+                  'linear-gradient(135deg, #D4EDEE 0%, #FFF5F7 100%)',
+              }}
+            >
+              <GiSparkles
+                className="mx-auto mb-2"
+                size={16}
+                style={{ color: BRAND }}
               />
-            )}
+              <h2
+                className="text-base font-bold sm:text-lg"
+                style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
+              >
+                Have questions about our terms?
+              </h2>
+              <p
+                className="mx-auto mt-1 max-w-sm text-xs leading-relaxed"
+                style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+              >
+                We&apos;re here to help you understand our policies and make
+                sure your experience is smooth and joyful.
+              </p>
 
-            <div className="absolute inset-0 bg-[#F1EFE3]/75" />
-
-            <div className="relative z-10 flex min-h-[200px] items-center justify-center px-4 text-center sm:min-h-[240px] sm:px-5 md:min-h-[280px]">
-              <div className="max-w-xl" style={{ color: TEXT_PRIMARY }}>
-                <GiSparkles
-                  className="mx-auto mb-2.5 opacity-70 sm:mb-3"
-                  size={18}
-                  strokeWidth={1.2}
-                  style={{ color: BRAND }}
-                />
-                <h2
-                  className="text-xl sm:text-2xl md:text-3xl"
-                  style={{ fontFamily: FONT_SERIF }}
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
+                  style={{
+                    backgroundColor: BRAND,
+                    fontFamily: FONT_BODY,
+                  }}
                 >
-                  Have Questions About Our Terms?
-                </h2>
-                <p
-                  className="mx-auto mt-2.5 max-w-md text-[11px] leading-5 sm:mt-3 sm:text-xs md:text-sm"
-                  style={{ color: '#5a6660', fontFamily: FONT_BODY }}
+                  <FaArrowRight className="h-2.5 w-2.5" />
+                  Contact Support
+                </Link>
+                <Link
+                  href="/products"
+                  className="inline-flex items-center gap-1.5 rounded-full border bg-white px-4 py-1.5 text-xs font-semibold transition hover:bg-gray-50"
+                  style={{
+                    color: TEXT_PRIMARY,
+                    borderColor: BORDER,
+                    fontFamily: FONT_BODY,
+                  }}
                 >
-                  Our team is here to help you understand our policies and ensure your
-                  experience is seamless.
-                </p>
+                  <FaShoppingBag
+                    className="h-2.5 w-2.5"
+                    style={{ color: BRAND }}
+                  />
+                  Start Shopping
+                </Link>
+              </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-medium text-white transition hover:opacity-90 sm:px-5 sm:py-2.5"
-                    style={{ backgroundColor: BRAND, fontFamily: FONT_BODY }}
-                  >
-                    <FaArrowRight className="h-3 w-3" />
-                    Contact Support
-                  </Link>
-                  <Link
-                    href="/products"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#29362f]/25 px-4 py-2 text-[11px] font-medium transition hover:bg-[#29362f]/5 sm:px-5 sm:py-2.5"
-                    style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
-                  >
-                    <FaShoppingBag className="h-3 w-3" />
-                    Start Shopping
-                  </Link>
-                </div>
+              <div
+                className="mt-4 flex items-center justify-center gap-1 text-[10px]"
+                style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+              >
+                <FaStar className="h-2.5 w-2.5" style={{ color: '#F59E0B' }} />
+                Trusted by thousands of happy families in Bangladesh
               </div>
             </div>
           </div>
         </section>
-
       </main>
 
       <Footer />

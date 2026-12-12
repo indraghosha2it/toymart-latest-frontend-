@@ -1,0 +1,170 @@
+@import url("https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700&family=Spline+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@700&display=swap");
+
+/* Toy Mart About page theme tokens — Tailwind CSS v4 */
+@theme {
+  --color-sunshine: #FFD95A;
+  --color-on-sunshine: #3A2800;
+  --color-sky-play: #DDF2FF;
+  --color-on-sky-play: #0D354D;
+  --color-cream-canvas: #FFFBF2;
+  --color-on-cream-canvas: #251819;
+  --color-mint-cloud: #E7F8EE;
+  --color-on-mint-cloud: #133A24;
+  --color-light-primary: #A92E3C;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #CA4652;
+  --color-light-on-primary-container: #FFFBFF;
+  --color-light-secondary: #7E4F76;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FDC2F1;
+  --color-light-on-secondary-container: #7A4C73;
+  --color-light-tertiary: #2E6747;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #48805E;
+  --color-light-on-tertiary-container: #F6FFF5;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FFFBF2;
+  --color-light-on-background: #251819;
+  --color-light-surface: #FFF8F7;
+  --color-light-surface-dim: #ECD5D4;
+  --color-light-surface-bright: #FFFBF2;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FFF0F0;
+  --color-light-surface-container: #FFE9E8;
+  --color-light-surface-container-high: #FAE3E2;
+  --color-light-surface-container-highest: #F4DDDD;
+  --color-light-on-surface: #251819;
+  --color-light-surface-variant: #FCDBDA;
+  --color-light-on-surface-variant: #584141;
+  --color-light-outline: #8B7171;
+  --color-light-outline-variant: #DFBFBF;
+  --color-light-inverse-surface: #3B2D2D;
+  --color-light-inverse-on-surface: #FFEDEC;
+  --color-light-inverse-primary: #FFB3B4;
+  --color-dark-primary: #FFB3B4;
+  --color-dark-on-primary: #680017;
+  --color-dark-primary-container: #EF626C;
+  --color-dark-on-primary-container: #390008;
+  --color-dark-secondary: #EEB5E2;
+  --color-dark-on-secondary: #4A2146;
+  --color-dark-secondary-container: #663A60;
+  --color-dark-on-secondary-container: #DFA7D4;
+  --color-dark-tertiary: #99D4AD;
+  --color-dark-on-tertiary: #00391F;
+  --color-dark-tertiary-container: #649D79;
+  --color-dark-on-tertiary-container: #001C0D;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #1C1011;
+  --color-dark-on-background: #F4DDDD;
+  --color-dark-surface: #1C1011;
+  --color-dark-surface-dim: #1C1011;
+  --color-dark-surface-bright: #443636;
+  --color-dark-surface-container-lowest: #160B0B;
+  --color-dark-surface-container-low: #251819;
+  --color-dark-surface-container: #291C1D;
+  --color-dark-surface-container-high: #342727;
+  --color-dark-surface-container-highest: #403131;
+  --color-dark-on-surface: #F4DDDD;
+  --color-dark-surface-variant: #584141;
+  --color-dark-on-surface-variant: #DFBFBF;
+  --color-dark-outline: #A68A8A;
+  --color-dark-outline-variant: #584141;
+  --color-dark-inverse-surface: #F4DDDD;
+  --color-dark-inverse-on-surface: #3B2D2D;
+  --color-dark-inverse-primary: #AC303E;
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section-sm: 48px;
+  --spacing-section: 72px;
+  --spacing-section-lg: 96px;
+  --spacing-page-margin: 24px;
+
+  --font-display: "DynaPuff", sans-serif;
+  --font-headline: "DynaPuff", sans-serif;
+  --font-title: "Spline Sans", sans-serif;
+  --font-body: "Spline Sans", sans-serif;
+  --font-label: "Spline Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --text-display-xl: 56px;
+  --text-display-xl--line-height: 64px;
+  --text-display-xl--letter-spacing: -0.5px;
+  --text-display-xl--font-weight: 700;
+  --text-display-xl-mobile: 32px;
+  --text-display-xl-mobile--line-height: 38px;
+  --text-display-xl-mobile--letter-spacing: -0.25px;
+  --text-display-xl-mobile--font-weight: 700;
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 52px;
+  --text-display-lg--letter-spacing: -0.25px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md: 26px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-mono-stat: 48px;
+  --text-mono-stat--line-height: 52px;
+  --text-mono-stat-mobile: 32px;
+  --text-mono-stat-mobile--line-height: 36px;
+
+  --radius-sm: 8px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes floatReverse {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(8px) rotate(-2deg); }
+}
+@keyframes starTwinkle {
+  0%, 100% { transform: scale(1) rotate(0); opacity: .9; }
+  50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+}
+.animate-float-gentle { animation: floatGentle 4.2s ease-in-out infinite; }
+.animate-float-reverse { animation: floatReverse 4.8s ease-in-out infinite; }
+.animate-twinkle { animation: starTwinkle 3.4s ease-in-out infinite; }
+.toy-blend { mix-blend-mode: multiply; }
+.rounded-DEFAULT { border-radius: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle, .animate-float-reverse, .animate-twinkle {
+    animation: none !important;
+  }
+}
