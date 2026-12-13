@@ -1191,7 +1191,7 @@ const PAGE_PERMISSIONS = {
   manageReviewVideo: { key: 'manage_review_video', label: 'Manage Review Video', icon: Video, category: 'Reviews' },
 
   // ⭐ NEW — Content (Courses + Coupons)
-  manageCourses: { key: 'manage_courses', label: 'Manage Courses', icon: BookOpen, category: 'Content' },
+  manageRewardPoint: { key: 'reward_point_management', label: 'Manage Reward Point', icon: BookOpen, category: 'Content' },
   manageCoupons: { key: 'coupons', label: 'Manage Coupons', icon: TicketPercent, category: 'Content' },
 
   // User Management Group
@@ -1820,6 +1820,7 @@ function EditPermissionsModal({
     [...new Set((user.dashboardAccess || []).map(key => {
       if (key === 'achievement_management') return 'review_management';
       if (key === 'video_management') return 'sale_banner_management';
+      if (key === 'manage_courses') return 'reward_point_management';
       return key;
     }))]
   );

@@ -55,6 +55,7 @@ export default function ProtectedRoute({ children, pageKey }) {
         const normalizedDashboardAccess = dashboardAccess.map(key => {
           if (key === 'achievement_management') return 'review_management';
           if (key === 'video_management') return 'sale_banner_management';
+          if (key === 'manage_courses') return 'reward_point_management';
           return key;
         });
 

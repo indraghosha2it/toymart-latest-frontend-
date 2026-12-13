@@ -18,7 +18,7 @@ const ageCategories = [
     icon: Search,
     bg: '#FCE9E8',
     iconColor: '#E58B73',
-    href: '/products?age=0-2',
+    href: '/products?ageGroup=0-2',   // <-- CHANGED
   },
   {
     age: '3-5 years',
@@ -26,7 +26,7 @@ const ageCategories = [
     icon: Blocks,
     bg: '#FFF0D9',
     iconColor: '#D99B43',
-    href: '/products?age=3-5',
+    href: '/products?ageGroup=3-5',   // <-- CHANGED
   },
   {
     age: '6-10 years',
@@ -34,7 +34,7 @@ const ageCategories = [
     icon: Shapes,
     bg: '#E9F3EE',
     iconColor: '#579B82',
-    href: '/products?age=6-10',
+    href: '/products?ageGroup=6-10',  // <-- CHANGED
   },
   {
     age: '11-14 years',
@@ -42,7 +42,7 @@ const ageCategories = [
     icon: Bot,
     bg: '#F0E9F7',
     iconColor: '#9874BC',
-    href: '/products?age=11-14',
+    href: '/products?ageGroup=11-14', // <-- CHANGED
   },
 ];
 

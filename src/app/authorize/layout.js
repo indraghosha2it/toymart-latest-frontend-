@@ -211,8 +211,8 @@
 //       return currentPath === '/authorize/delivery-settings';
 //     } 
 
-//     if (href === '/authorize/courses') {
-//       return currentPath === '/authorize/courses';
+//     if (href === '/authorize/reward-point') {
+//       return currentPath === '/authorize/reward-point';
 //     }
     
 //     if (href === '/authorize/coupon') {
@@ -652,10 +652,10 @@
 //       ]
 //     },
 //     { 
-//       name: 'Manage Courses', 
-//       href: '/authorize/courses', 
+//       name: 'Manage Reward Point', 
+//       href: '/authorize/reward-point', 
 //       icon: BookOpen,
-//       accessKey: 'manage_courses'
+//       accessKey: 'reward_point_management'
 //     },
 //     { 
 //       name: 'Manage Coupon', 
@@ -1409,8 +1409,8 @@ export default function AuthorizeLayout({ children }) {
       return currentPath === '/authorize/delivery-settings';
     } 
 
-    if (href === '/authorize/courses') {
-      return currentPath === '/authorize/courses';
+    if (href === '/authorize/reward-point') {
+      return currentPath === '/authorize/reward-point';
     }
     
     if (href === '/authorize/coupon') {
@@ -1544,6 +1544,7 @@ export default function AuthorizeLayout({ children }) {
     const normalizedDashboardAccess = dashboardAccess.map(key => {
       if (key === 'achievement_management') return 'review_management';
       if (key === 'video_management') return 'sale_banner_management';
+      if (key === 'manage_courses') return 'reward_point_management';
       return key;
     });
 
@@ -1856,10 +1857,10 @@ export default function AuthorizeLayout({ children }) {
       ]
     },
     { 
-      name: 'Manage Courses', 
-      href: '/authorize/courses', 
+      name: 'Manage Reward Point', 
+      href: '/authorize/reward-point', 
       icon: BookOpen,
-      accessKey: 'manage_courses'
+      accessKey: 'reward_point_management'
     },
     { 
       name: 'Manage Coupon', 
