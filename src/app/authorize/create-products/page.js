@@ -108,7 +108,8 @@ const AGE_GROUPS = [
   { value: '0-2', label: '0-2 years', icon: '👶' },
   { value: '3-5', label: '3-5 years', icon: '🧒' },
   { value: '6-10', label: '6-10 years', icon: '👧' },
-  { value: '11-14', label: '11-14 years', icon: '🧑' }
+  { value: '11-14', label: '11-14 years', icon: '🧑' },
+  { value: '14+', label: '14+ years', icon: '🧑' }
 ];
 
 // Promotion options
