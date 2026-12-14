@@ -267,14 +267,14 @@ export default function RewardsManagementPage() {
     );
   });
 
-  const filteredOrders = orders.filter((o) => {
-    if (!searchTerm.trim()) return true;
-    const q = searchTerm.toLowerCase();
-    return (
-      (o.customerName || '').toLowerCase().includes(q) ||
-      formatOrderId(o).toLowerCase().includes(q)
-    );
-  });
+ const filteredOrders = orders.filter((o) => {
+  if (!searchTerm.trim()) return true;
+  const q = searchTerm.toLowerCase();
+  return (
+    (o.customerEmail || '').toLowerCase().includes(q) ||
+    formatOrderId(o).toLowerCase().includes(q)
+  );
+});
 
   return (
     <ProtectedRoute pageKey="rewards_management">

@@ -31,6 +31,7 @@ import {
   ShoppingBag,
   Clock,
   CheckCircle,
+  Gift
 } from 'lucide-react';
 
 import {
@@ -62,6 +63,7 @@ import {
   FaTrash,
   FaPercent,
   FaTicketAlt,
+  
 } from 'react-icons/fa';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
@@ -1162,6 +1164,10 @@ export default function CheckoutClient() {
   const [showCouponModal, setShowCouponModal] = useState(false);
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [couponError, setCouponError] = useState('');
+  const [rewardSettings, setRewardSettings] = useState(null);
+  const [rewardBalance, setRewardBalance] = useState(0);
+  const [useRewardPoints, setUseRewardPoints] = useState(false);
+  const [showRewardsLoginModal, setShowRewardsLoginModal] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -1960,6 +1966,25 @@ export default function CheckoutClient() {
     }
   };
 
+  useEffect(() => {
+    let active = true;
+    fetch('http://localhost:5000/api/user/rewards/checkout-settings')
+      .then((response) => response.json())
+      .then((data) => { if (active && data.success) setRewardSettings(data.data); })
+      .catch((error) => console.error('Fetch reward settings error:', error));
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!user) { setRewardBalance(0); return; }
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    fetch('http://localhost:5000/api/user/rewards', { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => response.json())
+      .then((data) => { if (data.success) setRewardBalance(Number(data.data?.balance) || 0); })
+      .catch((error) => console.error('Fetch reward balance error:', error));
+  }, [user]);
+
   const fetchShippingRates = async () => {
     try {
       const response = await fetch(
@@ -2170,11 +2195,22 @@ export default function CheckoutClient() {
   };
 
   const calculateSubtotal = () => cart?.subtotal || 0;
+  const rewardDiscount = (() => {
+    if (!useRewardPoints || !user || !rewardSettings?.enabled) return 0;
+    const pointsPerTk = Number(rewardSettings.pointsPerTk) || 100;
+    const minPoints = Number(rewardSettings.minPointsForRedemption) || 0;
+    if (rewardBalance < minPoints || pointsPerTk <= 0) return 0;
+    const eligibleSubtotal = Math.max(0, calculateSubtotal() - couponDiscount);
+    return Math.min(Math.floor(rewardBalance / pointsPerTk), Number(rewardSettings.maxDiscountPerOrder) || 0, eligibleSubtotal);
+  })();
+  const estimatedRewardPoints = rewardSettings?.enabled
+    ? Math.floor(Math.max(0, calculateSubtotal()) * (Number(rewardSettings.purchaseRewardPercentage) || 0) / 100)
+    : 0;
   const calculateTotal = () => {
     const subtotal = calculateSubtotal();
     const isFreeShipping = appliedCoupon?.discountType === 'free_shipping';
     const shipping = isFreeShipping ? 0 : shippingCost;
-    const total = subtotal + shipping - couponDiscount;
+    const total = subtotal + shipping - couponDiscount - rewardDiscount;
     return Math.max(0, total);
   };
   const isLoggedIn = !!user;
@@ -2483,6 +2519,7 @@ export default function CheckoutClient() {
         },
         couponCode: appliedCoupon?.couponCode || null,
         couponDiscount: couponDiscount || 0,
+        useRewardPoints,
         freeShipping: isFreeShipping || false,
         clientDeviceInfo: clientDeviceInfo,
         sessionId: sessionId,
@@ -3003,27 +3040,31 @@ export default function CheckoutClient() {
       >
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-[#3279B7] to-[#2662a0] rounded-xl flex items-center justify-center shadow-lg shadow-[#3279B7]/25">
-                <Zap className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1
-                  className="text-2xl font-light text-[#2D3A5C]"
-                  style={{ fontFamily: FONT_HEADING }}
-                >
-                  Checkout
-                </h1>
-                <p
-                  className="text-sm text-[#64748b]"
-                  style={{ fontFamily: FONT_BODY }}
-                >
-                  Complete your order securely
-                </p>
-              </div>
-            </div>
-          </div>
+         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+  <div className="flex items-center gap-3">
+    <div className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg shadow-[#3279B7]/25 overflow-hidden bg-white">
+      <img
+        src="/animations/shopping-cart.gif"
+        alt="Checkout"
+        className="w-full h-full object-contain"
+      />
+    </div>
+    <div>
+      <h1
+        className="text-2xl font-light text-[#2D3A5C]"
+        style={{ fontFamily: FONT_HEADING }}
+      >
+        Checkout
+      </h1>
+      <p
+        className="text-sm text-[#64748b]"
+        style={{ fontFamily: FONT_BODY }}
+      >
+        Complete your order securely
+      </p>
+    </div>
+  </div>
+</div>
 
           {/* Warnings */}
           {hasColorRequiredItems && (
@@ -3887,6 +3928,13 @@ export default function CheckoutClient() {
                     </div>
                   )}
 
+                  {rewardDiscount > 0 && (
+                    <div className="flex justify-between text-xs">
+                      <span className="text-green-700">Reward points</span>
+                      <span className="font-medium text-green-700">− ৳{rewardDiscount.toFixed(2)}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-xs">
                     <span
                       className="text-[#64748b]"
@@ -4035,6 +4083,168 @@ export default function CheckoutClient() {
                       </p>
                     )}
                 </div>
+
+                {/* REWARD POINTS */}
+{rewardSettings?.enabled && (
+  <div className="mt-3 pt-3 border-t border-[#d4e5ed]">
+    {/* Header */}
+    <div className="flex items-center justify-between mb-2">
+      <span
+        className="text-[10px] font-semibold uppercase tracking-wider text-[#3279B7] flex items-center gap-1"
+        style={{ fontFamily: FONT_BODY }}
+      >
+        <Gift className="w-3 h-3" />
+        Reward Points
+      </span>
+      {user && (
+        <span
+          className="text-[10px] text-[#64748b]"
+          style={{ fontFamily: FONT_BODY }}
+        >
+          Balance: <span className="font-semibold text-[#2D3A5C]">{rewardBalance.toLocaleString()}</span> pts
+        </span>
+      )}
+    </div>
+
+    {!user ? (
+      <button
+        type="button"
+        onClick={() => setShowRewardsLoginModal(true)}
+        className="w-full rounded-lg border-2 border-dashed border-[#F18E83] bg-[#F18E83]/10 px-3 py-2.5 text-left hover:bg-[#F18E83]/20 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <Gift className="w-4 h-4 text-[#F18E83] flex-shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p
+              className="text-[11px] font-semibold text-[#2D3A5C]"
+              style={{ fontFamily: FONT_BODY }}
+            >
+              Use points for a discount
+            </p>
+            <p
+              className="text-[9px] text-[#64748b]"
+              style={{ fontFamily: FONT_BODY }}
+            >
+              Log in to use reward points
+            </p>
+          </div>
+          <ChevronRight className="w-3.5 h-3.5 text-[#F18E83] flex-shrink-0" />
+        </div>
+      </button>
+    ) : (
+      <>
+        <p
+          className="text-[10px] text-[#64748b] mb-2 leading-relaxed"
+          style={{ fontFamily: FONT_BODY }}
+        >
+          You'll earn{' '}
+          <span className="font-semibold text-[#3279B7]">
+            {estimatedRewardPoints.toLocaleString()} points
+          </span>{' '}
+          after this order is delivered.
+        </p>
+
+        {/* Toggle switch row */}
+        <div
+          className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors ${
+            rewardBalance >=
+            Math.max(
+              Number(rewardSettings.minPointsForRedemption) || 0,
+              Number(rewardSettings.pointsPerTk) || 1
+            )
+              ? 'border-[#F18E83] bg-[#F18E83]/10 hover:bg-[#F18E83]/20'
+              : 'border-gray-200 bg-gray-50 opacity-70'
+          }`}
+        >
+          <div className="min-w-0 flex-1">
+            <p
+              className="text-[11px] font-semibold text-[#2D3A5C]"
+              style={{ fontFamily: FONT_BODY }}
+            >
+              Use{' '}
+              <span className="text-[#3279B7]">
+                {rewardBalance.toLocaleString()} points
+              </span>
+              {rewardDiscount > 0 && (
+                <span className="text-green-600 font-normal">
+                  {' '}
+                  (save ৳{rewardDiscount.toFixed(2)})
+                </span>
+              )}
+            </p>
+            <p
+              className="text-[9px] text-[#64748b] mt-0.5"
+              style={{ fontFamily: FONT_BODY }}
+            >
+              {useRewardPoints
+                ? 'Points applied to this order'
+                : 'Toggle on to apply points'}
+            </p>
+          </div>
+
+          {/* Custom toggle switch */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={useRewardPoints}
+            aria-label="Toggle reward points"
+            disabled={
+              rewardBalance <
+              Math.max(
+                Number(rewardSettings.minPointsForRedemption) || 0,
+                Number(rewardSettings.pointsPerTk) || 1
+              )
+            }
+            onClick={() => setUseRewardPoints((v) => !v)}
+            className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3279B7]/40 disabled:cursor-not-allowed disabled:opacity-50 ${
+                useRewardPoints ? 'bg-[#F18E83]' : 'bg-gray-300'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                useRewardPoints ? 'translate-x-4' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
+
+        {rewardBalance <
+          Math.max(
+            Number(rewardSettings.minPointsForRedemption) || 0,
+            Number(rewardSettings.pointsPerTk) || 1
+          ) && (
+          <p
+            className="text-[9px] text-[#64748b] mt-1.5"
+            style={{ fontFamily: FONT_BODY }}
+          >
+            Earn{' '}
+            <span className="font-semibold">
+              {Math.max(
+                Number(rewardSettings.minPointsForRedemption) || 0,
+                Number(rewardSettings.pointsPerTk) || 1
+              ) - rewardBalance}
+            </span>{' '}
+            more points to get a discount.
+          </p>
+        )}
+      </>
+    )}
+  </div>
+)}
+
+                {showRewardsLoginModal && (
+                  <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/50 p-4" onClick={() => setShowRewardsLoginModal(false)}>
+                    <div role="dialog" aria-modal="true" aria-labelledby="reward-login-title" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+                      <button type="button" onClick={() => setShowRewardsLoginModal(false)} aria-label="Close" className="float-right rounded-full p-1 text-gray-500 hover:bg-gray-100"><X className="h-4 w-4" /></button>
+                      <h3 id="reward-login-title" className="mb-2 text-lg font-bold text-[#2D3A5C]">Use your reward points</h3>
+                      <p className="mb-5 text-sm text-[#64748b]">Log in to use reward points for a discount.{rewardSettings?.registrationPointsEnabled && Number(rewardSettings.registrationPoints) > 0 ? ` Not registered? Register now to earn ${Number(rewardSettings.registrationPoints).toLocaleString()} welcome points.` : ''}</p>
+                      <div className="flex gap-3">
+                        <Link href="/login" className="flex-1 rounded-lg bg-[#3279B7] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#2662a0]">Log in</Link>
+                        <Link href="/login?tab=register" className="flex-1 rounded-lg border border-[#F18E83] bg-[#F18E83] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#e57f75]">Register</Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {hasColorRequiredItems && (
                   <div className="mt-2 p-1.5 bg-orange-50 border border-orange-200 rounded-lg flex items-start gap-1.5">

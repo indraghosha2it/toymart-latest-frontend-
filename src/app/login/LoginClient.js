@@ -1630,6 +1630,12 @@ export default function AuthClient() {
   const [activeTab, setActiveTab] = useState('login');
   const [messageIndex, setMessageIndex] = useState(0);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'register') {
+      setActiveTab('register');
+    }
+  }, []);
+
   // ============ LOGIN STATE ============
   const [loginData, setLoginData] = useState({
     email: '',

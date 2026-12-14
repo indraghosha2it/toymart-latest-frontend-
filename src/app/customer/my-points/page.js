@@ -755,6 +755,12 @@ export default function CustomerMyPointsPage() {
                         className="whitespace-nowrap px-4 py-3 text-left text-xs font-medium uppercase"
                         style={{ color: TEXT_MUTED }}
                       >
+                        Credited
+                      </th>
+                      <th
+                        className="whitespace-nowrap px-4 py-3 text-left text-xs font-medium uppercase"
+                        style={{ color: TEXT_MUTED }}
+                      >
                         Earned
                       </th>
                       <th
@@ -804,6 +810,20 @@ export default function CustomerMyPointsPage() {
                         </td>
                         <td className="px-4 py-3">
                           {getStatusBadge(order.status)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className="whitespace-nowrap text-xs font-semibold"
+                            style={{
+                              color: (order.status || '').toLowerCase() === 'delivered'
+                                ? SUCCESS
+                                : WARNING,
+                            }}
+                          >
+                            {(order.status || '').toLowerCase() === 'delivered'
+                              ? 'Credited'
+                              : 'Pending delivery'}
+                          </span>
                         </td>
                         <td className="px-4 py-3">
                           {order.orderPoints > 0 ? (
