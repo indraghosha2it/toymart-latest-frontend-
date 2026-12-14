@@ -2621,6 +2621,17 @@ const handleToggleWishlist = async (e) => {
   }, []);
 
   useEffect(() => {
+    if (!product || window.location.hash !== '#variants') return;
+
+    // Wait until the product content has committed before resolving the hash target.
+    const frame = window.requestAnimationFrame(() => {
+      variantContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [product]);
+
+  useEffect(() => {
     const handleClickOutside = (event) => {
       if (variantContainerRef.current && !variantContainerRef.current.contains(event.target)) {
         setVariantImages(null);
@@ -3224,22 +3235,9 @@ const handleToggleWishlist = async (e) => {
     }
   };
 
-  if (!productIdentifier) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fdfdfd]">
-        <div className="text-center">
-          <Package className="mx-auto mb-4 h-16 w-16 text-gray-300" />
-          <h2 className="mb-2 text-xl font-semibold text-[#333]">Product Not Found</h2>
-          <p className="mb-4 text-gray-500">The product you are looking for does not exist.</p>
-          <Link href="/products" className="inline-block bg-[#CF1B34] px-6 py-2 text-white transition hover:bg-[#a81428]">
-            Browse Products
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) return <ProductSkeleton />;
+  // The route identifier is populated from the URL in an effect. Keep the
+  // loading state until that runs instead of briefly showing a false 404.
+  if (!productIdentifier || loading) return <ProductSkeleton />;
 
   if (!product) {
     return (
@@ -3657,7 +3655,7 @@ const handleToggleWishlist = async (e) => {
 
   {/* VARIANTS */}
   {hasVariants && (
-    <div className="mt-5 space-y-4" ref={variantContainerRef}>
+    <div id="variants" className="mt-5 space-y-4" ref={variantContainerRef}>
       {product.variantTypes.map((vt, index) => (
         <VariantSelector
           key={vt.id || index}

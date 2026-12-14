@@ -2906,6 +2906,7 @@ import {
   AlertTriangle,
   Zap,
   ShoppingCart,
+  CheckCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import CartSidebar from '../components/CartSidebar';
@@ -2973,6 +2974,45 @@ const calculateDiscountPercentage = (regularPrice, discountPrice) => {
 };
 
 
+// Robust variant detection
+const detectHasVariants = (product) => {
+  if (!product) return false;
+  if (product.hasVariants === true) return true;
+  if (product.hasVariant === true) return true;
+  if (Array.isArray(product.variantTypes)) {
+    return product.variantTypes.some(
+      (vt) => Array.isArray(vt?.variants) && vt.variants.length > 0
+    );
+  }
+  return false;
+};
+
+// Sum all stock across the variant tree
+const getTotalVariantStock = (product) => {
+  if (!product || !Array.isArray(product.variantTypes)) return 0;
+  return product.variantTypes.reduce(
+    (sum, vt) =>
+      sum +
+      (vt.variants || []).reduce((vSum, v) => {
+        if (v.subVariants && v.subVariants.length > 0) {
+          return (
+            vSum +
+            v.subVariants.reduce(
+              (svSum, sv) => svSum + (Number(sv.stockQuantity) || 0),
+              0
+            )
+          );
+        }
+        return vSum + (Number(v.stockQuantity) || 0);
+      }, 0),
+    0
+  );
+};
+
+
+
+
+
 const ProductGridCard = ({
   product,
   router,
@@ -3001,6 +3041,11 @@ const ProductGridCard = ({
   const regularPrice = Number(product?.regularPrice || product?.price || 0);
   const discountPrice = Number(product?.discountPrice || 0);
   const stockQuantity = Number(product?.stockQuantity || 0);
+
+  // VARIANT DETECTION + STOCK
+  const hasVariants = detectHasVariants(product);
+  const totalVariantStock = hasVariants ? getTotalVariantStock(product) : 0;
+  const effectiveStock = hasVariants ? totalVariantStock : stockQuantity;
 
   let productImages = [];
 
@@ -3038,9 +3083,9 @@ const ProductGridCard = ({
 
   const isLowStock =
     product?.stockAlertQuantity > 0 &&
-    stockQuantity <= product.stockAlertQuantity;
+    effectiveStock <= product.stockAlertQuantity;
 
-  const isOutOfStock = stockQuantity <= 0;
+  const isOutOfStock = effectiveStock <= 0;
 
   const rating = product?.rating ? Number(product.rating) : 4.7;
 
@@ -3406,12 +3451,16 @@ const ProductGridCard = ({
     }
   };
 
-  // Quick view
+  // Quick view / detail nav
   const handleViewDetails = (e) => {
     e.preventDefault();
     e.stopPropagation();
 
-    router.push(`/product/${productSlug}`);
+    router.push(
+      hasVariants
+        ? `/product/${productSlug}#variants`
+        : `/product/${productSlug}`
+    );
   };
 
   // Rating stars
@@ -3505,7 +3554,7 @@ const ProductGridCard = ({
           {/* Low stock */}
           {!isOutOfStock && isLowStock && (
             <span className="absolute bottom-2 left-2 z-10 rounded-full bg-orange-500 px-2 py-1 text-[9px] font-semibold text-white">
-              {stockQuantity} left
+              {effectiveStock} left
             </span>
           )}
 
@@ -3566,45 +3615,60 @@ const ProductGridCard = ({
           )}
         </div>
 
-        {/* Buy Now + Cart */}
+        {/* Buy Now + Cart  OR  Select Variant */}
         <div className="mt-3 flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleBuyNow}
-            disabled={isOutOfStock || buyNowLoading}
-            className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
-          >
-            {buyNowLoading ? (
-              <Loader2 size={13} className="animate-spin" />
-            ) : (
-              <Zap size={13} className="shrink-0" />
-            )}
+          {hasVariants ? (
+            <button
+              type="button"
+              onClick={handleViewDetails}
+              disabled={isOutOfStock}
+              aria-label="Select variant"
+              className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+            >
+              <CheckCircle size={13} className="shrink-0" />
+              Select Variant
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={isOutOfStock || buyNowLoading}
+                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+              >
+                {buyNowLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Zap size={13} className="shrink-0" />
+                )}
+                Buy Now
+              </button>
 
-            Buy Now
-          </button>
-
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={isOutOfStock || cartStatusLoading}
-            aria-label={isInCart ? "View in cart" : "Add to cart"}
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
-              isInCart
-                ? "bg-[#2B7D4A] text-white"
-                : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
-            }`}
-          >
-            {cartStatusLoading ? (
-              <Loader2 size={13} className="animate-spin" />
-            ) : (
-              <ShoppingCart size={13} />
-            )}
-          </button>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock || cartStatusLoading}
+                aria-label={isInCart ? "View in cart" : "Add to cart"}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  isInCart
+                    ? "bg-[#2B7D4A] text-white"
+                    : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
+                }`}
+              >
+                {cartStatusLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <ShoppingCart size={13} />
+                )}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 };
+
 
 
 
@@ -3634,6 +3698,11 @@ const ProductListCard = ({
   const regularPrice = Number(product?.regularPrice || product?.price || 0);
   const discountPrice = Number(product?.discountPrice || 0);
   const stockQuantity = Number(product?.stockQuantity || 0);
+
+  // VARIANT DETECTION + STOCK
+  const hasVariants = detectHasVariants(product);
+  const totalVariantStock = hasVariants ? getTotalVariantStock(product) : 0;
+  const effectiveStock = hasVariants ? totalVariantStock : stockQuantity;
 
   const brand = product?.brand
     ? typeof product.brand === "string"
@@ -3680,9 +3749,9 @@ const ProductListCard = ({
 
   const isLowStock =
     product?.stockAlertQuantity > 0 &&
-    stockQuantity <= product.stockAlertQuantity;
+    effectiveStock <= product.stockAlertQuantity;
 
-  const isOutOfStock = stockQuantity <= 0;
+  const isOutOfStock = effectiveStock <= 0;
 
   const rating = product?.rating ? Number(product.rating) : 4.7;
 
@@ -4009,12 +4078,16 @@ const ProductListCard = ({
     }
   };
 
-  // Quick view
+  // Quick view / detail nav
   const handleViewDetails = (e) => {
     e.preventDefault();
     e.stopPropagation();
 
-    router.push(`/product/${productSlug}`);
+    router.push(
+      hasVariants
+        ? `/product/${productSlug}#variants`
+        : `/product/${productSlug}`
+    );
   };
 
   // Product description
@@ -4069,11 +4142,11 @@ const ProductListCard = ({
             />
 
             {/* Discount Badge */}
-          {discountPercent > 0 && (
-  <div className="absolute left-0.5 top-0.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#F18E83] text-[8px] font-bold text-white shadow-sm">
-    {discountPercent}% <br/> off
-  </div>
-)}
+            {discountPercent > 0 && (
+              <div className="absolute left-0.5 top-0.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#F18E83] text-[8px] font-bold text-white shadow-sm">
+                {discountPercent}% <br /> off
+              </div>
+            )}
 
             {/* Out of Stock */}
             {isOutOfStock && (
@@ -4087,7 +4160,7 @@ const ProductListCard = ({
             {/* Low Stock */}
             {!isOutOfStock && isLowStock && (
               <span className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-orange-500 px-2 py-1 text-[9px] font-semibold text-white">
-                Only {stockQuantity} left
+                Only {effectiveStock} left
               </span>
             )}
 
@@ -4130,28 +4203,28 @@ const ProductListCard = ({
               </button>
             </div>
 
-            {/* Bottom Image Arrows - No Dots */}
+            {/* Bottom Image Arrows */}
             {hasMultipleImages && (
-  <div className="absolute bottom-1.5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-5">
-    <button
-      type="button"
-      onClick={prevImage}
-      aria-label="Previous image"
-      className="flex items-center justify-center text-[#3279B7] transition-transform hover:scale-125"
-    >
-      <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
-    </button>
+              <div className="absolute bottom-1.5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-5">
+                <button
+                  type="button"
+                  onClick={prevImage}
+                  aria-label="Previous image"
+                  className="flex items-center justify-center text-[#3279B7] transition-transform hover:scale-125"
+                >
+                  <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
+                </button>
 
-    <button
-      type="button"
-      onClick={nextImage}
-      aria-label="Next image"
-      className="flex items-center justify-center text-[#3279B7] transition-transform hover:scale-125"
-    >
-      <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
-    </button>
-  </div>
-)}
+                <button
+                  type="button"
+                  onClick={nextImage}
+                  aria-label="Next image"
+                  className="flex items-center justify-center text-[#3279B7] transition-transform hover:scale-125"
+                >
+                  <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Product Details */}
@@ -4265,44 +4338,56 @@ const ProductListCard = ({
                 )}
               </div>
 
-              {/* Buy Now and Cart */}
+              {/* Buy Now + Cart  OR  Select Variant */}
               <div className="flex items-center gap-1.5">
+                {hasVariants ? (
+                  <button
+                    type="button"
+                    onClick={handleViewDetails}
+                    disabled={isOutOfStock}
+                    className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-3.5 text-[10px] font-bold text-white transition-all duration-300 hover:scale-[1.03] hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-xs"
+                    style={{ fontFamily: FONT_BODY }}
+                  >
+                    <CheckCircle className="h-3 w-3" />
+                    <span>Select Variant</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleBuyNow}
+                      disabled={isOutOfStock || buyNowLoading}
+                      className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-3.5 text-[10px] font-bold text-white transition-all duration-300 hover:scale-[1.03] hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-xs"
+                      style={{ fontFamily: FONT_BODY }}
+                    >
+                      {buyNowLoading ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Zap className="h-3 w-3" />
+                      )}
 
-                {/* Buy Now */}
-                <button
-                  type="button"
-                  onClick={handleBuyNow}
-                  disabled={isOutOfStock || buyNowLoading}
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-3.5 text-[10px] font-bold text-white transition-all duration-300 hover:scale-[1.03] hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-xs"
-                  style={{ fontFamily: FONT_BODY }}
-                >
-                  {buyNowLoading ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Zap className="h-3 w-3" />
-                  )}
+                      <span>Buy Now</span>
+                    </button>
 
-                  <span>Buy Now</span>
-                </button>
-
-                {/* Cart */}
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  disabled={isOutOfStock || cartStatusLoading}
-                  aria-label={isInCart ? "View in cart" : "Add to cart"}
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition-all duration-300 hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
-                    isInCart
-                      ? "bg-[#2B7D4A] text-white"
-                      : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
-                  }`}
-                >
-                  {cartStatusLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <ShoppingCart className="h-3.5 w-3.5" />
-                  )}
-                </button>
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      disabled={isOutOfStock || cartStatusLoading}
+                      aria-label={isInCart ? "View in cart" : "Add to cart"}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition-all duration-300 hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
+                        isInCart
+                          ? "bg-[#2B7D4A] text-white"
+                          : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
+                      }`}
+                    >
+                      {cartStatusLoading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ShoppingCart className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -4521,1176 +4606,7 @@ const FilterSidebar = ({
   );
 };
 
-// ============================================================
-// MAIN PAGE
-// ============================================================
-// export default function ProductsClient() {
-//   const router = useRouter();
-//   const searchParams = useSearchParams();
-//   const [products, setProducts] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [viewMode, setViewMode] = useState('grid');
-//   const [isFilterOpen, setIsFilterOpen] = useState(false);
-//   const [activeFilterSection, setActiveFilterSection] = useState('all');
-//   const [subcategories, setSubcategories] = useState([]);
-//   const [childSubcategories, setChildSubcategories] = useState([]);
-//   const [selectedCategory, setSelectedCategory] = useState(null);
-//   const [showChildSubcategory, setShowChildSubcategory] = useState(false);
-//   const [productsInCart, setProductsInCart] = useState({});
-//   const [forceFetch, setForceFetch] = useState(0);
-//   const [brands, setBrands] = useState([]);
-//   const [isCartOpen, setIsCartOpen] = useState(false);
-//   const [activeCategoryFilter, setActiveCategoryFilter] = useState('all');
-//   const [openDropdown, setOpenDropdown] = useState(null); // 'category' | 'price' | 'brand' | null
-//   const dropdownRef = useRef(null);
 
-//   const scrollPositionRef = useRef(0);
-//   const searchTimerRef = useRef(null);
-//   const lastProcessedAgeRef = useRef('');
-
-//   const [filters, setFilters] = useState({
-//     search: '',
-//     categories: [],
-//     subcategories: [],
-//     childSubcategories: [],
-//     brands: [],
-//     ageGroup: '',
-//     priceRange: { min: '', max: '' },
-//     sortBy: 'newest',
-//   });
-
-//   const [searchInput, setSearchInput] = useState('');
-//   const [categories, setCategories] = useState([]);
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const [totalPages, setTotalPages] = useState(1);
-//   const [totalProducts, setTotalProducts] = useState(0);
-//   const [minPriceInput, setMinPriceInput] = useState('');
-//   const [maxPriceInput, setMaxPriceInput] = useState('');
-//   const [initialCategorySet, setInitialCategorySet] = useState(false);
-
-//   const ITEMS_PER_PAGE = 20;
-
-//   const openCartSidebar = () => setIsCartOpen(true);
-//   const closeCartSidebar = () => setIsCartOpen(false);
-
-//   const saveScrollPosition = () => {
-//     scrollPositionRef.current = window.scrollY;
-//   };
-//   const restoreScrollPosition = () => {
-//     if (scrollPositionRef.current > 0) {
-//       window.scrollTo({ top: scrollPositionRef.current, behavior: 'instant' });
-//     }
-//   };
-
-//   const debouncedSearch = useCallback((val) => {
-//     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-//     searchTimerRef.current = setTimeout(() => {
-//       saveScrollPosition();
-//       setFilters((prev) => ({ ...prev, search: val }));
-//       setCurrentPage(1);
-//     }, 500);
-//   }, []);
-
-//   const handleSearchChange = (e) => {
-//     const val = e.target.value;
-//     setSearchInput(val);
-//     debouncedSearch(val);
-//   };
-
-//   const handleClearSearch = () => {
-//     setSearchInput('');
-//     saveScrollPosition();
-//     setFilters((prev) => ({ ...prev, search: '' }));
-//     setCurrentPage(1);
-//   };
-
-//   const openFilterSidebar = (section) => {
-//     setActiveFilterSection(section);
-//     setIsFilterOpen(true);
-//   };
-
-//   // Close dropdowns when clicking outside
-//   useEffect(() => {
-//     const onDocClick = (e) => {
-//       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-//         setOpenDropdown(null);
-//       }
-//     };
-//     document.addEventListener('mousedown', onDocClick);
-//     return () => document.removeEventListener('mousedown', onDocClick);
-//   }, []);
-
-//   useEffect(() => {
-//     fetchCategories();
-//     fetchBrands();
-//   }, []);
-
-//   const fetchCategories = async () => {
-//     try {
-//       const res = await fetch('http://localhost:5000/api/categories/with-products');
-//       const data = await res.json();
-//       if (data.success) setCategories(data.data);
-//     } catch (err) {
-//       console.error('Error fetching categories:', err);
-//     }
-//   };
-
-//   const fetchBrands = async () => {
-//     try {
-//       const res = await fetch('http://localhost:5000/api/products/brands/with-products');
-//       const data = await res.json();
-//       if (data.success) setBrands(data.data);
-//     } catch (err) {
-//       console.error('Error fetching brands:', err);
-//     }
-//   };
-
-//   const fetchSubcategories = async (categoryId) => {
-//     try {
-//       const res = await fetch(`http://localhost:5000/api/categories/${categoryId}/subcategories`);
-//       const data = await res.json();
-//       if (data.success && Array.isArray(data.data.subcategories)) {
-//         setSubcategories(data.data.subcategories);
-//         return data.data.subcategories;
-//       }
-//       setSubcategories([]);
-//       return [];
-//     } catch (err) {
-//       console.error(err);
-//       setSubcategories([]);
-//       return [];
-//     }
-//   };
-
-//   const fetchChildSubcategories = async (categoryId, subcategoryId) => {
-//     try {
-//       const res = await fetch(
-//         `http://localhost:5000/api/categories/${categoryId}/subcategories/${subcategoryId}/children`
-//       );
-//       const data = await res.json();
-//       if (data.success && Array.isArray(data.data.children)) {
-//         setChildSubcategories(data.data.children);
-//         setShowChildSubcategory(data.data.children.length > 0);
-//         return data.data.children;
-//       }
-//       setChildSubcategories([]);
-//       setShowChildSubcategory(false);
-//       return [];
-//     } catch (err) {
-//       console.error(err);
-//       setChildSubcategories([]);
-//       setShowChildSubcategory(false);
-//       return [];
-//     }
-//   };
-
-//   const lastProcessedUrlRef = useRef('');
-
-//   useEffect(() => {
-//     if (categories.length === 0) return;
-//     const categoryParam = searchParams.get('category');
-//     const subcategoryParam = searchParams.get('subcategory');
-//     const childParam = searchParams.get('childSubcategory');
-//     const urlSig = `${categoryParam || ''}|${subcategoryParam || ''}|${childParam || ''}`;
-//     const fullSig = `${urlSig}::${subcategories.length}::${childSubcategories.length}`;
-//     if (lastProcessedUrlRef.current === fullSig) return;
-//     lastProcessedUrlRef.current = fullSig;
-
-//     if (!categoryParam) {
-//       setFilters((prev) => {
-//         if (prev.categories.length === 0 && prev.subcategories.length === 0 && prev.childSubcategories.length === 0) {
-//           return prev;
-//         }
-//         return { ...prev, categories: [], subcategories: [], childSubcategories: [] };
-//       });
-//       setActiveCategoryFilter('all');
-//       setCurrentPage(1);
-//       setForceFetch((prev) => prev + 1);
-//       return;
-//     }
-
-//     const matchedCategory = categories.find((cat) => cat._id === categoryParam || cat.slug === categoryParam);
-//     if (!matchedCategory) return;
-
-//     const newCategoryId = matchedCategory._id;
-//     let newSubcategoryId = null;
-//     let newChildId = null;
-
-//     if (subcategoryParam) {
-//       let matchedSub = subcategories.find((s) => s._id === subcategoryParam || s.slug === subcategoryParam);
-//       if (!matchedSub && matchedCategory.subcategories) {
-//         matchedSub = matchedCategory.subcategories.find((s) => s._id === subcategoryParam || s.slug === subcategoryParam);
-//       }
-//       if (matchedSub) {
-//         newSubcategoryId = matchedSub._id;
-//         if (childParam) {
-//           let matchedChild = matchedSub.children?.find((c) => c._id === childParam || c.slug === childParam);
-//           if (!matchedChild) {
-//             matchedChild = childSubcategories.find((c) => c._id === childParam || c.slug === childParam);
-//           }
-//           if (matchedChild) {
-//             newChildId = matchedChild._id;
-//           } else if (newSubcategoryId) {
-//             fetchChildSubcategories(newCategoryId, newSubcategoryId);
-//             lastProcessedUrlRef.current = '';
-//             return;
-//           }
-//         }
-//       }
-//     }
-
-//     setFilters((prev) => {
-//       const sameCat = prev.categories[0] === newCategoryId;
-//       const sameSub = (prev.subcategories[0] || null) === (newSubcategoryId || null);
-//       const sameChild = (prev.childSubcategories[0] || null) === (newChildId || null);
-//       if (sameCat && sameSub && sameChild) return prev;
-//       return {
-//         ...prev,
-//         categories: [newCategoryId],
-//         subcategories: newSubcategoryId ? [newSubcategoryId] : [],
-//         childSubcategories: newChildId ? [newChildId] : [],
-//       };
-//     });
-
-//     setActiveCategoryFilter(newCategoryId);
-//     setCurrentPage(1);
-//     setForceFetch((prev) => prev + 1);
-//     // eslint-disable-next-line
-//   }, [searchParams, categories, subcategories, childSubcategories]);
-
-//   useEffect(() => {
-//     const ageParam = searchParams.get('ageGroup') || '';
-//     if (lastProcessedAgeRef.current === ageParam) return;
-//     lastProcessedAgeRef.current = ageParam;
-//     setFilters((prev) => (prev.ageGroup === ageParam ? prev : { ...prev, ageGroup: ageParam }));
-//     setCurrentPage(1);
-//     setForceFetch((prev) => prev + 1);
-//   }, [searchParams]);
-
-//   useEffect(() => {
-//     if (filters.categories.length === 1) {
-//       const categoryId = filters.categories[0];
-//       setSelectedCategory(categoryId);
-//       fetchSubcategories(categoryId);
-//     } else {
-//       setSubcategories([]);
-//       setSelectedCategory(null);
-//       setChildSubcategories([]);
-//       setShowChildSubcategory(false);
-//     }
-//     // eslint-disable-next-line
-//   }, [filters.categories]);
-
-//   useEffect(() => {
-//     const categoryId = filters.categories[0] || null;
-//     if (filters.subcategories.length === 1 && categoryId) {
-//       fetchChildSubcategories(categoryId, filters.subcategories[0]);
-//     }
-//     // eslint-disable-next-line
-//   }, [filters.subcategories, filters.categories]);
-
-//   useEffect(() => {
-//     if (categories.length > 0 && !initialCategorySet) {
-//       const categoryParam = searchParams.get('category');
-//       if (categoryParam) {
-//         const matched = categories.find((cat) => cat._id === categoryParam || cat.slug === categoryParam);
-//         if (matched) {
-//           setFilters((prev) => ({ ...prev, categories: [matched._id] }));
-//           setActiveCategoryFilter(matched._id);
-//         }
-//       }
-//       setInitialCategorySet(true);
-//     }
-//   }, [categories, searchParams]);
-
-//   useEffect(() => {
-//     if (initialCategorySet) fetchProducts();
-//     // eslint-disable-next-line
-//   }, [
-//     filters.categories,
-//     filters.subcategories,
-//     filters.childSubcategories,
-//     filters.brands,
-//     filters.ageGroup,
-//     filters.priceRange,
-//     filters.search,
-//     filters.sortBy,
-//     currentPage,
-//     initialCategorySet,
-//     forceFetch,
-//   ]);
-
-//   useEffect(() => {
-//     if (!loading) restoreScrollPosition();
-//   }, [loading]);
-
-//   const checkAllProductsCartStatus = async (productIds) => {
-//     if (!productIds || productIds.length === 0) return;
-//     const token = localStorage.getItem('token');
-//     let sessionId = localStorage.getItem('cartSessionId');
-//     if (!token && !sessionId) {
-//       sessionId = `guest_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-//       localStorage.setItem('cartSessionId', sessionId);
-//     }
-//     const headers = {};
-//     if (token) headers['Authorization'] = `Bearer ${token}`;
-//     else if (sessionId) headers['x-session-id'] = sessionId;
-//     try {
-//       const res = await fetch('http://localhost:5000/api/cart/check-status', {
-//         method: 'POST',
-//         headers: { ...headers, 'Content-Type': 'application/json' },
-//         body: JSON.stringify({ productIds }),
-//       });
-//       const data = await res.json();
-//       if (data.success) setProductsInCart(data.data);
-//     } catch (err) {
-//       console.error('Error checking cart status:', err);
-//     }
-//   };
-
-//   useEffect(() => {
-//     if (products.length > 0) {
-//       checkAllProductsCartStatus(products.map((p) => p._id));
-//     }
-//   }, [products]);
-
-//   useEffect(() => {
-//     const refresh = async () => {
-//       if (products.length === 0) return;
-//       const ids = products.map((p) => p._id);
-//       const token = localStorage.getItem('token');
-//       const sessionId = localStorage.getItem('cartSessionId');
-//       const headers = {};
-//       if (token) headers['Authorization'] = `Bearer ${token}`;
-//       else if (sessionId) headers['x-session-id'] = sessionId;
-//       try {
-//         const res = await fetch('http://localhost:5000/api/cart/check-status', {
-//           method: 'POST',
-//           headers: { ...headers, 'Content-Type': 'application/json' },
-//           body: JSON.stringify({ productIds: ids }),
-//         });
-//         const data = await res.json();
-//         if (data.success) setProductsInCart(data.data);
-//       } catch (err) {
-//         console.error(err);
-//       }
-//     };
-//     const handler = () => refresh();
-//     window.addEventListener('cart-update', handler);
-//     return () => window.removeEventListener('cart-update', handler);
-//   }, [products]);
-
-//   useEffect(() => {
-//     const handleCategoryFilterChange = (event) => {
-//       const categoryId = event.detail?.categoryId;
-//       const url = new URL(window.location.href);
-//       url.searchParams.delete('subcategory');
-//       url.searchParams.delete('childSubcategory');
-//       if (categoryId) {
-//         saveScrollPosition();
-//         setFilters((prev) => ({ ...prev, categories: [categoryId], subcategories: [], childSubcategories: [] }));
-//         setActiveCategoryFilter(categoryId);
-//         setCurrentPage(1);
-//         setForceFetch((prev) => prev + 1);
-//         url.searchParams.set('category', categoryId);
-//       } else if (event.detail?.categoryId === null) {
-//         saveScrollPosition();
-//         setFilters((prev) => ({ ...prev, categories: [], subcategories: [], childSubcategories: [] }));
-//         setActiveCategoryFilter('all');
-//         setCurrentPage(1);
-//         setForceFetch((prev) => prev + 1);
-//         url.searchParams.delete('category');
-//       }
-//       window.history.pushState({}, '', url);
-//     };
-//     window.addEventListener('categoryFilterChanged', handleCategoryFilterChange);
-//     return () => window.removeEventListener('categoryFilterChanged', handleCategoryFilterChange);
-//   }, []);
-
-//   const fetchProducts = async () => {
-//     setLoading(true);
-//     try {
-//       const q = new URLSearchParams();
-//       q.append('page', currentPage);
-//       q.append('limit', ITEMS_PER_PAGE);
-//       if (filters.search) q.append('search', filters.search);
-//       if (filters.categories.length > 0) filters.categories.forEach((c) => q.append('category', c));
-//       if (filters.subcategories.length > 0) filters.subcategories.forEach((s) => q.append('subcategory', s));
-//       if (filters.childSubcategories.length > 0) filters.childSubcategories.forEach((c) => q.append('childSubcategory', c));
-//       if (filters.brands.length > 0) filters.brands.forEach((b) => q.append('brand', b));
-//       if (filters.ageGroup) q.append('ageGroup', filters.ageGroup);
-//       if (filters.priceRange.min) q.append('minPrice', filters.priceRange.min);
-//       if (filters.priceRange.max) q.append('maxPrice', filters.priceRange.max);
-
-//       let sort = 'newest';
-//       switch (filters.sortBy) {
-//         case 'price_low':
-//           sort = 'price_asc';
-//           break;
-//         case 'price_high':
-//           sort = 'price_desc';
-//           break;
-//         case 'name_asc':
-//           sort = 'name_asc';
-//           break;
-//         default:
-//           sort = 'newest';
-//       }
-//       q.append('sort', sort);
-
-//       const res = await fetch(`http://localhost:5000/api/products?${q.toString()}`);
-//       const data = await res.json();
-//       if (data.success) {
-//         setProducts(data.data || []);
-//         setTotalPages(data.pagination?.pages || 1);
-//         setTotalProducts(data.pagination?.total || 0);
-//       }
-//     } catch (err) {
-//       console.error(err);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const handleCategoryChange = (categoryId) => {
-//     saveScrollPosition();
-//     setFilters((prev) => {
-//       const next = prev.categories.includes(categoryId)
-//         ? prev.categories.filter((id) => id !== categoryId)
-//         : [...prev.categories, categoryId];
-//       return { ...prev, categories: next, subcategories: [], childSubcategories: [] };
-//     });
-//     setChildSubcategories([]);
-//     setShowChildSubcategory(false);
-//     setCurrentPage(1);
-//     const isSelected = !filters.categories.includes(categoryId);
-//     const newCategory = isSelected ? categoryId : null;
-//     setActiveCategoryFilter(newCategory || 'all');
-//     const params = new URLSearchParams(window.location.search);
-//     if (newCategory) params.set('category', newCategory);
-//     else params.delete('category');
-//     params.delete('subcategory');
-//     params.delete('childSubcategory');
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//     window.dispatchEvent(new CustomEvent('categoryFilterChanged', { detail: { categoryId: newCategory } }));
-//   };
-
-//   const handleRemoveCategory = (categoryId) => {
-//     saveScrollPosition();
-//     setFilters((prev) => ({
-//       ...prev,
-//       categories: prev.categories.filter((id) => id !== categoryId),
-//       subcategories: [],
-//       childSubcategories: [],
-//     }));
-//     setSubcategories([]);
-//     setChildSubcategories([]);
-//     setShowChildSubcategory(false);
-//     setActiveCategoryFilter('all');
-//     setCurrentPage(1);
-//     const params = new URLSearchParams(window.location.search);
-//     params.delete('category');
-//     params.delete('subcategory');
-//     params.delete('childSubcategory');
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//     window.dispatchEvent(new CustomEvent('categoryFilterChanged', { detail: { categoryId: null } }));
-//   };
-
-//   const handleSubcategoryChange = (subId) => {
-//     saveScrollPosition();
-//     const isCurrentlySelected = filters.subcategories.includes(subId);
-//     const nextSubs = isCurrentlySelected
-//       ? filters.subcategories.filter((id) => id !== subId)
-//       : [...filters.subcategories, subId];
-//     setFilters((prev) => ({ ...prev, subcategories: nextSubs, childSubcategories: [] }));
-//     setChildSubcategories([]);
-//     setShowChildSubcategory(false);
-//     setCurrentPage(1);
-//     const params = new URLSearchParams(window.location.search);
-//     params.delete('childSubcategory');
-//     if (nextSubs.length === 0) params.delete('subcategory');
-//     else params.set('subcategory', subId);
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const handleRemoveSubcategory = (subId) => {
-//     saveScrollPosition();
-//     setFilters((prev) => ({ ...prev, subcategories: prev.subcategories.filter((id) => id !== subId), childSubcategories: [] }));
-//     setChildSubcategories([]);
-//     setShowChildSubcategory(false);
-//     setCurrentPage(1);
-//     const params = new URLSearchParams(window.location.search);
-//     params.delete('subcategory');
-//     params.delete('childSubcategory');
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const handleChildSubcategoryChange = (cid) => {
-//     saveScrollPosition();
-//     const isCurrentlySelected = filters.childSubcategories.includes(cid);
-//     const nextChildren = isCurrentlySelected
-//       ? filters.childSubcategories.filter((id) => id !== cid)
-//       : [...filters.childSubcategories, cid];
-//     setFilters((prev) => ({ ...prev, childSubcategories: nextChildren }));
-//     setCurrentPage(1);
-//     const params = new URLSearchParams(window.location.search);
-//     if (filters.subcategories[0] && !params.get('subcategory')) {
-//       params.set('subcategory', filters.subcategories[0]);
-//     }
-//     if (nextChildren.length === 0) params.delete('childSubcategory');
-//     else params.set('childSubcategory', cid);
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const handleRemoveChildSubcategory = (cid) => {
-//     saveScrollPosition();
-//     setFilters((prev) => ({ ...prev, childSubcategories: prev.childSubcategories.filter((id) => id !== cid) }));
-//     setCurrentPage(1);
-//     const params = new URLSearchParams(window.location.search);
-//     params.delete('childSubcategory');
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const handleBrandChange = (brand) => {
-//     saveScrollPosition();
-//     setFilters((prev) => {
-//       const next = prev.brands.includes(brand) ? prev.brands.filter((b) => b !== brand) : [...prev.brands, brand];
-//       return { ...prev, brands: next };
-//     });
-//     setCurrentPage(1);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const handleRemoveBrand = (brand) => {
-//     saveScrollPosition();
-//     setFilters((prev) => ({ ...prev, brands: prev.brands.filter((b) => b !== brand) }));
-//     setCurrentPage(1);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const applyPriceRange = () => {
-//     saveScrollPosition();
-//     setFilters((prev) => ({ ...prev, priceRange: { min: minPriceInput || '', max: maxPriceInput || '' } }));
-//     setCurrentPage(1);
-//     setForceFetch((prev) => prev + 1);
-//     setOpenDropdown(null);
-//   };
-
-//   const clearPriceRange = () => {
-//     saveScrollPosition();
-//     setMinPriceInput('');
-//     setMaxPriceInput('');
-//     setFilters((prev) => ({ ...prev, priceRange: { min: '', max: '' } }));
-//     setCurrentPage(1);
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const clearFilters = () => {
-//     saveScrollPosition();
-//     setSearchInput('');
-//     setFilters({
-//       search: '',
-//       categories: [],
-//       subcategories: [],
-//       childSubcategories: [],
-//       brands: [],
-//       ageGroup: '',
-//       priceRange: { min: '', max: '' },
-//       sortBy: 'newest',
-//     });
-//     setSubcategories([]);
-//     setChildSubcategories([]);
-//     setShowChildSubcategory(false);
-//     setActiveCategoryFilter('all');
-//     setMinPriceInput('');
-//     setMaxPriceInput('');
-//     setCurrentPage(1);
-//     lastProcessedAgeRef.current = '';
-//     window.history.pushState({}, '', window.location.pathname);
-//     window.dispatchEvent(new CustomEvent('categoryFilterChanged', { detail: { categoryId: null } }));
-//     setForceFetch((prev) => prev + 1);
-//   };
-
-//   const handleAgeTabChange = (age) => {
-//     saveScrollPosition();
-//     setFilters((prev) => ({ ...prev, ageGroup: age }));
-//     setCurrentPage(1);
-//     lastProcessedAgeRef.current = age;
-//     const params = new URLSearchParams(window.location.search);
-//     if (age) params.set('ageGroup', age);
-//     else params.delete('ageGroup');
-//     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-//   };
-
-//   const handlePageChange = (newPage) => {
-//     saveScrollPosition();
-//     setCurrentPage(newPage);
-//   };
-
-//   const getActiveFilterCount = () => {
-//     let count = 0;
-//     if (filters.search) count++;
-//     if (filters.categories.length > 0) count += filters.categories.length;
-//     if (filters.subcategories.length > 0) count += filters.subcategories.length;
-//     if (filters.childSubcategories.length > 0) count += filters.childSubcategories.length;
-//     if (filters.brands.length > 0) count += filters.brands.length;
-//     if (filters.ageGroup) count++;
-//     if (filters.priceRange.min || filters.priceRange.max) count++;
-//     return count;
-//   };
-
-//   const onCartStatusChange = useCallback((productId, isInCart) => {
-//     setProductsInCart((prev) => ({ ...prev, [productId]: isInCart }));
-//   }, []);
-
-//   useEffect(() => {
-//     return () => {
-//       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-//     };
-//   }, []);
-
-//   const activeFilterItems = (() => {
-//     const items = [];
-//     if (filters.search) {
-//       items.push({
-//         key: `search-${filters.search}`,
-//         label: `Search: "${filters.search}"`,
-//         onRemove: handleClearSearch,
-//       });
-//     }
-//     filters.categories.forEach((catId) => {
-//       const c = categories.find((x) => x._id === catId);
-//       if (c) items.push({ key: `cat-${catId}`, label: c.name, onRemove: () => handleRemoveCategory(catId) });
-//     });
-//     filters.subcategories.forEach((subId) => {
-//       const s = subcategories.find((x) => x._id === subId);
-//       if (s) items.push({ key: `sub-${subId}`, label: s.name, onRemove: () => handleRemoveSubcategory(subId) });
-//     });
-//     filters.childSubcategories.forEach((cid) => {
-//       const c = childSubcategories.find((x) => x._id === cid);
-//       if (c) items.push({ key: `child-${cid}`, label: c.name, onRemove: () => handleRemoveChildSubcategory(cid) });
-//     });
-//     filters.brands.forEach((brand, i) => {
-//       items.push({ key: `brand-${brand || i}`, label: brand, onRemove: () => handleRemoveBrand(brand) });
-//     });
-//     if (filters.ageGroup) {
-//       items.push({
-//         key: `age-${filters.ageGroup}`,
-//         label: `Age: ${filters.ageGroup} years`,
-//         onRemove: () => handleAgeTabChange(''),
-//       });
-//     }
-//     if (filters.priceRange.min || filters.priceRange.max) {
-//       items.push({
-//         key: 'price',
-//         label: `Tk ${filters.priceRange.min || '0'} - ${filters.priceRange.max || '∞'}`,
-//         onRemove: clearPriceRange,
-//       });
-//     }
-//     return items;
-//   })();
-
-//   const AGE_TABS = [
-//     { value: '', label: 'All' },
-//     { value: '0-2', label: '0-2 Years' },
-//     { value: '3-5', label: '3-5 Years' },
-//     { value: '6-10', label: '6-10 Years' },
-//     { value: '11-14', label: '11-14 Years' },
-//     { value: '14+', label: '14+ Years' },
-//   ];
-
-//   const toggleDropdown = (name) => {
-//     setOpenDropdown((prev) => (prev === name ? null : name));
-//   };
-
-//   // ============================================================
-//   // RENDER
-//   // ============================================================
-//   return (
-//     <>
-//       <LoadingBar isVisible={loading} />
-//       <Navbar />
-
-//       <main className="relative min-h-screen" style={{ backgroundColor: BG_CREAM, fontFamily: FONT_BODY }}>
-//         <div className="mx-auto max-w-[1500px] px-4 pt-6 sm:px-6 lg:px-8 -mt-16">
-
-//           {/* BREADCRUMB */}
-//           <div className="mb-3 flex items-center gap-2 text-[11px] sm:text-xs" style={{ color: TEXT_MUTED }}>
-//             <Link href="/" className="hover:underline">Home</Link>
-//             <span>/</span>
-//             <span style={{ color: TEXT_DARK }}>All Toys</span>
-//             {filters.categories.length > 0 && (
-//               <>
-//                 <span>/</span>
-//                 <span style={{ color: TEXT_DARK }}>
-//                   {categories.find((c) => c._id === filters.categories[0])?.name || 'Category'}
-//                 </span>
-//               </>
-//             )}
-//           </div>
-
-//           {/* HEADER + SEARCH (search on top, under All Toys) */}
-//           <div className="mb-5">
-//             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: TEXT_DARK, fontFamily: FONT_HEADING }}>
-//               All Toys
-//             </h1>
-//             <p className="mt-1 max-w-3xl text-sm leading-relaxed" style={{ color: TEXT_BODY }}>
-//               Explore our full collection of toys for every age. Filter by category, age group, price, or brand to find the perfect pick.
-//             </p>
-
-//             {/* Search bar right under header */}
-//             <div className="mt-3 flex w-full max-w-2xl items-center gap-2">
-//               <div className="relative flex-1">
-//                 <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: TEXT_MUTED }} />
-//                 <input
-//                   type="text"
-//                   placeholder="Search toys..."
-//                   value={searchInput}
-//                   onChange={handleSearchChange}
-//                   className="w-full rounded-full border bg-white py-2.5 pl-10 pr-10 text-[13px] focus:outline-none focus:ring-2"
-//                   style={{ borderColor: BORDER_SOFT, color: TEXT_DARK }}
-//                 />
-//                 {searchInput && (
-//                   <button
-//                     onClick={handleClearSearch}
-//                     className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5"
-//                     style={{ color: TEXT_MUTED }}
-//                     aria-label="Clear search"
-//                   >
-//                     <X className="h-3.5 w-3.5" />
-//                   </button>
-//                 )}
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* MAIN LAYOUT */}
-//           <div className="grid grid-cols-1 gap-6 pb-16 lg:grid-cols-[260px_1fr]">
-
-//           <aside className="hidden lg:block">
-//   <div
-//     className="sticky top-18 max-h-[calc(100vh-7rem)] overflow-y-auto border bg-white p-4 custom-scroll"
-//     style={{ borderColor: BORDER_SOFT }}
-//   >
-//     {/* CATEGORY */}
-//     <div className="mb-5">
-//       <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: TEXT_DARK, fontFamily: FONT_HEADING }}>
-//         Category
-//       </h3>
-//       <div className="space-y-1.5">
-//         {categories.length === 0 ? (
-//           <p className="text-[12px]" style={{ color: TEXT_MUTED }}>Loading...</p>
-//         ) : (
-//           categories.map((c) => (
-//             <label key={c._id} className="flex cursor-pointer items-center gap-2 py-0.5">
-//               <input
-//                 type="checkbox"
-//                 checked={filters.categories.includes(c._id)}
-//                 onChange={() => handleCategoryChange(c._id)}
-//                 className="h-4 w-4"
-//                 style={{ accentColor: BRAND }}
-//               />
-//               <span className="text-[12.5px]" style={{ color: TEXT_DARK }}>{c.name}</span>
-//             </label>
-//           ))
-//         )}
-//       </div>
-//       {selectedCategory && subcategories.length > 0 && (
-//         <div className="mt-3 border-t pt-3" style={{ borderColor: BORDER_SOFT }}>
-//           <h4 className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: TEXT_MUTED, fontFamily: FONT_HEADING }}>
-//             Subcategories
-//           </h4>
-//           <div className="space-y-1.5">
-//             {subcategories.map((s) => (
-//               <label key={s._id} className="flex cursor-pointer items-center gap-2 py-0.5">
-//                 <input
-//                   type="checkbox"
-//                   checked={filters.subcategories.includes(s._id)}
-//                   onChange={() => handleSubcategoryChange(s._id)}
-//                   className="h-4 w-4"
-//                   style={{ accentColor: BRAND }}
-//                 />
-//                 <span className="text-[12px]" style={{ color: TEXT_DARK }}>{s.name}</span>
-//               </label>
-//             ))}
-//           </div>
-//         </div>
-//       )}
-//     </div>
-
-//     {/* PRICE RANGE */}
-//     <div className="mb-5 border-t pt-4" style={{ borderColor: BORDER_SOFT }}>
-//       <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: TEXT_DARK, fontFamily: FONT_HEADING }}>
-//         Price Range
-//       </h3>
-//       <div className="flex items-center gap-1.5">
-//         <input
-//           type="text"
-//           inputMode="decimal"
-//           value={minPriceInput}
-//           onChange={(e) => {
-//             const v = e.target.value;
-//             if (v === '' || /^\d*\.?\d*$/.test(v)) setMinPriceInput(v);
-//           }}
-//           placeholder="Min"
-//           className="w-full border bg-white px-2 py-1.5 text-[12px] focus:outline-none"
-//           style={{ borderColor: BORDER_SOFT, color: TEXT_DARK }}
-//         />
-//         <span style={{ color: TEXT_MUTED }}>—</span>
-//         <input
-//           type="text"
-//           inputMode="decimal"
-//           value={maxPriceInput}
-//           onChange={(e) => {
-//             const v = e.target.value;
-//             if (v === '' || /^\d*\.?\d*$/.test(v)) setMaxPriceInput(v);
-//           }}
-//           placeholder="Max"
-//           className="w-full border bg-white px-2 py-1.5 text-[12px] focus:outline-none"
-//           style={{ borderColor: BORDER_SOFT, color: TEXT_DARK }}
-//         />
-//       </div>
-//       <button
-//         onClick={applyPriceRange}
-//         disabled={!minPriceInput && !maxPriceInput}
-//         className="mt-2 w-full py-1.5 text-[12px] font-semibold text-white disabled:opacity-50"
-//         style={{ backgroundColor: BRAND }}
-//       >
-//         Apply
-//       </button>
-//       {(filters.priceRange.min || filters.priceRange.max) && (
-//         <div className="mt-2 flex items-center justify-between border p-1.5" style={{ backgroundColor: BRAND_SOFT, borderColor: BORDER_SOFT }}>
-//           <span className="text-[11px] font-medium" style={{ color: TEXT_DARK }}>
-//             Tk {filters.priceRange.min || '0'} — Tk {filters.priceRange.max || '∞'}
-//           </span>
-//           <button onClick={clearPriceRange} style={{ color: BRAND }} aria-label="Clear price">
-//             <X size={12} />
-//           </button>
-//         </div>
-//       )}
-//     </div>
-
-//     {/* BRAND */}
-//     <div className="mb-4 border-t pt-4" style={{ borderColor: BORDER_SOFT }}>
-//       <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: TEXT_DARK, fontFamily: FONT_HEADING }}>
-//         Brand
-//       </h3>
-//       <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
-//         {brands.length === 0 ? (
-//           <p className="text-[12px]" style={{ color: TEXT_MUTED }}>No brands</p>
-//         ) : (
-//           brands.map((b, i) => (
-//             <label key={b._id || b.name || i} className="flex cursor-pointer items-center gap-2 py-0.5">
-//               <input
-//                 type="checkbox"
-//                 checked={filters.brands.includes(b.name)}
-//                 onChange={() => handleBrandChange(b.name)}
-//                 className="h-4 w-4"
-//                 style={{ accentColor: BRAND }}
-//               />
-//               <span className="text-[12.5px]" style={{ color: TEXT_DARK }}>{b.name}</span>
-//             </label>
-//           ))
-//         )}
-//       </div>
-//     </div>
-
-//     {getActiveFilterCount() > 0 && (
-//       <button
-//         onClick={clearFilters}
-//         className="w-full border py-1.5 text-[11px] font-semibold"
-//         style={{ borderColor: BRAND, color: BRAND }}
-//       >
-//         Clear all filters
-//       </button>
-//     )}
-//   </div>
-// </aside>
-
-//             {/* RIGHT COLUMN */}
-//             <div className="min-w-0">
-//               {/* STICKY AGE TABS + SORT (attached directly under navbar, no gap) */}
-//              <div
-//   className="sticky top-[51px] z-30 mb-4 bg-white/95 p-3 backdrop-blur-md shadow-sm"
-//   style={{ borderBottom: `1px solid ${BORDER_SOFT}` }}
-// >
-//   <div className="flex flex-wrap items-center justify-between gap-3">
-//     {/* LEFT: AGE TABS */}
-//     <div className="flex flex-wrap items-center gap-1.5">
-//       {AGE_TABS.map((tab) => {
-//         const active = (filters.ageGroup || '') === tab.value;
-//         return (
-//           <button
-//             key={tab.value || 'all'}
-//             type="button"
-//             onClick={() => handleAgeTabChange(tab.value)}
-//             className="border px-3 py-1 text-[12px] font-semibold transition"
-//             style={
-//               active
-//                 ? { backgroundColor: BRAND, color: '#fff', borderColor: BRAND }
-//                 : { borderColor: BORDER_SOFT, color: TEXT_DARK, backgroundColor: '#fff' }
-//             }
-//           >
-//             {tab.label}
-//           </button>
-//         );
-//       })}
-//     </div>
-
-//     {/* RIGHT: SORT + GRID/LIST TOGGLE */}
-//     <div className="flex items-center gap-2">
-//       {/* SORT */}
-//       <select
-//         value={filters.sortBy}
-//         onChange={(e) => {
-//           const val = e.target.value;
-//           saveScrollPosition();
-//           setFilters((prev) => ({ ...prev, sortBy: val }));
-//           setCurrentPage(1);
-//         }}
-//         className="border bg-white px-2 py-1.5 text-[11px] focus:outline-none"
-//         style={{ borderColor: BORDER_SOFT, color: TEXT_DARK }}
-//       >
-//         <option value="newest">Newest</option>
-//         <option value="price_low">Price: Low → High</option>
-//         <option value="price_high">Price: High → Low</option>
-//         <option value="name_asc">Name: A → Z</option>
-//       </select>
-
-//       {/* GRID / LIST TOGGLE — placed after sort dropdown */}
-//       <div className="flex items-center gap-1">
-//         <button
-//           type="button"
-//           onClick={() => setViewMode('grid')}
-//           className="flex h-8 w-8 items-center justify-center transition"
-//           style={
-//             viewMode === 'grid'
-//               ? { backgroundColor: BRAND, color: '#fff' }
-//               : { border: `1px solid ${BORDER_SOFT}`, color: TEXT_MUTED, backgroundColor: '#fff' }
-//           }
-//           aria-label="Grid view"
-//         >
-//           <Grid size={14} />
-//         </button>
-//         <button
-//           type="button"
-//           onClick={() => setViewMode('list')}
-//           className="flex h-8 w-8 items-center justify-center transition"
-//           style={
-//             viewMode === 'list'
-//               ? { backgroundColor: BRAND, color: '#fff' }
-//               : { border: `1px solid ${BORDER_SOFT}`, color: TEXT_MUTED, backgroundColor: '#fff' }
-//           }
-//           aria-label="List view"
-//         >
-//           <List size={14} />
-//         </button>
-//       </div>
-//     </div>
-//   </div>
-// </div>
-
-//               {/* ACTIVE FILTERS */}
-//               {activeFilterItems.length > 0 && (
-//                 <div className="mb-4 flex flex-wrap items-center gap-2">
-//                   <span className="text-[11px] font-semibold" style={{ color: TEXT_MUTED }}>Active:</span>
-//                   {activeFilterItems.map((item) => (
-//                     <button
-//                       key={item.key}
-//                       type="button"
-//                       onClick={item.onRemove}
-//                       className="group flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-all hover:opacity-80"
-//                       style={{ borderColor: BRAND, color: BRAND, backgroundColor: '#fff' }}
-//                     >
-//                       <span className="font-medium">{item.label}</span>
-//                       <X size={11} strokeWidth={2.5} className="transition-transform group-hover:scale-125" />
-//                     </button>
-//                   ))}
-//                   <button onClick={clearFilters} className="text-[11px] underline" style={{ color: TEXT_MUTED }}>
-//                     Clear all
-//                   </button>
-//                 </div>
-//               )}
-
-//               {/* PRODUCTS */}
-//               <div>
-//                 {loading ? (
-//                   <div
-//                     className={
-//                       viewMode === 'grid'
-//                         ? 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 lg:gap-x-5'
-//                         : 'grid grid-cols-1 gap-5'
-//                     }
-//                   >
-//                     {[...Array(10)].map((_, i) => (
-//                       <div key={i} className="animate-pulse">
-//                         <div className="aspect-square w-full rounded-2xl" style={{ backgroundColor: '#f0e9dc' }} />
-//                         <div className="pt-2.5">
-//                           <div className="mb-2 h-3 w-3/4 rounded bg-gray-100" />
-//                           <div className="h-3 w-1/2 rounded bg-gray-100" />
-//                         </div>
-//                       </div>
-//                     ))}
-//                   </div>
-//                 ) : products.length === 0 ? (
-//                   <div className="rounded-2xl border bg-white py-16 text-center" style={{ borderColor: BORDER_SOFT }}>
-//                     <Package className="mx-auto mb-3 h-12 w-12" style={{ color: TEXT_MUTED }} />
-//                     <p className="mb-3 text-sm" style={{ color: TEXT_BODY }}>No products found</p>
-//                     <button
-//                       onClick={clearFilters}
-//                       className="rounded-full px-4 py-1.5 text-xs font-semibold text-white"
-//                       style={{ backgroundColor: BRAND }}
-//                     >
-//                       Clear Filters
-//                     </button>
-//                   </div>
-//                 ) : (
-//                   <>
-//                     {viewMode === 'grid' ? (
-//                       <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 lg:gap-x-5">
-//                         {products.map((p) => (
-//                           <ProductGridCard
-//                             key={p._id}
-//                             product={p}
-//                             router={router}
-//                             isInCart={productsInCart[p._id] || false}
-//                             onViewInCart={openCartSidebar}
-//                             onCartStatusChange={onCartStatusChange}
-//                           />
-//                         ))}
-//                       </div>
-//                     ) : (
-//                       <div className="space-y-3">
-//                         {products.map((p) => (
-//                           <ProductListCard
-//                             key={p._id}
-//                             product={p}
-//                             router={router}
-//                             isInCart={productsInCart[p._id] || false}
-//                             onViewInCart={openCartSidebar}
-//                             onCartStatusChange={onCartStatusChange}
-//                           />
-//                         ))}
-//                       </div>
-//                     )}
-
-//                     {totalPages > 1 && (
-//                       <div className="mt-12 flex items-center justify-center border-t pt-6" style={{ borderColor: BORDER_SOFT }}>
-//                         <div className="flex items-center gap-1">
-//                           <button
-//                             type="button"
-//                             onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
-//                             disabled={currentPage === 1}
-//                             className="flex h-8 w-8 items-center justify-center rounded-lg border disabled:cursor-not-allowed disabled:opacity-30"
-//                             style={{ borderColor: BORDER_SOFT, color: TEXT_MUTED, backgroundColor: '#fff' }}
-//                           >
-//                             <ChevronLeft size={12} />
-//                           </button>
-//                           {[...Array(totalPages)].map((_, i) => {
-//                             const p = i + 1;
-//                             if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
-//                               return (
-//                                 <button
-//                                   key={i}
-//                                   type="button"
-//                                   onClick={() => handlePageChange(p)}
-//                                   className={`h-8 w-8 rounded-lg text-[10px] font-bold transition ${currentPage === p ? 'text-white' : ''}`}
-//                                   style={
-//                                     currentPage === p
-//                                       ? { backgroundColor: BRAND }
-//                                       : { border: `1px solid ${BORDER_SOFT}`, color: TEXT_DARK, backgroundColor: '#fff' }
-//                                   }
-//                                 >
-//                                   {p}
-//                                 </button>
-//                               );
-//                             } else if (p === currentPage - 2 || p === currentPage + 2) {
-//                               return (
-//                                 <span key={i} className="text-xs" style={{ color: TEXT_MUTED }}>...</span>
-//                               );
-//                             }
-//                             return null;
-//                           })}
-//                           <button
-//                             type="button"
-//                             onClick={() => handlePageChange(Math.min(currentPage + 1, totalPages))}
-//                             disabled={currentPage === totalPages}
-//                             className="flex h-8 w-8 items-center justify-center rounded-lg border disabled:cursor-not-allowed disabled:opacity-30"
-//                             style={{ borderColor: BORDER_SOFT, color: TEXT_MUTED, backgroundColor: '#fff' }}
-//                           >
-//                             <ChevronRight size={12} />
-//                           </button>
-//                         </div>
-//                       </div>
-//                     )}
-//                   </>
-//                 )}
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </main>
-
-//       <FilterSidebar
-//         isOpen={isFilterOpen}
-//         onClose={() => setIsFilterOpen(false)}
-//         activeSection={activeFilterSection}
-//         categories={categories}
-//         subcategories={subcategories}
-//         childSubcategories={childSubcategories}
-//         brands={brands}
-//         filters={filters}
-//         handleCategoryChange={handleCategoryChange}
-//         handleSubcategoryChange={handleSubcategoryChange}
-//         handleChildSubcategoryChange={handleChildSubcategoryChange}
-//         handleBrandChange={handleBrandChange}
-//         minPriceInput={minPriceInput}
-//         maxPriceInput={maxPriceInput}
-//         setMinPriceInput={setMinPriceInput}
-//         setMaxPriceInput={setMaxPriceInput}
-//         applyPriceRange={applyPriceRange}
-//         clearPriceRange={clearPriceRange}
-//         getActiveFilterCount={getActiveFilterCount}
-//         clearFilters={clearFilters}
-//         selectedCategory={selectedCategory}
-//         showChildSubcategory={showChildSubcategory}
-//       />
-
-//       <CartSidebar isOpen={isCartOpen} onClose={closeCartSidebar} />
-
-//       <Footer />
-
-//       <style jsx global>{`
-//         @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap');
-//       `}</style>
-
-//       <style jsx>{`
-//         @keyframes loading-bar {
-//           0% { transform: translateX(-100%); }
-//           50% { transform: translateX(0); }
-//           100% { transform: translateX(100%); }
-//         }
-//         .animate-loading-bar {
-//           animation: loading-bar 1.5s ease-in-out infinite;
-//         }
-//         .custom-scroll::-webkit-scrollbar {
-//           width: 4px;
-//         }
-//         .custom-scroll::-webkit-scrollbar-track {
-//           background: transparent;
-//         }
-//         .custom-scroll::-webkit-scrollbar-thumb {
-//           background: #d8d2c8;
-//           border-radius: 4px;
-//         }
-//       `}</style>
-//     </>
-//   );
-// }
 
 
 

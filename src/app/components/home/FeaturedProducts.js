@@ -759,7 +759,8 @@ import {
   Heart,
   Eye,
   Zap,
-  MousePointerClick
+  CheckCircle
+
 } from 'lucide-react';
 import { toast } from 'sonner';
 import CartSidebar from '../CartSidebar';
@@ -1220,28 +1221,17 @@ function FeaturedProductCard({
             {/* Actions: Buy Now (wider) + Cart  OR  Select Variant */}
             <div className="flex items-center gap-1.5">
               {hasVariants ? (
-                <button
-                  type="button"
-                  onClick={handleViewDetails}
-                  disabled={isOutOfStock}
-                  aria-label="Select variant"
-                  className="group/select relative flex h-9 min-w-[120px] items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#3279B7] px-4 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(50,121,183,0.25)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#2868a0] hover:shadow-[0_6px_18px_rgba(50,121,183,0.45)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover/select:opacity-100" />
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="relative h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                  <span className="relative">Select Variant</span>
-                </button>
+               <button
+  type="button"
+  onClick={handleViewDetails}
+  disabled={isOutOfStock}
+  aria-label="Select variant"
+  className="group/select relative flex h-9 min-w-[120px] items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#3279B7] px-4 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(50,121,183,0.25)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#2868a0] hover:shadow-[0_6px_18px_rgba(50,121,183,0.45)] disabled:cursor-not-allowed disabled:opacity-50"
+>
+  <span className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover/select:opacity-100" />
+  <CheckCircle className="relative h-4 w-4" />
+  <span className="relative">Select Variant</span>
+</button>
               ) : (
                 <>
                   <button
