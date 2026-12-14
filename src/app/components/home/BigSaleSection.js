@@ -333,7 +333,7 @@ function DiscountedProductCard({
         </div>
       )}
 
-         <Link href={`/products/${productSlug}`}>
+         <Link href={`/product/${productSlug}`}>
         <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl bg-[#f9f6ef] sm:h-40">
           <img
             src={primaryImage}
@@ -379,7 +379,7 @@ function DiscountedProductCard({
       </Link>
 
       <div className="px-1 pt-3 text-center">
-        <Link href={`/products/${productSlug}`}>
+        <Link href={`/product/${productSlug}`}>
           <h3 className="truncate text-xs font-bold text-[#354538] sm:text-sm">
             {product.name}
           </h3>

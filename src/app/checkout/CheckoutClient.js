@@ -69,21 +69,21 @@ import Footer from '../components/layout/Footer';
 // ============================================================
 // 🎨 NISHAT'S COLOR PALETTE (unified with /courses)
 // ============================================================
-const BRAND = '#CC1D34'; // Signature red
-const ACCENT_SAGE = '#8B9D83';
-const ACCENT_SAGE_DARK = '#6b7d63';
-const ACCENT_FOREST = '#53645A';
-const ACCENT_FOREST_DARK = '#6b7d63';
-const DARK_TEXT = '#29362f';
-const MUTED_TEXT = '#687169';
-const CREAM_BG = '#f7f4ef';
-const CREAM_SOFT = '#f0ebe2';
-const CREAM_BORDER = '#e8e2d6';
+const BRAND = '#3279B7';
+const ACCENT_SAGE = '#2f686e';
+const ACCENT_SAGE_DARK = '#24565b';
+const ACCENT_FOREST = '#254a5c';
+const ACCENT_FOREST_DARK = '#24565b';
+const DARK_TEXT = '#2D3A5C';
+const MUTED_TEXT = '#64748b';
+const CREAM_BG = '#f8fbfd';
+const CREAM_SOFT = '#eaf4f7';
+const CREAM_BORDER = '#d4e5ed';
 
 // Fonts — matched to /courses
-const FONT_HEADING = "'Fraunces', serif";
-const FONT_BODY = "'Plus Jakarta Sans', 'Inter', sans-serif";
-const FONT_FAMILY = "'Raleway', 'Inter', sans-serif";
+const FONT_HEADING = "'Comic Neue', 'Poppins', sans-serif";
+const FONT_BODY = "'Comic Neue', 'Poppins', sans-serif";
+const FONT_FAMILY = "'Comic Neue', 'Poppins', sans-serif";
 const FONT_FAMILY_PLAYFAIR = " serif";
 
 // Helper function for unit label
@@ -139,6 +139,8 @@ const CouponModal = ({
   onApply,
   appliedCoupon,
   subtotal,
+  isLoggedIn,
+  onRequireLogin,
 }) => {
   if (!isOpen) return null;
 
@@ -152,13 +154,13 @@ const CouponModal = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[85vh] overflow-hidden rounded-[24px] bg-[#f7f4ef] shadow-[0_24px_80px_-12px_rgba(0,0,0,0.6)] flex flex-col"
+        className="w-full max-w-lg max-h-[85vh] overflow-hidden rounded-[24px] bg-[#f8fbfd] shadow-[0_24px_80px_-12px_rgba(0,0,0,0.6)] flex flex-col"
       >
         {/* Header */}
         <div className="relative px-6 sm:px-7 pt-6 pb-5 border-b border-black/5">
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 p-2 text-[#687169] hover:text-[#29362f] rounded-full hover:bg-black/5 transition-colors"
+            className="absolute right-4 top-4 p-2 text-[#64748b] hover:text-[#2D3A5C] rounded-full hover:bg-black/5 transition-colors"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -175,26 +177,36 @@ const CouponModal = ({
           </div>
 
           <h2
-            className="text-[22px] sm:text-[26px] font-light leading-[1.1] tracking-[-0.02em] text-[#29362f]"
+            className="text-[22px] sm:text-[26px] font-light leading-[1.1] tracking-[-0.02em] text-[#2D3A5C]"
             style={{ fontFamily: FONT_HEADING }}
           >
             Available Coupons
           </h2>
           <p
-            className="mt-1 text-[11px] text-[#687169]"
+            className="mt-1 text-[11px] text-[#64748b]"
             style={{ fontFamily: FONT_BODY }}
           >
             Pick a coupon that works for your order
           </p>
+          {!isLoggedIn && (
+            <Link
+              href="/login"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-[#3279B7] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#2662a0]"
+              style={{ fontFamily: FONT_BODY }}
+            >
+              Log in / Register to apply coupons
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-3">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 className="w-7 h-7 text-[#CC1D34] animate-spin" />
+              <Loader2 className="w-7 h-7 text-[#3279B7] animate-spin" />
               <p
-                className="text-[11px] text-[#687169]"
+                className="text-[11px] text-[#64748b]"
                 style={{ fontFamily: FONT_BODY }}
               >
                 Finding coupons for your order...
@@ -202,17 +214,17 @@ const CouponModal = ({
             </div>
           ) : coupons.length === 0 ? (
             <div className="text-center py-14">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#f0ebe2] flex items-center justify-center">
-                <Ticket className="w-7 h-7 text-[#8B9D83]" />
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#eaf4f7] flex items-center justify-center">
+                <Ticket className="w-7 h-7 text-[#2f686e]" />
               </div>
               <p
-                className="text-[15px] font-light text-[#29362f] mb-1.5"
+                className="text-[15px] font-light text-[#2D3A5C] mb-1.5"
                 style={{ fontFamily: FONT_HEADING }}
               >
                 No coupons available
               </p>
               <p
-                className="text-[11px] text-[#8a938a] max-w-[280px] mx-auto leading-relaxed"
+                className="text-[11px] text-[#64748b] max-w-[280px] mx-auto leading-relaxed"
                 style={{ fontFamily: FONT_BODY }}
               >
                 There are no valid coupons for this order right now. Check back later!
@@ -250,7 +262,14 @@ const CouponModal = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.04, duration: 0.35 }}
-                  onClick={() => !isDisabled && onApply(coupon)}
+                  onClick={() => {
+                    if (isDisabled) return;
+                    if (!isLoggedIn) {
+                      onRequireLogin();
+                      return;
+                    }
+                    onApply(coupon);
+                  }}
                   disabled={isDisabled}
                   className={`group relative w-full text-left transition-all duration-300 ${
                     isDisabled
@@ -262,7 +281,7 @@ const CouponModal = ({
                   <div
                     className={`relative flex overflow-hidden rounded-[14px] ring-1 transition-all ${
                       isApplied
-                        ? 'ring-2 ring-offset-2 ring-offset-[#f7f4ef]'
+                        ? 'ring-2 ring-offset-2 ring-offset-[#f8fbfd]'
                         : 'ring-black/5 hover:shadow-[0_12px_32px_-12px_rgba(41,54,47,0.25)]'
                     }`}
                     style={{ backgroundColor: '#ffffff' }}
@@ -278,7 +297,7 @@ const CouponModal = ({
                         {Array.from({ length: 7 }).map((_, i) => (
                           <span
                             key={i}
-                            className="block h-[3px] w-[3px] rounded-full bg-[#f7f4ef]"
+                            className="block h-[3px] w-[3px] rounded-full bg-[#f8fbfd]"
                           />
                         ))}
                       </div>
@@ -308,7 +327,7 @@ const CouponModal = ({
                     <div className="flex flex-1 min-w-0 flex-col p-3.5 pl-4">
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <p
-                          className="text-[12.5px] font-semibold text-[#29362f] leading-tight line-clamp-1"
+                          className="text-[12.5px] font-semibold text-[#2D3A5C] leading-tight line-clamp-1"
                           style={{ fontFamily: FONT_HEADING }}
                         >
                           {coupon.highlightText || coupon.title}
@@ -330,7 +349,7 @@ const CouponModal = ({
 
                       {coupon.title && coupon.highlightText && (
                         <p
-                          className="text-[10px] text-[#8a938a] line-clamp-1 mb-2"
+                          className="text-[10px] text-[#64748b] line-clamp-1 mb-2"
                           style={{ fontFamily: FONT_BODY }}
                         >
                           {coupon.title}
@@ -364,7 +383,7 @@ const CouponModal = ({
                         {coupon.minimumOrderAmount > 0 && (
                           <span
                             className={`text-[9px] font-medium ${
-                              isMinOrderMet ? 'text-[#687169]' : 'text-red-500'
+                              isMinOrderMet ? 'text-[#64748b]' : 'text-red-500'
                             }`}
                             style={{ fontFamily: FONT_BODY }}
                           >
@@ -373,7 +392,7 @@ const CouponModal = ({
                         )}
                       </div>
 
-                      <div className="mt-2 flex items-center gap-3 text-[9px] text-[#8a938a] flex-wrap">
+                      <div className="mt-2 flex items-center gap-3 text-[9px] text-[#64748b] flex-wrap">
                         {coupon.expiresAt && (
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-2.5 h-2.5" />
@@ -413,15 +432,15 @@ const CouponModal = ({
                         {Array.from({ length: 7 }).map((_, i) => (
                           <span
                             key={i}
-                            className="block h-[3px] w-[3px] rounded-full bg-[#f7f4ef]"
+                            className="block h-[3px] w-[3px] rounded-full bg-[#f8fbfd]"
                           />
                         ))}
                       </div>
                     </div>
                   </div>
 
-                  <span className="pointer-events-none absolute -top-1.5 left-[105px] h-3 w-3 rounded-full bg-[#f7f4ef]" />
-                  <span className="pointer-events-none absolute -bottom-1.5 left-[105px] h-3 w-3 rounded-full bg-[#f7f4ef]" />
+                  <span className="pointer-events-none absolute -top-1.5 left-[105px] h-3 w-3 rounded-full bg-[#f8fbfd]" />
+                  <span className="pointer-events-none absolute -bottom-1.5 left-[105px] h-3 w-3 rounded-full bg-[#f8fbfd]" />
                 </motion.button>
               );
             })
@@ -429,16 +448,16 @@ const CouponModal = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-t border-black/5 bg-[#f7f4ef]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-t border-black/5 bg-[#f8fbfd]">
           <p
-            className="text-[10px] text-[#8a938a]"
+            className="text-[10px] text-[#64748b]"
             style={{ fontFamily: FONT_BODY }}
           >
             {coupons.length} coupon{coupons.length !== 1 ? 's' : ''} available
           </p>
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.15em] text-[#29362f] hover:bg-black/5 transition-colors"
+            className="px-4 py-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.15em] text-[#2D3A5C] hover:bg-black/5 transition-colors"
             style={{ fontFamily: FONT_BODY }}
           >
             Close
@@ -496,19 +515,19 @@ const SearchableSelect = ({
   return (
     <div className="relative" ref={dropdownRef}>
       <div
-        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-xl focus-within:ring-2 focus-within:ring-[#CC1D34] focus-within:border-transparent cursor-pointer flex items-center justify-between transition-all ${
-          disabled ? 'bg-[#f0ebe2]/60 cursor-not-allowed' : 'bg-white'
+        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-xl focus-within:ring-2 focus-within:ring-[#3279B7] focus-within:border-transparent cursor-pointer flex items-center justify-between transition-all ${
+          disabled ? 'bg-[#eaf4f7]/60 cursor-not-allowed' : 'bg-white'
         } ${
           error
             ? 'border-red-500'
-            : 'border-[#e8e2d6] hover:border-[#CC1D34]/40'
+            : 'border-[#d4e5ed] hover:border-[#3279B7]/40'
         }`}
         style={{ fontFamily: FONT_BODY }}
         onClick={() => !disabled && setIsOpen(!isOpen)}
       >
         <span
           className={`text-sm ${
-            selectedOption ? 'text-[#29362f] font-medium' : 'text-[#687169]/60'
+            selectedOption ? 'text-[#2D3A5C] font-medium' : 'text-[#64748b]/60'
           }`}
         >
           {selectedOption || placeholder}
@@ -521,13 +540,13 @@ const SearchableSelect = ({
                 e.stopPropagation();
                 handleClear();
               }}
-              className="text-[#687169]/60 hover:text-[#29362f]"
+              className="text-[#64748b]/60 hover:text-[#2D3A5C]"
             >
               <FaTimes className="w-3 h-3" />
             </button>
           )}
           <FaChevronDown
-            className={`w-3 h-3 text-[#687169]/60 transition-transform ${
+            className={`w-3 h-3 text-[#64748b]/60 transition-transform ${
               isOpen ? 'rotate-180' : ''
             }`}
           />
@@ -535,16 +554,16 @@ const SearchableSelect = ({
       </div>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-[#e8e2d6] rounded-xl shadow-lg max-h-60 overflow-hidden">
-          <div className="p-2 border-b border-[#e8e2d6]/60">
+        <div className="absolute z-50 w-full mt-1 bg-white border border-[#d4e5ed] rounded-xl shadow-lg max-h-60 overflow-hidden">
+          <div className="p-2 border-b border-[#d4e5ed]/60">
             <div className="relative">
-              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#687169]/40 w-3.5 h-3.5" />
+              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#64748b]/40 w-3.5 h-3.5" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search..."
-                className="w-full pl-9 pr-3 py-2 border border-[#e8e2d6] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#CC1D34] text-sm"
+                className="w-full pl-9 pr-3 py-2 border border-[#d4e5ed] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3279B7] text-sm"
                 style={{ fontFamily: FONT_BODY }}
                 onClick={(e) => e.stopPropagation()}
               />
@@ -557,7 +576,7 @@ const SearchableSelect = ({
                   key={idx}
                   type="button"
                   onClick={() => handleSelect(option)}
-                  className="w-full px-4 py-2.5 text-left hover:bg-[#f7f4ef] transition-colors text-sm text-[#29362f]"
+                  className="w-full px-4 py-2.5 text-left hover:bg-[#f8fbfd] transition-colors text-sm text-[#2D3A5C]"
                   style={{ fontFamily: FONT_BODY }}
                 >
                   {option}
@@ -565,7 +584,7 @@ const SearchableSelect = ({
               ))
             ) : (
               <div
-                className="px-4 py-3 text-sm text-[#687169]/60 text-center"
+                className="px-4 py-3 text-sm text-[#64748b]/60 text-center"
                 style={{ fontFamily: FONT_BODY }}
               >
                 No results found
@@ -584,23 +603,23 @@ const SearchableSelect = ({
 // ============================================================
 // PAYMENT SELECTOR — RED ACCENT (BRAND)
 // ============================================================
-const PaymentSelector = ({ onSubmit, isSubmitting, disabled }) => {
+const PaymentSelector = ({ onSubmit, isSubmitting, disabledReason }) => {
   return (
     <div>
-      <div className="bg-gradient-to-r from-[#CC1D34]/8 to-[#8B9D83]/10 rounded-xl p-4 border-2 border-[#CC1D34]/25">
+      <div className="bg-gradient-to-r from-[#3279B7]/8 to-[#2f686e]/10 rounded-xl p-4 border-2 border-[#3279B7]/25">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 bg-[#CC1D34]  rounded-full flex items-center justify-center flex-shrink-0 shadow-lg shadow-[#CC1D34]/25">
+          <div className="w-10 h-10 bg-[#3279B7]  rounded-full flex items-center justify-center flex-shrink-0 shadow-lg shadow-[#3279B7]/25">
             <FaMoneyBillWave className="w-5 h-5 text-white" />
           </div>
           <div>
             <h4
-              className="font-bold text-[#29362f] text-sm"
+              className="font-bold text-[#2D3A5C] text-sm"
               style={{ fontFamily: FONT_HEADING }}
             >
               Cash on Delivery
             </h4>
             <p
-              className="text-xs text-[#687169]"
+              className="text-xs text-[#64748b]"
               style={{ fontFamily: FONT_BODY }}
             >
               Pay when you receive your order
@@ -609,20 +628,28 @@ const PaymentSelector = ({ onSubmit, isSubmitting, disabled }) => {
         </div>
       </div>
 
-      {disabled ? (
+      {disabledReason ? (
         <div
-          className="w-full mt-4 bg-[#f0ebe2] text-[#687169] py-3 rounded-xl font-semibold text-center cursor-not-allowed flex items-center justify-center gap-2 text-sm border border-[#e8e2d6]"
+          className="w-full mt-4 bg-[#eaf4f7] text-[#64748b] py-3 rounded-xl font-semibold text-center cursor-not-allowed flex items-center justify-center gap-2 text-sm border border-[#d4e5ed]"
           style={{ fontFamily: FONT_BODY }}
         >
-          <FaShieldAlt className="w-4 h-4 text-[#8B9D83]" />
-          Checkout Disabled for Admin/Moderator
+          {disabledReason === 'admin' ? (
+            <FaShieldAlt className="w-4 h-4 text-[#2f686e]" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-[#2f686e]" />
+          )}
+          {disabledReason === 'variant'
+            ? 'Select a variant before placing order'
+            : disabledReason === 'color'
+              ? 'Select a color before placing order'
+              : 'Checkout Disabled for Admin/Moderator'}
         </div>
       ) : (
         <button
           type="button"
           onClick={onSubmit}
           disabled={isSubmitting}
-          className="w-full mt-4 bg-gradient-to-r from-[#CC1D34] to-[#8A2530] text-white py-3.5 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#CC1D34]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-2"
+          className="w-full mt-4 bg-gradient-to-r from-[#3279B7] to-[#2662a0] text-white py-3.5 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#3279B7]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-2"
           style={{ fontFamily: FONT_BODY }}
         >
           {isSubmitting ? (
@@ -661,9 +688,9 @@ const OrderSuccessModal = ({
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[#e8e2d6]"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[#d4e5ed]"
       >
-        <div className="p-6 bg-gradient-to-r from-[#CC1D34] to-[#8A2530] text-white text-center">
+        <div className="p-6 bg-gradient-to-r from-[#3279B7] to-[#2662a0] text-white text-center">
           <div className="w-16 h-16 mx-auto mb-3 bg-white/20 rounded-full flex items-center justify-center">
             <FaCheckCircle className="w-8 h-8 text-white" />
           </div>
@@ -683,27 +710,27 @@ const OrderSuccessModal = ({
 
         <div className="p-6 text-center">
           <p
-            className="text-[#29362f] mb-2 font-semibold"
+            className="text-[#2D3A5C] mb-2 font-semibold"
             style={{ fontFamily: FONT_HEADING }}
           >
             Thank you for your order!
           </p>
           <p
-            className="text-sm text-[#687169] mb-4"
+            className="text-sm text-[#64748b] mb-4"
             style={{ fontFamily: FONT_BODY }}
           >
             We'll notify you when it ships.
           </p>
           {orderId && (
-            <div className="bg-[#f7f4ef] rounded-lg p-3 mb-4 border border-[#e8e2d6]">
+            <div className="bg-[#f8fbfd] rounded-lg p-3 mb-4 border border-[#d4e5ed]">
               <p
-                className="text-xs text-[#687169]"
+                className="text-xs text-[#64748b]"
                 style={{ fontFamily: FONT_BODY }}
               >
                 Order Reference
               </p>
               <p
-                className="text-sm font-mono font-bold text-[#29362f]"
+                className="text-sm font-mono font-bold text-[#2D3A5C]"
                 style={{ fontFamily: FONT_BODY }}
               >
                 {orderId.slice(-8).toUpperCase()}
@@ -711,23 +738,23 @@ const OrderSuccessModal = ({
             </div>
           )}
           {customerEmail ? (
-            <div className="bg-[#8B9D83]/10 rounded-lg p-3 mb-4 flex items-start gap-2 text-left border border-[#8B9D83]/25">
-              <FaCheckCircle className="w-4 h-4 text-[#8B9D83] mt-0.5 flex-shrink-0" />
+            <div className="bg-[#2f686e]/10 rounded-lg p-3 mb-4 flex items-start gap-2 text-left border border-[#2f686e]/25">
+              <FaCheckCircle className="w-4 h-4 text-[#2f686e] mt-0.5 flex-shrink-0" />
               <p
-                className="text-xs text-[#29362f]"
+                className="text-xs text-[#2D3A5C]"
                 style={{ fontFamily: FONT_BODY }}
               >
                 A confirmation email has been sent to{' '}
-                <span className="font-medium text-[#8B9D83]">
+                <span className="font-medium text-[#2f686e]">
                   {customerEmail}
                 </span>
               </p>
             </div>
           ) : (
-            <div className="bg-[#f7f4ef] rounded-lg p-3 mb-4 flex items-start gap-2 text-left border border-[#e8e2d6]">
-              <FaCheckCircle className="w-4 h-4 text-[#8B9D83] mt-0.5 flex-shrink-0" />
+            <div className="bg-[#f8fbfd] rounded-lg p-3 mb-4 flex items-start gap-2 text-left border border-[#d4e5ed]">
+              <FaCheckCircle className="w-4 h-4 text-[#2f686e] mt-0.5 flex-shrink-0" />
               <p
-                className="text-xs text-[#29362f]"
+                className="text-xs text-[#2D3A5C]"
                 style={{ fontFamily: FONT_BODY }}
               >
                 Order placed successfully! Check your phone for updates.
@@ -736,7 +763,7 @@ const OrderSuccessModal = ({
           )}
         </div>
 
-        <div className="p-4 border-t border-[#e8e2d6] bg-[#f7f4ef] flex flex-col sm:flex-row gap-2">
+        <div className="p-4 border-t border-[#d4e5ed] bg-[#f8fbfd] flex flex-col sm:flex-row gap-2">
           <button
             onClick={() => {
               onClose();
@@ -744,14 +771,14 @@ const OrderSuccessModal = ({
                 router.push('/customer/orders');
               }
             }}
-            className="flex-1 px-4 py-2.5 bg-gradient-to-r from-[#CC1D34] to-[#8A2530] text-white rounded-xl hover:shadow-lg hover:shadow-[#CC1D34]/25 transition-colors text-sm font-medium"
+            className="flex-1 px-4 py-2.5 bg-gradient-to-r from-[#3279B7] to-[#2662a0] text-white rounded-xl hover:shadow-lg hover:shadow-[#3279B7]/25 transition-colors text-sm font-medium"
             style={{ fontFamily: FONT_BODY }}
           >
             {isLoggedIn ? 'View My Orders' : 'Continue Shopping'}
           </button>
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 border border-[#e8e2d6] text-[#29362f] rounded-xl hover:bg-white transition-colors text-sm font-medium"
+            className="flex-1 px-4 py-2.5 border border-[#d4e5ed] text-[#2D3A5C] rounded-xl hover:bg-white transition-colors text-sm font-medium"
             style={{ fontFamily: FONT_BODY }}
           >
             Close
@@ -969,12 +996,12 @@ const CartItem = ({
     <div
       className={`bg-white rounded-lg border ${
         isBaseProduct
-          ? 'border-[#8B9D83]/30 bg-[#f7f4ef]/30'
-          : 'border-[#8B9D83]/15'
-      } p-1.5 hover:border-[#8B9D83]/40 transition-all`}
+          ? 'border-[#2f686e]/30 bg-[#f8fbfd]/30'
+          : 'border-[#2f686e]/15'
+      } p-1.5 hover:border-[#2f686e]/40 transition-all`}
     >
       <div className="flex items-center gap-1.5">
-        <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#8B9D83]/20 flex-shrink-0 bg-[#f7f4ef]">
+        <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#2f686e]/20 flex-shrink-0 bg-[#f8fbfd]">
           {variantImage ? (
             <img
               src={variantImage}
@@ -989,19 +1016,19 @@ const CartItem = ({
               }}
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[#f7f4ef]">
-              <Package className="w-3.5 h-3.5 text-[#8B9D83]/40" />
+            <div className="w-full h-full flex items-center justify-center bg-[#f8fbfd]">
+              <Package className="w-3.5 h-3.5 text-[#2f686e]/40" />
             </div>
           )}
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1 flex-wrap">
-            <span className="text-[10px] font-medium text-[#29362f]">
+            <span className="text-[10px] font-medium text-[#2D3A5C]">
               {getDisplayName()}
             </span>
             {variant.selectedColor && (
-              <span className="inline-flex items-center gap-0.5 text-[8px] text-[#8B9D83]">
+              <span className="inline-flex items-center gap-0.5 text-[8px] text-[#2f686e]">
                 <Circle
                   className="w-2 h-2"
                   style={{
@@ -1013,23 +1040,23 @@ const CartItem = ({
               </span>
             )}
             {variant.isSubVariant && (
-              <span className="text-[7px] bg-[#f0ebe2] text-[#687169] px-1 py-0.5 rounded">
+              <span className="text-[7px] bg-[#eaf4f7] text-[#64748b] px-1 py-0.5 rounded">
                 Sub
               </span>
             )}
             {variant.isVariant && !variant.isSubVariant && !isBaseProduct && (
-              <span className="text-[7px] bg-[#f0ebe2] text-[#687169] px-1 py-0.5 rounded">
+              <span className="text-[7px] bg-[#eaf4f7] text-[#64748b] px-1 py-0.5 rounded">
                 Var
               </span>
             )}
             {isBaseProduct && (
-              <span className="text-[7px] bg-[#f0ebe2] text-[#8a938a] px-1 py-0.5 rounded">
+              <span className="text-[7px] bg-[#eaf4f7] text-[#64748b] px-1 py-0.5 rounded">
                 Default
               </span>
             )}
           </div>
           <div className="flex items-center gap-1 mt-0.5">
-            <span className="text-[10px] font-semibold text-[#CC1D34]">
+            <span className="text-[10px] font-semibold text-[#3279B7]">
               ৳{price.toFixed(2)}
             </span>
             {hasDiscount && (
@@ -1046,19 +1073,19 @@ const CartItem = ({
           </div>
         </div>
 
-        <div className="flex items-center border border-[#8B9D83]/20 rounded-lg overflow-hidden bg-white flex-shrink-0">
+        <div className="flex items-center border border-[#2f686e]/20 rounded-lg overflow-hidden bg-white flex-shrink-0">
           <button
             onClick={() => {
               const newQty = Math.max(1, variant.quantity - 1);
               handleQuantityChange(newQty);
             }}
             disabled={isUpdating || variant.quantity <= 1}
-            className="w-5 h-5 flex items-center justify-center hover:bg-[#8B9D83]/15 disabled:opacity-50 transition-colors text-gray-500 hover:text-[#8B9D83]"
+            className="w-5 h-5 flex items-center justify-center hover:bg-[#2f686e]/15 disabled:opacity-50 transition-colors text-gray-500 hover:text-[#2f686e]"
           >
             <Minus className="w-2 h-2" />
           </button>
 
-          <span className="w-5 text-center text-[10px] font-medium text-[#29362f]">
+          <span className="w-5 text-center text-[10px] font-medium text-[#2D3A5C]">
             {variant.quantity}
           </span>
 
@@ -1072,7 +1099,7 @@ const CartItem = ({
               }
             }}
             disabled={isUpdating || variant.quantity >= variant.stockQuantity}
-            className="w-5 h-5 flex items-center justify-center hover:bg-[#8B9D83]/15 disabled:opacity-50 transition-colors text-gray-500 hover:text-[#8B9D83]"
+            className="w-5 h-5 flex items-center justify-center hover:bg-[#2f686e]/15 disabled:opacity-50 transition-colors text-gray-500 hover:text-[#2f686e]"
           >
             <Plus className="w-2 h-2" />
           </button>
@@ -1081,7 +1108,7 @@ const CartItem = ({
         <button
           onClick={onRemove}
           disabled={isUpdating}
-          className="p-0.5 text-gray-400/40 hover:text-[#CC1D34] hover:bg-red-50 rounded transition-colors flex-shrink-0 disabled:opacity-50"
+          className="p-0.5 text-gray-400/40 hover:text-[#3279B7] hover:bg-red-50 rounded transition-colors flex-shrink-0 disabled:opacity-50"
           title="Remove"
         >
           <X className="w-2.5 h-2.5" />
@@ -2019,13 +2046,13 @@ export default function CheckoutClient() {
       toast.error(
         <div className="space-y-1">
           <p
-            className="font-semibold text-[#29362f]"
+            className="font-semibold text-[#2D3A5C]"
             style={{ fontFamily: FONT_BODY }}
           >
             Please select colors for:
           </p>
           <ul
-            className="text-xs space-y-0.5 list-disc list-inside text-[#687169]"
+            className="text-xs space-y-0.5 list-disc list-inside text-[#64748b]"
             style={{ fontFamily: FONT_BODY }}
           >
             {itemsWithoutColor.slice(0, 3).map((item, i) => (
@@ -2098,8 +2125,6 @@ export default function CheckoutClient() {
 
   // ========== FETCH AVAILABLE COUPONS ==========
   const fetchAvailableCoupons = async () => {
-    if (!user) return;
-
     const subtotal = calculateSubtotal();
     if (!subtotal || subtotal <= 0) return;
 
@@ -2123,7 +2148,9 @@ export default function CheckoutClient() {
             ...(token && { Authorization: `Bearer ${token}` }),
           },
           body: JSON.stringify({
-            userId: user?._id || user?.id,
+            ...(user?._id || user?.id
+              ? { userId: user._id || user.id }
+              : {}),
             subtotal: subtotal,
             productIds: productIds,
             categoryIds: categoryIds,
@@ -2149,9 +2176,10 @@ export default function CheckoutClient() {
 
   // Auto-fetch coupons when user or cart subtotal changes
   useEffect(() => {
-    if (user && cart?.items?.length > 0) {
+    if (cart?.items?.length > 0) {
       fetchAvailableCoupons();
-    } else {
+    }
+    if (!user) {
       setAvailableCoupons([]);
       setAppliedCoupon(null);
       setCouponDiscount(0);
@@ -2179,6 +2207,9 @@ export default function CheckoutClient() {
     let newDiscount = 0;
     if (appliedCoupon.discountType === 'percentage') {
       newDiscount = (subtotal * appliedCoupon.discountValue) / 100;
+      if (Number(appliedCoupon.discountCap) > 0) {
+        newDiscount = Math.min(newDiscount, Number(appliedCoupon.discountCap));
+      }
     } else if (appliedCoupon.discountType === 'fixed') {
       newDiscount = Math.min(appliedCoupon.discountValue, subtotal);
     } else if (appliedCoupon.discountType === 'free_shipping') {
@@ -2207,6 +2238,9 @@ export default function CheckoutClient() {
     let discount = 0;
     if (coupon.discountType === 'percentage') {
       discount = (subtotal * coupon.discountValue) / 100;
+      if (Number(coupon.discountCap) > 0) {
+        discount = Math.min(discount, Number(coupon.discountCap));
+      }
     } else if (coupon.discountType === 'fixed') {
       discount = Math.min(coupon.discountValue, subtotal);
     }
@@ -2481,13 +2515,13 @@ export default function CheckoutClient() {
       toast.error(
         <div className="space-y-1">
           <p
-            className="font-semibold text-[#29362f]"
+            className="font-semibold text-[#2D3A5C]"
             style={{ fontFamily: FONT_BODY }}
           >
             Please fix the following errors:
           </p>
           <ul
-            className="text-xs space-y-0.5 list-disc list-inside text-[#687169]"
+            className="text-xs space-y-0.5 list-disc list-inside text-[#64748b]"
             style={{ fontFamily: FONT_BODY }}
           >
             {errorMessages.slice(0, 3).map((msg, i) => (
@@ -2817,10 +2851,10 @@ export default function CheckoutClient() {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-[#f7f4ef] pt-20">
+        <div className="min-h-screen bg-[#f8fbfd] pt-20">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 text-[#CC1D34] animate-spin" />
+              <Loader2 className="w-8 h-8 text-[#3279B7] animate-spin" />
             </div>
           </div>
         </div>
@@ -2834,9 +2868,9 @@ export default function CheckoutClient() {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-[#f7f4ef] py-16">
+        <div className="min-h-screen bg-[#f8fbfd] py-16">
           <div className="container mx-auto px-4 max-w-3xl text-center">
-            <div className="bg-white rounded-2xl shadow-sm border border-[#e8e2d6] p-12">
+            <div className="bg-white rounded-2xl shadow-sm border border-[#d4e5ed] p-12">
               <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-3 sm:mb-4">
                 <DotLottieReact
                   src="/animations/shopping-cart.lottie"
@@ -2846,20 +2880,20 @@ export default function CheckoutClient() {
                 />
               </div>
               <h2
-                className="text-2xl font-light text-[#29362f] mb-2"
+                className="text-2xl font-light text-[#2D3A5C] mb-2"
                 style={{ fontFamily: FONT_HEADING }}
               >
                 Your cart is empty
               </h2>
               <p
-                className="text-[#687169] mb-6"
+                className="text-[#64748b] mb-6"
                 style={{ fontFamily: FONT_BODY }}
               >
                 Add some products to your cart and come back to checkout.
               </p>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#CC1D34] to-[#8A2530] text-white rounded-xl hover:shadow-lg hover:shadow-[#CC1D34]/25 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#3279B7] to-[#2662a0] text-white rounded-xl hover:shadow-lg hover:shadow-[#3279B7]/25 transition-colors"
                 style={{ fontFamily: FONT_BODY }}
               >
                 <FaArrowLeft className="w-4 h-4" />
@@ -2905,23 +2939,26 @@ export default function CheckoutClient() {
     <>
       <Navbar />
 
-      <div className="min-h-screen bg-[#f7f4ef] py-8">
+      <div
+        className="min-h-screen bg-[#f8fbfd] py-8"
+        style={{ fontFamily: FONT_BODY }}
+      >
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-[#CC1D34] to-[#8A2530] rounded-xl flex items-center justify-center shadow-lg shadow-[#CC1D34]/25">
+              <div className="w-10 h-10 bg-gradient-to-r from-[#3279B7] to-[#2662a0] rounded-xl flex items-center justify-center shadow-lg shadow-[#3279B7]/25">
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <div>
                 <h1
-                  className="text-2xl font-light text-[#29362f]"
+                  className="text-2xl font-light text-[#2D3A5C]"
                   style={{ fontFamily: FONT_HEADING }}
                 >
                   Checkout
                 </h1>
                 <p
-                  className="text-sm text-[#687169]"
+                  className="text-sm text-[#64748b]"
                   style={{ fontFamily: FONT_BODY }}
                 >
                   Complete your order securely
@@ -3004,18 +3041,18 @@ export default function CheckoutClient() {
             {/* LEFT COLUMN - FORMS */}
             <div className="lg:col-span-2 space-y-5">
               {/* Personal Information */}
-              <div className="bg-white rounded-2xl shadow-sm border border-[#e8e2d6] p-6">
+              <div className="bg-white rounded-2xl shadow-sm border border-[#d4e5ed] p-6">
                 <div className="flex items-center justify-between mb-5">
                   <h2
-                    className="text-lg font-light text-[#29362f] flex items-center gap-2"
+                    className="text-lg font-light text-[#2D3A5C] flex items-center gap-2"
                     style={{ fontFamily: FONT_HEADING }}
                   >
-                    <FaUser className="w-5 h-5 text-[#CC1D34]" />
+                    <FaUser className="w-5 h-5 text-[#3279B7]" />
                     Personal Information
                   </h2>
                   {isLoggedIn && (
                     <span
-                      className="text-xs bg-[#8B9D83]/15 text-[#6b7d63] px-3 py-1 rounded-full flex items-center gap-1 font-medium border border-[#8B9D83]/30"
+                      className="text-xs bg-[#2f686e]/15 text-[#24565b] px-3 py-1 rounded-full flex items-center gap-1 font-medium border border-[#2f686e]/30"
                       style={{ fontFamily: FONT_BODY }}
                     >
                       <FaCheckCircle className="w-3 h-3" />
@@ -3027,26 +3064,26 @@ export default function CheckoutClient() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label
-                      className="block text-sm font-medium text-[#29362f] mb-1.5"
+                      className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                       style={{ fontFamily: FONT_BODY }}
                     >
-                      Full Name <span className="text-[#CC1D34]">*</span>
+                      Full Name <span className="text-[#3279B7]">*</span>
                     </label>
                     <div className="relative">
-                      <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-[#687169]/40 w-4 h-4" />
+                      <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]/40 w-4 h-4" />
                       <input
                         type="text"
                         name="fullName"
                         value={formData.fullName}
                         onChange={handleInputChange}
-                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#CC1D34] focus:border-transparent outline-none transition text-sm ${
+                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition text-sm ${
                           isLoggedIn
-                            ? 'bg-[#f7f4ef] text-[#687169]'
+                            ? 'bg-[#f8fbfd] text-[#64748b]'
                             : 'bg-white'
                         } ${
                           errors.fullName
                             ? 'border-red-500'
-                            : 'border-[#e8e2d6]'
+                            : 'border-[#d4e5ed]'
                         }`}
                         placeholder="Enter your full name"
                         disabled={isLoggedIn}
@@ -3065,29 +3102,29 @@ export default function CheckoutClient() {
 
                   <div>
                     <label
-                      className="block text-sm font-medium text-[#29362f] mb-1.5"
+                      className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                       style={{ fontFamily: FONT_BODY }}
                     >
                       Email{' '}
-                      <span className="text-[#687169]/60 text-xs">
+                      <span className="text-[#64748b]/60 text-xs">
                         (Optional)
                       </span>
                     </label>
                     <div className="relative">
-                      <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-[#687169]/40 w-4 h-4" />
+                      <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]/40 w-4 h-4" />
                       <input
                         type="email"
                         name="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#CC1D34] focus:border-transparent outline-none transition text-sm ${
+                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition text-sm ${
                           isLoggedIn
-                            ? 'bg-[#f7f4ef] text-[#687169]'
+                            ? 'bg-[#f8fbfd] text-[#64748b]'
                             : 'bg-white'
                         } ${
                           errors.email
                             ? 'border-red-500'
-                            : 'border-[#e8e2d6]'
+                            : 'border-[#d4e5ed]'
                         }`}
                         placeholder="your@email.com (optional)"
                         disabled={isLoggedIn}
@@ -3106,22 +3143,22 @@ export default function CheckoutClient() {
 
                   <div className="md:col-span-2">
                     <label
-                      className="block text-sm font-medium text-[#29362f] mb-1.5"
+                      className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                       style={{ fontFamily: FONT_BODY }}
                     >
-                      Phone Number <span className="text-[#CC1D34]">*</span>
+                      Phone Number <span className="text-[#3279B7]">*</span>
                     </label>
                     <div className="relative">
-                      <FaPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-[#687169]/40 w-4 h-4" />
+                      <FaPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]/40 w-4 h-4" />
                       <input
                         type="tel"
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#CC1D34] focus:border-transparent outline-none transition text-sm ${
+                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition text-sm ${
                           errors.phone
                             ? 'border-red-500'
-                            : 'border-[#e8e2d6]'
+                            : 'border-[#d4e5ed]'
                         }`}
                         placeholder="01XXXXXXXXX"
                         style={{ fontFamily: FONT_BODY }}
@@ -3136,7 +3173,7 @@ export default function CheckoutClient() {
                       </p>
                     )}
                     <p
-                      className="text-[10px] text-[#687169]/60 mt-1"
+                      className="text-[10px] text-[#64748b]/60 mt-1"
                       style={{ fontFamily: FONT_BODY }}
                     >
                       Enter a valid Bangladeshi mobile number
@@ -3146,34 +3183,34 @@ export default function CheckoutClient() {
               </div>
 
               {/* Delivery Address */}
-              <div className="bg-white rounded-2xl shadow-sm border border-[#e8e2d6] p-6">
+              <div className="bg-white rounded-2xl shadow-sm border border-[#d4e5ed] p-6">
                 <h2
-                  className="text-lg font-light text-[#29362f] flex items-center gap-2 mb-5"
+                  className="text-lg font-light text-[#2D3A5C] flex items-center gap-2 mb-5"
                   style={{ fontFamily: FONT_HEADING }}
                 >
-                  <FaMapMarkerAlt className="w-5 h-5 text-[#CC1D34]" />
+                  <FaMapMarkerAlt className="w-5 h-5 text-[#3279B7]" />
                   Delivery Address
                 </h2>
 
                 <div className="space-y-4">
                   <div>
                     <label
-                      className="block text-sm font-medium text-[#29362f] mb-1.5"
+                      className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                       style={{ fontFamily: FONT_BODY }}
                     >
-                      Full Address <span className="text-[#CC1D34]">*</span>
+                      Full Address <span className="text-[#3279B7]">*</span>
                     </label>
                     <div className="relative">
-                      <FaHome className="absolute left-3 top-3 text-[#687169]/40 w-4 h-4" />
+                      <FaHome className="absolute left-3 top-3 text-[#64748b]/40 w-4 h-4" />
                       <textarea
                         name="address"
                         value={formData.address}
                         onChange={handleInputChange}
                         rows="2"
-                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#CC1D34] focus:border-transparent outline-none transition bg-white text-sm resize-none ${
+                        className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition bg-white text-sm resize-none ${
                           errors.address
                             ? 'border-red-500'
-                            : 'border-[#e8e2d6]'
+                            : 'border-[#d4e5ed]'
                         }`}
                         placeholder="House #, Road #, Area, City, Zip Code"
                         style={{ fontFamily: FONT_BODY }}
@@ -3181,7 +3218,7 @@ export default function CheckoutClient() {
                     </div>
                     {isLoggedIn && user?.address && (
                       <p
-                        className="text-xs text-[#8B9D83] mt-1 flex items-center gap-1"
+                        className="text-xs text-[#2f686e] mt-1 flex items-center gap-1"
                         style={{ fontFamily: FONT_BODY }}
                       >
                         <FaCheckCircle className="w-3 h-3" />
@@ -3201,10 +3238,10 @@ export default function CheckoutClient() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label
-                        className="block text-sm font-medium text-[#29362f] mb-1.5"
+                        className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                         style={{ fontFamily: FONT_BODY }}
                       >
-                        Division <span className="text-[#CC1D34]">*</span>
+                        Division <span className="text-[#3279B7]">*</span>
                       </label>
                       <SearchableSelect
                         name="division"
@@ -3228,10 +3265,10 @@ export default function CheckoutClient() {
 
                     <div>
                       <label
-                        className="block text-sm font-medium text-[#29362f] mb-1.5"
+                        className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                         style={{ fontFamily: FONT_BODY }}
                       >
-                        District/City <span className="text-[#CC1D34]">*</span>
+                        District/City <span className="text-[#3279B7]">*</span>
                       </label>
                       <SearchableSelect
                         name="city"
@@ -3261,10 +3298,10 @@ export default function CheckoutClient() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label
-                        className="block text-sm font-medium text-[#29362f] mb-1.5"
+                        className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                         style={{ fontFamily: FONT_BODY }}
                       >
-                        Upazila/Thana <span className="text-[#CC1D34]">*</span>
+                        Upazila/Thana <span className="text-[#3279B7]">*</span>
                       </label>
                       <SearchableSelect
                         name="zone"
@@ -3292,7 +3329,7 @@ export default function CheckoutClient() {
 
                     <div>
                       <label
-                        className="block text-sm font-medium text-[#29362f] mb-1.5"
+                        className="block text-sm font-medium text-[#2D3A5C] mb-1.5"
                         style={{ fontFamily: FONT_BODY }}
                       >
                         Union/Area
@@ -3316,15 +3353,15 @@ export default function CheckoutClient() {
               </div>
 
               {/* Order Notes */}
-              <div className="bg-white rounded-2xl shadow-sm border border-[#e8e2d6] p-6">
+              <div className="bg-white rounded-2xl shadow-sm border border-[#d4e5ed] p-6">
                 <h2
-                  className="text-lg font-light text-[#29362f] flex items-center gap-2 mb-4"
+                  className="text-lg font-light text-[#2D3A5C] flex items-center gap-2 mb-4"
                   style={{ fontFamily: FONT_HEADING }}
                 >
-                  <FaFileAlt className="w-5 h-5 text-[#CC1D34]" />
+                  <FaFileAlt className="w-5 h-5 text-[#3279B7]" />
                   Order Notes{' '}
                   <span
-                    className="text-sm font-normal text-[#687169]/60"
+                    className="text-sm font-normal text-[#64748b]/60"
                     style={{ fontFamily: FONT_BODY }}
                   >
                     (Optional)
@@ -3335,7 +3372,7 @@ export default function CheckoutClient() {
                   value={formData.note}
                   onChange={handleInputChange}
                   rows="2"
-                  className="w-full px-4 py-3 border border-[#e8e2d6] rounded-xl focus:ring-2 focus:ring-[#CC1D34] focus:border-transparent outline-none transition text-sm resize-none bg-white hover:border-[#CC1D34]/30"
+                  className="w-full px-4 py-3 border border-[#d4e5ed] rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition text-sm resize-none bg-white hover:border-[#3279B7]/30"
                   placeholder="Special instructions for delivery, gift message, etc."
                   style={{ fontFamily: FONT_BODY }}
                 />
@@ -3344,12 +3381,12 @@ export default function CheckoutClient() {
 
             {/* RIGHT COLUMN - ORDER SUMMARY */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-xl shadow-sm border border-[#e8e2d6] p-3 sticky top-24">
+              <div className="bg-white rounded-md shadow-sm border border-[#d4e5ed] p-3 sticky top-24">
                 <h2
-                  className="text-sm font-light text-[#29362f] flex items-center gap-1.5 mb-2.5"
+                  className="text-sm font-light text-[#2D3A5C] flex items-center gap-1.5 mb-2.5"
                   style={{ fontFamily: FONT_HEADING }}
                 >
-                  <FaShoppingBag className="w-3.5 h-3.5 text-[#CC1D34]" />
+                  <FaShoppingBag className="w-3.5 h-3.5 text-[#3279B7]" />
                   Order Summary
                 </h2>
 
@@ -3385,15 +3422,15 @@ export default function CheckoutClient() {
                     return (
                       <div
                         key={productGroup.productId}
-                        className={`bg-white rounded-lg border ${
+                        className={`bg-white rounded-sm border ${
                           hasIncompleteSelection
                             ? 'border-orange-400 bg-orange-50/30'
-                            : 'border-[#8B9D83]/25'
-                        } overflow-hidden hover:border-[#8B9D83]/50 transition-all shadow-sm`}
+                            : 'border-[#2f686e]/25'
+                        } overflow-hidden hover:border-[#2f686e]/50 transition-all shadow-sm`}
                       >
                         {hasVariants && (
-                          <div className="flex items-start gap-1.5 p-1.5 bg-[#f7f4ef] border-b border-[#8B9D83]/15">
-                            <div className="w-8 h-8 bg-[#f0ebe2] rounded-lg overflow-hidden border border-[#8B9D83]/20 flex-shrink-0">
+                          <div className="flex items-start gap-1.5 p-1.5 bg-[#f8fbfd] border-b border-[#2f686e]/15">
+                            <div className="w-8 h-8 bg-[#eaf4f7] rounded-sm overflow-hidden border border-[#2f686e]/20 flex-shrink-0">
                               <img
                                 src={
                                   productImage ||
@@ -3410,14 +3447,14 @@ export default function CheckoutClient() {
 
                             <div className="flex-1 min-w-0">
                               <h3
-                                className="font-semibold text-[10px] text-[#29362f] line-clamp-1"
+                                className="font-semibold text-[10px] text-[#2D3A5C] line-clamp-1"
                                 title={productGroup.productName}
                               >
                                 {productGroup.productName}
                               </h3>
 
                               <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                <span className="text-[10px] font-bold text-[#CC1D34]">
+                                <span className="text-[10px] font-bold text-[#3279B7]">
                                   ৳{productGroup.subtotal.toFixed(2)}
                                 </span>
                                 {productGroup.discountPrice > 0 &&
@@ -3428,12 +3465,12 @@ export default function CheckoutClient() {
                                       {productGroup.regularPrice.toFixed(2)}
                                     </span>
                                   )}
-                                <span className="inline-flex items-center gap-0.5 text-[8px] text-[#687169] bg-[#f0ebe2] px-1 py-0.5 rounded-full">
+                                <span className="inline-flex items-center gap-0.5 text-[8px] text-[#64748b] bg-[#eaf4f7] px-1 py-0.5 rounded-full">
                                   <Scale className="w-2 h-2" />
                                   /{getUnitLabel(productGroup.unit)}
                                 </span>
                                 {variantItems.length > 0 && (
-                                  <span className="inline-flex items-center gap-0.5 text-[8px] text-[#8B9D83] bg-[#8B9D83]/15 px-1 py-0.5 rounded-full">
+                                  <span className="inline-flex items-center gap-0.5 text-[8px] text-[#2f686e] bg-[#2f686e]/15 px-1 py-0.5 rounded-full">
                                     <Layers className="w-2 h-2" />
                                     {variantItems.length}
                                   </span>
@@ -3455,7 +3492,7 @@ export default function CheckoutClient() {
                                     !prev[productGroup.productId],
                                 }))
                               }
-                              className="p-0.5 text-gray-400 hover:text-[#CC1D34] transition-colors"
+                              className="p-0.5 text-gray-400 hover:text-[#3279B7] transition-colors"
                             >
                               {isProductExpanded ? (
                                 <ChevronUp className="w-3 h-3" />
@@ -3469,7 +3506,7 @@ export default function CheckoutClient() {
                         {(!hasVariants || isProductExpanded) && (
                           <div className="p-1.5 space-y-1.5">
                             {hasIncompleteSelection && (
-                              <div className="p-2 bg-orange-50 border border-orange-200 rounded-lg flex items-start gap-2">
+                              <div className="p-2 bg-orange-50 border border-orange-200 rounded-sm flex items-start gap-2">
                                 <AlertCircle className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
                                 <div>
                                   <p
@@ -3545,12 +3582,12 @@ export default function CheckoutClient() {
                                   return (
                                     <div
                                       key={variantId}
-                                      className="rounded-lg border border-[#8B9D83]/25 bg-[#faf8f5] overflow-hidden"
+                                      className="rounded-sm border border-[#2f686e]/25 bg-[#faf8f5] overflow-hidden"
                                     >
-                                      <div className="flex items-center gap-1 px-2 py-1 bg-[#8B9D83]/10 border-b border-[#8B9D83]/15">
-                                        <Layers className="w-2.5 h-2.5 text-[#8B9D83] flex-shrink-0" />
+                                      <div className="flex items-center gap-1 px-2 py-1 bg-[#2f686e]/10 border-b border-[#2f686e]/15">
+                                        <Layers className="w-2.5 h-2.5 text-[#2f686e] flex-shrink-0" />
                                         <span
-                                          className="text-[9px] font-semibold text-[#29362f]"
+                                          className="text-[9px] font-semibold text-[#2D3A5C]"
                                           style={{
                                             fontFamily: FONT_BODY,
                                           }}
@@ -3593,7 +3630,7 @@ export default function CheckoutClient() {
                                               }
                                               className={
                                                 variant.isSubVariant
-                                                  ? 'ml-2 pl-1.5 border-l border-[#8B9D83]/30'
+                                                  ? 'ml-2 pl-1.5 border-l border-[#2f686e]/30'
                                                   : ''
                                               }
                                             >
@@ -3618,7 +3655,7 @@ export default function CheckoutClient() {
 
                                         {hasSubVariants &&
                                           availableSubVariants.length > 0 && (
-                                            <div className="ml-2 pl-1.5 border-l border-dashed border-[#8B9D83]/25 pt-1">
+                                            <div className="ml-2 pl-1.5 border-l border-dashed border-[#2f686e]/25 pt-1">
                                               <p
                                                 className="text-[8px] text-gray-400 mb-0.5"
                                                 style={{
@@ -3647,7 +3684,7 @@ export default function CheckoutClient() {
                                                           )
                                                         }
                                                         disabled={isAdding}
-                                                        className="text-[8px] px-1.5 py-0.5 rounded-full border border-[#8B9D83]/40 hover:border-[#CC1D34] text-[#29362f] hover:bg-white transition-all flex items-center gap-0.5 disabled:opacity-50 bg-white/60"
+                                                        className="text-[8px] px-1.5 py-0.5 rounded-full border border-[#2f686e]/40 hover:border-[#3279B7] text-[#2D3A5C] hover:bg-white transition-all flex items-center gap-0.5 disabled:opacity-50 bg-white/60"
                                                       >
                                                         {isAdding ? (
                                                           <Loader2 className="w-1.5 h-1.5 animate-spin" />
@@ -3677,7 +3714,7 @@ export default function CheckoutClient() {
                                 })}
 
                                 {availableVariantsList.length > 0 && (
-                                  <div className="pt-1 border-t border-[#8B9D83]/15">
+                                  <div className="pt-1 border-t border-[#2f686e]/15">
                                     <p
                                       className="text-[8px] text-gray-400 mb-0.5"
                                       style={{ fontFamily: FONT_BODY }}
@@ -3720,7 +3757,7 @@ export default function CheckoutClient() {
                                             className={`text-[8px] px-1.5 py-0.5 rounded-full border transition-all flex items-center gap-0.5 disabled:opacity-50 ${
                                               hasSubVariants
                                                 ? 'border-amber-300 bg-amber-50 text-amber-700 hover:border-amber-400'
-                                                : 'border-[#8B9D83]/40 hover:border-[#CC1D34] text-[#29362f] hover:bg-[#f7f4ef]'
+                                                : 'border-[#2f686e]/40 hover:border-[#3279B7] text-[#2D3A5C] hover:bg-[#f8fbfd]'
                                             }`}
                                           >
                                             {isAdding ? (
@@ -3758,16 +3795,16 @@ export default function CheckoutClient() {
                 </div>
 
                 {/* Totals */}
-                <div className="space-y-1 border-t border-[#e8e2d6] pt-2.5">
+                <div className="space-y-1 border-t border-[#d4e5ed] pt-2.5">
                   <div className="flex justify-between text-xs">
                     <span
-                      className="text-[#687169]"
+                      className="text-[#64748b]"
                       style={{ fontFamily: FONT_BODY }}
                     >
                       Subtotal
                     </span>
                     <span
-                      className="font-medium text-[#29362f]"
+                      className="font-medium text-[#2D3A5C]"
                       style={{ fontFamily: FONT_BODY }}
                     >
                       ৳{subtotal.toFixed(2)}
@@ -3794,7 +3831,7 @@ export default function CheckoutClient() {
 
                   <div className="flex justify-between text-xs">
                     <span
-                      className="text-[#687169]"
+                      className="text-[#64748b]"
                       style={{ fontFamily: FONT_BODY }}
                     >
                       Shipping
@@ -3816,15 +3853,15 @@ export default function CheckoutClient() {
                     </span>
                   </div>
 
-                  <div className="flex justify-between text-sm font-bold pt-2 border-t border-[#e8e2d6]">
+                  <div className="flex justify-between text-sm font-bold pt-2 border-t border-[#d4e5ed]">
                     <span
-                      className="text-[#29362f]"
+                      className="text-[#2D3A5C]"
                       style={{ fontFamily: FONT_HEADING }}
                     >
                       Total
                     </span>
                     <span
-                      className="text-[#CC1D34]"
+                      className="text-[#3279B7]"
                       style={{ fontFamily: FONT_HEADING }}
                     >
                       ৳{total.toFixed(2)}
@@ -3833,11 +3870,10 @@ export default function CheckoutClient() {
                 </div>
 
                 {/* COUPON SECTION */}
-                {isLoggedIn && (
-                  <div className="mt-3 pt-3 border-t border-[#e8e2d6]">
+                <div className="mt-3 pt-3 border-t border-[#d4e5ed]">
                     <div className="flex items-center justify-between mb-2">
                       <span
-                        className="text-[10px] font-semibold uppercase tracking-wider text-[#CC1D34] flex items-center gap-1"
+                        className="text-[10px] font-semibold uppercase tracking-wider text-[#3279B7] flex items-center gap-1"
                         style={{ fontFamily: FONT_BODY }}
                       >
                         <Ticket className="w-3 h-3" />
@@ -3857,12 +3893,12 @@ export default function CheckoutClient() {
 
                     {appliedCoupon ? (
                       <div
-                        className="rounded-lg border p-2.5"
+                        className="rounded-sm border p-2.5"
                         style={{
                           backgroundColor:
-                            appliedCoupon.colorTheme?.bg || '#f7f4ef',
+                            appliedCoupon.colorTheme?.bg || '#f8fbfd',
                           borderColor:
-                            appliedCoupon.colorTheme?.primary || '#CC1D34',
+                            appliedCoupon.colorTheme?.primary || '#3279B7',
                         }}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -3873,7 +3909,7 @@ export default function CheckoutClient() {
                                 style={{
                                   color:
                                     appliedCoupon.colorTheme?.primary ||
-                                    '#CC1D34',
+                                    '#3279B7',
                                 }}
                               >
                                 {appliedCoupon.couponCode}
@@ -3901,7 +3937,7 @@ export default function CheckoutClient() {
                           </div>
                           <button
                             onClick={() => setShowCouponModal(true)}
-                            className="text-[9px] text-[#8B9D83] underline hover:text-[#CC1D34] flex-shrink-0"
+                            className="text-[9px] text-[#2f686e] underline hover:text-[#3279B7] flex-shrink-0"
                             style={{ fontFamily: FONT_BODY }}
                           >
                             Change
@@ -3915,17 +3951,17 @@ export default function CheckoutClient() {
                           fetchAvailableCoupons();
                           setShowCouponModal(true);
                         }}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-dashed border-[#CC1D34]/30 hover:border-[#CC1D34] bg-white hover:bg-[#f7f4ef] transition-all group"
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-dashed border-[#3279B7]/30 hover:border-[#3279B7] bg-white hover:bg-[#f8fbfd] transition-all group"
                       >
                         <span
-                          className="text-[11px] text-[#CC1D34] font-medium flex items-center gap-1.5"
+                          className="text-[11px] text-[#3279B7] font-medium flex items-center gap-1.5"
                           style={{ fontFamily: FONT_BODY }}
                         >
                           <Ticket className="w-3.5 h-3.5" />
                           Apply Coupon
                         </span>
                         {availableCoupons.length > 0 && (
-                          <span className="text-[9px] bg-[#CC1D34] text-white px-1.5 py-0.5 rounded-full">
+                          <span className="text-[9px] bg-[#3279B7] text-white px-1.5 py-0.5 rounded-full">
                             {availableCoupons.length} available
                           </span>
                         )}
@@ -3940,8 +3976,7 @@ export default function CheckoutClient() {
                         {couponError}
                       </p>
                     )}
-                  </div>
-                )}
+                </div>
 
                 {hasColorRequiredItems && (
                   <div className="mt-2 p-1.5 bg-orange-50 border border-orange-200 rounded-lg flex items-start gap-1.5">
@@ -3970,25 +4005,25 @@ export default function CheckoutClient() {
                 {/* Trust Badges */}
                 <div className="mt-2.5 space-y-1 text-[9px]">
                   <div
-                    className="flex items-center gap-1.5 text-[#687169]"
+                    className="flex items-center gap-1.5 text-[#64748b]"
                     style={{ fontFamily: FONT_BODY }}
                   >
-                    <FaShieldAlt className="w-3 h-3 text-[#8B9D83]" />
+                    <FaShieldAlt className="w-3 h-3 text-[#2f686e]" />
                     <span>Safe & Secure Shopping</span>
                   </div>
                   <div
-                    className="flex items-center gap-1.5 text-[#687169]"
+                    className="flex items-center gap-1.5 text-[#64748b]"
                     style={{ fontFamily: FONT_BODY }}
                   >
-                    <FaClock className="w-3 h-3 text-[#8B9D83]" />
-                    <span>7-Day Return Policy</span>
+                    <FaClock className="w-3 h-3 text-[#2f686e]" />
+                    <span>Check on Delivery</span>
                   </div>
                   <div
-                    className="flex items-center gap-1.5 text-[#687169]"
+                    className="flex items-center gap-1.5 text-[#64748b]"
                     style={{ fontFamily: FONT_BODY }}
                   >
-                    <Zap className="w-3 h-3 text-[#8B9D83]" />
-                    <span>Free shipping over ৳3000</span>
+                    <Zap className="w-3 h-3 text-[#2f686e]" />
+                    <span>Fast shipping</span>
                   </div>
                 </div>
 
@@ -3997,22 +4032,16 @@ export default function CheckoutClient() {
                   <PaymentSelector
                     onSubmit={handleSubmit}
                     isSubmitting={submitting}
-                    disabled={
-                      isAdminOrModerator ||
-                      hasColorRequiredItems ||
+                    disabledReason={
                       hasMissingVariants
+                        ? 'variant'
+                        : hasColorRequiredItems
+                          ? 'color'
+                          : isAdminOrModerator
+                            ? 'admin'
+                            : null
                     }
                   />
-                  {(hasColorRequiredItems || hasMissingVariants) && (
-                    <p
-                      className="text-[9px] text-orange-500 text-center mt-1.5"
-                      style={{ fontFamily: FONT_BODY }}
-                    >
-                      {hasMissingVariants
-                        ? 'Select all variants before placing order'
-                        : 'Select all colors before placing order'}
-                    </p>
-                  )}
                 </div>
               </div>
             </div>
@@ -4029,6 +4058,8 @@ export default function CheckoutClient() {
         onApply={handleApplyCoupon}
         appliedCoupon={appliedCoupon}
         subtotal={calculateSubtotal()}
+        isLoggedIn={isLoggedIn}
+        onRequireLogin={() => router.push('/login')}
       />
 
       {/* ORDER SUCCESS MODAL */}
