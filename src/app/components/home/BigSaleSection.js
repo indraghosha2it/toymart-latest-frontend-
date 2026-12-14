@@ -799,6 +799,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import CartSidebar from "../CartSidebar";
+import BuyNowChoiceModal from "../BuyNowChoiceModal"; // adjust path if needed
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const PRODUCTS_API = `${API_BASE}/api/products?limit=100&sort=newest&isActive=true`;
@@ -904,6 +905,7 @@ function DiscountedProductCard({
   const [likedLoading, setLikedLoading] = useState(false);
   const [cartLoading, setCartLoading] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showBuyNowChoice, setShowBuyNowChoice] = useState(false);
 
   const productId = product.id;
   const productSlug = product.slug || productId;
@@ -1024,57 +1026,110 @@ function DiscountedProductCard({
   };
 
   // ✅ BUY NOW — add to cart then navigate to checkout with buyNow flag
-  const handleBuyNow = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isOutOfStock) {
-      toast.error("Product is out of stock!");
+  // The actual "add to cart + redirect" step (used when cart is empty OR user chose "all")
+const completeBuyNow = async (mode) => {
+  if (cartLoading) return;
+  setCartLoading(true);
+  const toastId = toast.loading("Preparing checkout...");
+
+  try {
+    const token = localStorage.getItem("token");
+    let sessionId = localStorage.getItem("cartSessionId");
+    const headers = { "Content-Type": "application/json" };
+    if (!token && !sessionId) {
+      sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      localStorage.setItem("cartSessionId", sessionId);
+    }
+    if (token) headers.Authorization = `Bearer ${token}`;
+    else if (sessionId) headers["x-session-id"] = sessionId;
+
+    const res = await fetch(`${API_BASE}/api/cart`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ productId, quantity: 1 }),
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      if (data.sessionId && !token)
+        localStorage.setItem("cartSessionId", data.sessionId);
+
+      onCartStatusChange?.(productId, true);
+      window.dispatchEvent(new Event("cart-update"));
+
+      sessionStorage.setItem(
+        "buyNow",
+        JSON.stringify({
+          productId,
+          productName: product.name,
+          productSlug,
+          ts: Date.now(),
+        })
+      );
+
+      toast.success("Redirecting to checkout...", { id: toastId });
+      window.location.href = `/checkout?buyNow=${encodeURIComponent(productId)}&buyNowMode=${mode}`;
+    } else {
+      toast.error(data.error || "Failed to buy now", { id: toastId });
+    }
+  } catch (err) {
+    console.error("Buy now error:", err);
+    toast.error("Network error. Please try again.", { id: toastId });
+  } finally {
+    setCartLoading(false);
+  }
+};
+
+// Entry point: check cart, then either open modal or go straight to checkout
+const handleBuyNow = async (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (isOutOfStock) {
+    toast.error("Product is out of stock!");
+    return;
+  }
+  if (cartLoading) return;
+
+  setCartLoading(true);
+  const toastId = toast.loading("Checking your cart...");
+
+  try {
+    const token = localStorage.getItem("token");
+    let sessionId = localStorage.getItem("cartSessionId");
+    if (!token && !sessionId) {
+      sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      localStorage.setItem("cartSessionId", sessionId);
+    }
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    else headers["x-session-id"] = sessionId;
+
+    const res = await fetch(`${API_BASE}/api/cart`, { headers });
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      toast.error(data.error || "Failed to check your cart", { id: toastId });
       return;
     }
-    if (cartLoading) return;
-    setCartLoading(true);
-    const toastId = toast.loading("Preparing checkout...");
-    try {
-      const token = localStorage.getItem("token");
-      let sessionId = localStorage.getItem("cartSessionId");
-      const headers = { "Content-Type": "application/json" };
-      if (!token && !sessionId) {
-        sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-        localStorage.setItem("cartSessionId", sessionId);
-      }
-      if (token) headers.Authorization = `Bearer ${token}`;
-      else if (sessionId) headers["x-session-id"] = sessionId;
 
-      const res = await fetch(`${API_BASE}/api/cart`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ productId, quantity: 1 }),
-      });
-      const data = await res.json();
+    if (data.sessionId && !token)
+      localStorage.setItem("cartSessionId", data.sessionId);
 
-      if (data.success) {
-        if (data.sessionId && !token)
-          localStorage.setItem("cartSessionId", data.sessionId);
-        onCartStatusChange?.(productId, true);
-        window.dispatchEvent(new Event("cart-update"));
+    toast.dismiss(toastId);
 
-        sessionStorage.setItem(
-          "buyNow",
-          JSON.stringify({ productId, productName: product.name, productSlug, ts: Date.now() })
-        );
-
-        toast.success("Redirecting to checkout...", { id: toastId });
-        window.location.href = `/checkout?buyNow=${productId}`;
-      } else {
-        toast.error(data.error || "Failed to buy now", { id: toastId });
-      }
-    } catch (err) {
-      console.error("Buy now error:", err);
-      toast.error("Network error. Please try again.", { id: toastId });
-    } finally {
-      setCartLoading(false);
+    if (data.data?.items?.length > 0) {
+      setShowBuyNowChoice(true);   // cart has items → ask user
+      return;
     }
-  };
+
+    await completeBuyNow("only");  // empty cart → straight to checkout
+  } catch (err) {
+    console.error("Buy now cart check error:", err);
+    toast.error("Network error. Please try again.", { id: toastId });
+  } finally {
+    setCartLoading(false);
+  }
+};
 
  const handleViewDetails = (e) => {
   e.preventDefault();
@@ -1270,6 +1325,20 @@ function DiscountedProductCard({
     </>
   )}
 </div>
+
+<BuyNowChoiceModal
+  isOpen={showBuyNowChoice}
+  product={{ productName: product.name }}
+  onClose={() => setShowBuyNowChoice(false)}
+  onBuyOnlyThis={() => {
+    setShowBuyNowChoice(false);
+    completeBuyNow("only");
+  }}
+  onBuyAllWithCart={() => {
+    setShowBuyNowChoice(false);
+    completeBuyNow("all");
+  }}
+/>
       </div>
     </div>
   );

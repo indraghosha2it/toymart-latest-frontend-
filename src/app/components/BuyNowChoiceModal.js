@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 export default function BuyNowChoiceModal({ isOpen, product, onClose, onBuyOnlyThis, onBuyAllWithCart }) {
   useEffect(() => {
@@ -11,7 +12,7 @@ export default function BuyNowChoiceModal({ isOpen, product, onClose, onBuyOnlyT
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <h3 className="text-lg font-bold text-[#172b42]">Your cart already has items</h3>
@@ -31,7 +32,7 @@ export default function BuyNowChoiceModal({ isOpen, product, onClose, onBuyOnlyT
             onClick={onBuyAllWithCart}
             className="w-full rounded-full border border-[#3279B7]/30 bg-white py-2.5 text-sm font-semibold text-[#3279B7] hover:border-[#3279B7]"
           >
-            Buy all ({`cart`} + this product)
+            Buy all products in cart + this product
           </button>
 
           <button
@@ -42,6 +43,7 @@ export default function BuyNowChoiceModal({ isOpen, product, onClose, onBuyOnlyT
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

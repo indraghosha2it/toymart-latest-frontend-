@@ -2883,6 +2883,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import BuyNowChoiceModal from '../components/BuyNowChoiceModal';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -3030,6 +3031,7 @@ const ProductGridCard = ({
   const [isLiked, setIsLiked] = useState(false);
   const [likedLoading, setLikedLoading] = useState(false);
   const [buyNowLoading, setBuyNowLoading] = useState(false);
+  const [showBuyNowChoice, setShowBuyNowChoice] = useState(false);
 
   const API_BASE =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -3361,22 +3363,9 @@ const ProductGridCard = ({
     }
   };
 
-  // Buy now
-  const handleBuyNow = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (isOutOfStock) {
-      toast.error("Product is out of stock!");
-      return;
-    }
-
-    if (buyNowLoading) return;
-
+  const completeBuyNow = async (mode) => {
     setBuyNowLoading(true);
-
     const toastId = toast.loading("Preparing checkout...");
-
     try {
       const token = localStorage.getItem("token");
       let sessionId = localStorage.getItem("cartSessionId");
@@ -3434,7 +3423,7 @@ const ProductGridCard = ({
           id: toastId,
         });
 
-        window.location.href = `/checkout?buyNow=${productId}`;
+        window.location.href = `/checkout?buyNow=${encodeURIComponent(productId)}&buyNowMode=${mode}`;
       } else {
         toast.error(data.error || "Failed to buy now", {
           id: toastId,
@@ -3446,6 +3435,64 @@ const ProductGridCard = ({
       toast.error("Network error. Please try again.", {
         id: toastId,
       });
+    } finally {
+      setBuyNowLoading(false);
+    }
+  };
+
+  // Buy now
+  const handleBuyNow = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (isOutOfStock) {
+      toast.error("Product is out of stock!");
+      return;
+    }
+
+    if (buyNowLoading) return;
+
+    setBuyNowLoading(true);
+    const toastId = toast.loading("Checking your cart...");
+
+    try {
+      const token = localStorage.getItem("token");
+      let sessionId = localStorage.getItem("cartSessionId");
+
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random()
+          .toString(36)
+          .slice(2, 9)}`;
+        localStorage.setItem("cartSessionId", sessionId);
+      }
+
+      const headers = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else headers["x-session-id"] = sessionId;
+
+      const response = await fetch(`${API_BASE}/api/cart`, { headers });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        toast.error(data.error || "Failed to check your cart", { id: toastId });
+        return;
+      }
+
+      if (data.sessionId && !token) {
+        localStorage.setItem("cartSessionId", data.sessionId);
+      }
+
+      if (data.data?.items?.length > 0) {
+        toast.dismiss(toastId);
+        setShowBuyNowChoice(true);
+        return;
+      }
+
+      toast.dismiss(toastId);
+      await completeBuyNow("only");
+    } catch (error) {
+      console.error("Buy now cart check error:", error);
+      toast.error("Network error. Please try again.", { id: toastId });
     } finally {
       setBuyNowLoading(false);
     }
@@ -3664,6 +3711,19 @@ const ProductGridCard = ({
             </>
           )}
         </div>
+        <BuyNowChoiceModal
+          isOpen={showBuyNowChoice}
+          product={product}
+          onClose={() => setShowBuyNowChoice(false)}
+          onBuyOnlyThis={() => {
+            setShowBuyNowChoice(false);
+            completeBuyNow("only");
+          }}
+          onBuyAllWithCart={() => {
+            setShowBuyNowChoice(false);
+            completeBuyNow("all");
+          }}
+        />
       </div>
     </div>
   );
@@ -3687,6 +3747,7 @@ const ProductListCard = ({
   const [isLiked, setIsLiked] = useState(false);
   const [likedLoading, setLikedLoading] = useState(false);
   const [buyNowLoading, setBuyNowLoading] = useState(false);
+  const [showBuyNowChoice, setShowBuyNowChoice] = useState(false);
 
   const API_BASE =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -3988,22 +4049,9 @@ const ProductListCard = ({
     }
   };
 
-  // Buy now
-  const handleBuyNow = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (isOutOfStock) {
-      toast.error("Product is out of stock!");
-      return;
-    }
-
-    if (buyNowLoading) return;
-
+  const completeBuyNow = async (mode) => {
     setBuyNowLoading(true);
-
     const toastId = toast.loading("Preparing checkout...");
-
     try {
       const token = localStorage.getItem("token");
       let sessionId = localStorage.getItem("cartSessionId");
@@ -4061,7 +4109,7 @@ const ProductListCard = ({
           id: toastId,
         });
 
-        window.location.href = `/checkout?buyNow=${productId}`;
+        window.location.href = `/checkout?buyNow=${encodeURIComponent(productId)}&buyNowMode=${mode}`;
       } else {
         toast.error(data.error || "Failed to buy now", {
           id: toastId,
@@ -4073,6 +4121,64 @@ const ProductListCard = ({
       toast.error("Network error. Please try again.", {
         id: toastId,
       });
+    } finally {
+      setBuyNowLoading(false);
+    }
+  };
+
+  // Buy now
+  const handleBuyNow = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (isOutOfStock) {
+      toast.error("Product is out of stock!");
+      return;
+    }
+
+    if (buyNowLoading) return;
+
+    setBuyNowLoading(true);
+    const toastId = toast.loading("Checking your cart...");
+
+    try {
+      const token = localStorage.getItem("token");
+      let sessionId = localStorage.getItem("cartSessionId");
+
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random()
+          .toString(36)
+          .slice(2, 9)}`;
+        localStorage.setItem("cartSessionId", sessionId);
+      }
+
+      const headers = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else headers["x-session-id"] = sessionId;
+
+      const response = await fetch(`${API_BASE}/api/cart`, { headers });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        toast.error(data.error || "Failed to check your cart", { id: toastId });
+        return;
+      }
+
+      if (data.sessionId && !token) {
+        localStorage.setItem("cartSessionId", data.sessionId);
+      }
+
+      if (data.data?.items?.length > 0) {
+        toast.dismiss(toastId);
+        setShowBuyNowChoice(true);
+        return;
+      }
+
+      toast.dismiss(toastId);
+      await completeBuyNow("only");
+    } catch (error) {
+      console.error("Buy now cart check error:", error);
+      toast.error("Network error. Please try again.", { id: toastId });
     } finally {
       setBuyNowLoading(false);
     }
@@ -4393,6 +4499,19 @@ const ProductListCard = ({
           </div>
         </article>
       </Link>
+      <BuyNowChoiceModal
+        isOpen={showBuyNowChoice}
+        product={product}
+        onClose={() => setShowBuyNowChoice(false)}
+        onBuyOnlyThis={() => {
+          setShowBuyNowChoice(false);
+          completeBuyNow("only");
+        }}
+        onBuyAllWithCart={() => {
+          setShowBuyNowChoice(false);
+          completeBuyNow("all");
+        }}
+      />
     </motion.div>
   );
 };

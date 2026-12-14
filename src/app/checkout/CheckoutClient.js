@@ -1312,12 +1312,70 @@ export default function CheckoutClient() {
       const data = await response.json();
 
       if (data.success && data.data.items?.length > 0) {
-        setCart(data.data);
-        const colors = await fetchProductColors(data.data.items || []);
+        let checkoutCart = data.data;
+        const checkoutParams = new URLSearchParams(window.location.search);
+        const buyNowId = checkoutParams.get('buyNow');
+
+        if (
+          checkoutParams.get('buyNowMode') === 'only' &&
+          buyNowId
+        ) {
+          const items = checkoutCart.items.filter(
+            (item) => String(item.productId) === buyNowId
+          );
+          const subtotal = items.reduce((sum, item) => {
+            const hasSubVariant = Boolean(
+              item.subVariantId &&
+              item.subVariantId !== 'null' &&
+              item.subVariantId !== ''
+            );
+            const hasVariant = Boolean(
+              item.variantId &&
+              item.variantId !== 'null' &&
+              item.variantId !== ''
+            );
+
+            let price;
+            if (hasSubVariant && Number(item.variantDiscountPrice) > 0) {
+              price = Number(item.variantDiscountPrice);
+            } else if (hasSubVariant && Number(item.variantRegularPrice) > 0) {
+              price = Number(item.variantRegularPrice);
+            } else if (
+              hasVariant &&
+              Number(item.variantDiscountPrice) > 0
+            ) {
+              price = Number(item.variantDiscountPrice);
+            } else if (hasVariant && Number(item.variantRegularPrice) > 0) {
+              price = Number(item.variantRegularPrice);
+            } else if (Number(item.discountPrice) > 0) {
+              price = Number(item.discountPrice);
+            } else {
+              price = Number(item.regularPrice) || 0;
+            }
+
+            return sum + price * (Number(item.quantity) || 0);
+          }, 0);
+
+          checkoutCart = {
+            ...checkoutCart,
+            items,
+            totalItems: new Set(items.map((item) => String(item.productId)))
+              .size,
+            subtotal,
+          };
+        }
+
+        if (checkoutCart.items.length === 0) {
+          setCart({ items: [], totalItems: 0, subtotal: 0 });
+          return;
+        }
+
+        setCart(checkoutCart);
+        const colors = await fetchProductColors(checkoutCart.items || []);
         setProductColors(colors);
-        const variants = await fetchProductDetails(data.data.items || []);
+        const variants = await fetchProductDetails(checkoutCart.items || []);
         setProductVariants(variants);
-        calculateAvailableVariants(data.data.items, variants);
+        calculateAvailableVariants(checkoutCart.items, variants);
       } else {
         setCart({ items: [], totalItems: 0, subtotal: 0 });
       }
