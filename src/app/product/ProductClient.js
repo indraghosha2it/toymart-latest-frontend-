@@ -3455,11 +3455,9 @@ export default function ProductClient() {
               )}
             </div>
 
-            {/* PRODUCT INFO */}
-            <div className="flex flex-col">
+      <div className="flex flex-col">
 
-              {/* 1. RATINGS + REVIEW COUNT (only if reviews exist) */}
-              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <div className="flex items-center gap-1.5">
                   <div className="flex items-center gap-0.5">
                     {[1, 2, 3, 4, 5].map((star) => (
@@ -3470,11 +3468,25 @@ export default function ProductClient() {
                     {productRating > 0 ? productRating.toFixed(1) : '0.0'}
                   </span>
                 </div>
-                {productReviewCount > 0 && (
-                  <span className="text-[11px] font-medium text-gray-500">
-                    {productReviewCount} review{productReviewCount !== 1 ? 's' : ''}
-                  </span>
-                )}
+              {productReviewCount > 0 && (
+  <>
+    <span className="h-3 w-px bg-gray-300" />
+
+    <button
+      type="button"
+      onClick={() =>
+        reviewSectionRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+      }
+      className="text-[11px] font-medium text-gray-500 underline-offset-2 transition hover:text-[#0f7c81] hover:underline"
+      aria-label={`Read ${productReviewCount} customer reviews`}
+    >
+      {productReviewCount} Review{productReviewCount !== 1 ? 's' : ''}
+    </button>
+  </>
+)}
               </div>
 
               {/* 2. TITLE + WISHLIST */}
@@ -3493,9 +3505,9 @@ export default function ProductClient() {
                 </button>
               </div>
 
-              {/* 3. CATEGORY / SUBCATEGORY / AGE — chips */}
-              {(categoryHierarchy.length > 0 || product.ageGroup || product.age) && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {/* 3. CATEGORY / AGE / SKU */}
+              {(categoryHierarchy.length > 0 || product.ageGroup || product.age || product.skuCode) && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl bg-[#f5fbfc] p-2">
                   {categoryHierarchy.map((cat, idx) => (
                     <span key={idx} className="rounded-full bg-[#e8f7f8] px-2.5 py-0.5 text-[10px] font-semibold text-[#0f7c81]">
                       {cat}
@@ -3503,7 +3515,12 @@ export default function ProductClient() {
                   ))}
                   {(product.ageGroup || product.age) && (
                     <span className="rounded-full bg-[#fff3cd] px-2.5 py-0.5 text-[10px] font-semibold text-[#8a6d00]">
-                      Age group: {product.ageGroup || product.age}{/^\d+$/.test(String(product.ageGroup || product.age)) ? ' years' : ''}
+                      Age range: {product.ageGroup || product.age}{/^\d+(?:-\d+|\+)?$/.test(String(product.ageGroup || product.age)) ? ' years' : ''}
+                    </span>
+                  )}
+                  {product.skuCode && (
+                    <span className="rounded-full bg-[#e9e3f5] px-2.5 py-0.5 text-[10px] font-semibold text-[#5b4380]">
+                      SKU: {product.skuCode}
                     </span>
                   )}
                 </div>
@@ -3990,15 +4007,6 @@ export default function ProductClient() {
                 {categoryHierarchy.length > 0 && <div><span className="text-gray-400">Category :</span> <span className="text-gray-600">{categoryHierarchy.join(', ')}</span></div>}
               </div>
 
-              {/* SHARE */}
-              <div className="mt-4 flex items-center gap-2">
-                <span className="text-[11px] text-gray-500">Share:</span>
-                <button type="button" onClick={shareOnFacebook} aria-label="Share on Facebook" className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1877f2] text-white transition hover:opacity-80"><Facebook size={12} /></button>
-                <button type="button" onClick={shareOnTwitter} aria-label="Share on Twitter" className="flex h-6 w-6 items-center justify-center rounded-md bg-[#000] text-white transition hover:opacity-80"><Twitter size={12} /></button>
-                <button type="button" onClick={shareOnWhatsApp} aria-label="Share on WhatsApp" className="flex h-6 w-6 items-center justify-center rounded-md bg-[#25d366] text-white transition hover:opacity-80"><MessageSquare size={12} /></button>
-                <button type="button" onClick={shareNative} aria-label="Share" className="flex h-6 w-6 items-center justify-center rounded-md bg-[#243b4a] text-white transition hover:opacity-80"><Share2 size={12} /></button>
-                <button type="button" onClick={copyLink} aria-label="Copy link" className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-[#243b4a] transition hover:bg-gray-300"><Link2 size={12} /></button>
-              </div>
 
               {/* ADD-ONS */}
               {product.addOnes && product.addOnes.length > 0 && (
@@ -4047,6 +4055,60 @@ export default function ProductClient() {
       </div>
     );
   })}
+</div>
+
+<div className="mt-4 flex flex-wrap items-center gap-2">
+  <span
+    className="text-[11px] font-semibold text-[#243b4a]"
+    style={{ fontFamily: FONT_FAMILY_SANS }}
+  >
+    Share:
+  </span>
+
+  <button
+    type="button"
+    onClick={shareOnFacebook}
+    aria-label="Share on Facebook"
+    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1877f2] text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 active:scale-95 sm:h-8 sm:w-8"
+  >
+    <Facebook size={13} />
+  </button>
+
+  <button
+    type="button"
+    onClick={shareOnTwitter}
+    aria-label="Share on Twitter"
+    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#000] text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 active:scale-95 sm:h-8 sm:w-8"
+  >
+    <Twitter size={13} />
+  </button>
+
+  <button
+    type="button"
+    onClick={shareOnWhatsApp}
+    aria-label="Share on WhatsApp"
+    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#25d366] text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 active:scale-95 sm:h-8 sm:w-8"
+  >
+    <MessageSquare size={13} />
+  </button>
+
+  <button
+    type="button"
+    onClick={shareNative}
+    aria-label="Share"
+    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#243b4a] text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 active:scale-95 sm:h-8 sm:w-8"
+  >
+    <Share2 size={13} />
+  </button>
+
+  <button
+    type="button"
+    onClick={copyLink}
+    aria-label="Copy link"
+    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#e8f7f8] text-[#17a2a8] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#17a2a8] hover:text-white active:scale-95 sm:h-8 sm:w-8"
+  >
+    <Link2 size={13} />
+  </button>
 </div>
             </div>
           </section>
