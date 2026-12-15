@@ -3853,6 +3853,7 @@ export default function CreateProductPage() {
     isFeatured: false,
     showOnBanner: false,
     comingSoon: false,
+    animatedFigure: false,
     isActive: true,
     rating: 0,
     faqs: [],
@@ -4367,6 +4368,7 @@ export default function CreateProductPage() {
           setFormData({
             ...pendingDraft.formData,
             showOnBanner: pendingDraft.formData.showOnBanner || false,
+            animatedFigure: pendingDraft.formData.animatedFigure || false,
             videoUrl: pendingDraft.formData.videoUrl || '',
             videoPublicId: pendingDraft.formData.videoPublicId || '',
             videoType: pendingDraft.formData.videoType || 'upload',
@@ -4467,7 +4469,7 @@ export default function CreateProductPage() {
         stockQuantity: '', stockAlertQuantity: '', regularPrice: '', costPerItem: '', 
         discountPrice: '', buyingPrice: '', unit: 'pcs', customUnit: '',
         deliveryInfo: '', additionalInfo: [], tags: [], isFeatured: false, 
-        showOnBanner: false, comingSoon: false, isActive: true, rating: 0, faqs: [],
+        showOnBanner: false, comingSoon: false, animatedFigure: false, isActive: true, rating: 0, faqs: [],
         metaSettings: { metaTitle: '', metaDescription: '', metaKeywords: [] },
         videoUrl: '', videoPublicId: '', videoType: 'upload',
         hasVariants: false, variants: [],
@@ -5274,6 +5276,7 @@ export default function CreateProductPage() {
   promotion: formData.promotion || '',
         showOnBanner: formData.showOnBanner,
         comingSoon: formData.comingSoon || false,
+        animatedFigure: formData.animatedFigure,
         isActive: formData.isActive !== undefined ? formData.isActive : true,
         rating: formData.rating || 0,
         faqs: formData.faqs.filter(faq => faq.question.trim() && faq.answer.trim()),
@@ -6495,6 +6498,22 @@ export default function CreateProductPage() {
                             ? 'Product shows a "Coming Soon" badge'
                             : 'Product will be shown normally'}
                         </p>
+                      </div>
+                    </label>
+
+                    <label className="flex items-start gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-100">
+                      <input
+                        type="checkbox"
+                        checked={formData.animatedFigure}
+                        onChange={(e) => {
+                          setFormData(prev => ({ ...prev, animatedFigure: e.target.checked }));
+                          saveToLocalStorage();
+                        }}
+                        className="w-5 h-5 mt-0.5 rounded border-gray-300 text-black focus:ring-black cursor-pointer"
+                      />
+                      <div>
+                        <span className="text-sm font-medium text-gray-700">Animated Figure</span>
+                        <p className="text-xs text-gray-500 mt-0.5">Mark this product as an animated figure</p>
                       </div>
                     </label>
                   </div>

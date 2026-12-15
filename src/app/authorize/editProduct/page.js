@@ -2168,6 +2168,7 @@ export default function EditProductPage() {
     isFeatured: false,
     showOnBanner: false,
     comingSoon: false,     // ✅ NEW
+    animatedFigure: false,
     isActive: true,        // ✅ NEW
     rating: 0,
     faqs: [],
@@ -2836,6 +2837,7 @@ export default function EditProductPage() {
           isFeatured: product.isFeatured || false,
           showOnBanner: product.showOnBanner || false,
           comingSoon: product.comingSoon || false,          // ✅
+          animatedFigure: product.animatedFigure || false,
           isActive: product.isActive !== undefined ? product.isActive : true,  // ✅
           rating: product.rating || 0,
           faqs: faqData,
@@ -2921,6 +2923,7 @@ export default function EditProductPage() {
     if (formData.isFeatured !== originalProduct.isFeatured) return true;
     if (formData.showOnBanner !== originalProduct.showOnBanner) return true;
     if (formData.comingSoon !== (originalProduct.comingSoon || false)) return true;   // ✅
+    if (formData.animatedFigure !== (originalProduct.animatedFigure || false)) return true;
     if (formData.isActive !== (originalProduct.isActive !== undefined ? originalProduct.isActive : true)) return true;   // ✅
     if (formData.rating !== (originalProduct.rating || 0)) return true;
     if (formData.videoUrl !== (originalProduct.videoUrl || '')) return true;
@@ -3053,6 +3056,7 @@ export default function EditProductPage() {
         isFeatured: formData.isFeatured,
         showOnBanner: formData.showOnBanner,
         comingSoon: formData.comingSoon || false,       // ✅
+        animatedFigure: formData.animatedFigure,
         isActive: formData.isActive !== undefined ? formData.isActive : true,   // ✅
         rating: formData.rating || 0,
         faqs: formData.faqs.filter(faq => faq.question.trim() && faq.answer.trim()),
@@ -3834,6 +3838,19 @@ export default function EditProductPage() {
                           <p className="text-xs text-gray-500 mt-0.5">
                             {formData.comingSoon ? 'Product shows a "Coming Soon" badge' : 'Product will be shown normally'}
                           </p>
+                        </div>
+                      </label>
+
+                      <label className="flex items-start gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-100">
+                        <input
+                          type="checkbox"
+                          checked={formData.animatedFigure}
+                          onChange={(e) => setFormData(prev => ({ ...prev, animatedFigure: e.target.checked }))}
+                          className="w-5 h-5 mt-0.5 rounded border-gray-300 text-black focus:ring-black cursor-pointer"
+                        />
+                        <div>
+                          <span className="text-sm font-medium text-gray-700">Animated Figure</span>
+                          <p className="text-xs text-gray-500 mt-0.5">Mark this product as an animated figure</p>
                         </div>
                       </label>
                     </div>
