@@ -62,6 +62,7 @@ import { SketchPicker } from 'react-color';
 import '@mantine/tiptap/styles.css';
 import '@mantine/core/styles.css';
 import MediaLibraryPicker from '@/app/components/MediaLibraryPicker';
+import AddAnimeCategoryModal from '@/app/components/AddAnimeCategoryModal';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
@@ -2075,6 +2076,7 @@ export default function EditProductPage() {
   const [isGeneratingSku, setIsGeneratingSku] = useState(false);
   const [isGeneratingBarcode, setIsGeneratingBarcode] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [animeCategories, setAnimeCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [childSubcategories, setChildSubcategories] = useState([]);
   const [brands, setBrands] = useState([]);
@@ -2084,6 +2086,7 @@ export default function EditProductPage() {
   const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
   const [showFaqs, setShowFaqs] = useState(false);
   const [showAddBrandModal, setShowAddBrandModal] = useState(false);
+  const [showAddAnimeCategoryModal, setShowAddAnimeCategoryModal] = useState(false);
   const [keywordInput, setKeywordInput] = useState('');
   const [showCustomUnit, setShowCustomUnit] = useState(false);
   const [imagesToDelete, setImagesToDelete] = useState([]);
@@ -2169,6 +2172,7 @@ export default function EditProductPage() {
     showOnBanner: false,
     comingSoon: false,     // ✅ NEW
     animatedFigure: false,
+    animeCategory: '',
     isActive: true,        // ✅ NEW
     rating: 0,
     faqs: [],
@@ -2366,10 +2370,29 @@ export default function EditProductPage() {
     }
   }, [deliveryInfoEditor, originalProduct?.deliveryInfo]);
 
+  async function fetchAnimeCategories() {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/api/anime-categories`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to fetch anime categories');
+      }
+      setAnimeCategories(current => [...new Map([...data.data, ...current].map(category => [category._id, category])).values()]
+        .sort((a, b) => a.name.localeCompare(b.name)));
+    } catch (error) {
+      console.error('Error fetching anime categories:', error);
+      toast.error(error.message || 'Failed to fetch anime categories');
+    }
+  }
+
   useEffect(() => {
     setIsMounted(true);
     fetchBrands();
     fetchCategories();
+    fetchAnimeCategories();
     fetchTags();
   }, []);
 
@@ -2413,6 +2436,12 @@ export default function EditProductPage() {
       const data = await response.json();
       if (data.success) setCategories(data.data);
     } catch (error) { toast.error('Failed to fetch categories'); }
+  };
+
+  const handleAnimeCategoryAdded = (newCategory) => {
+    setAnimeCategories(prev => [...new Map([...prev, newCategory].map(category => [category._id, category])).values()]
+      .sort((a, b) => a.name.localeCompare(b.name)));
+    setFormData(prev => ({ ...prev, animeCategory: newCategory._id }));
   };
 
   const fetchSubcategories = async (categoryId) => {
@@ -2838,6 +2867,7 @@ export default function EditProductPage() {
           showOnBanner: product.showOnBanner || false,
           comingSoon: product.comingSoon || false,          // ✅
           animatedFigure: product.animatedFigure || false,
+          animeCategory: product.animeCategory?._id || product.animeCategory || '',
           isActive: product.isActive !== undefined ? product.isActive : true,  // ✅
           rating: product.rating || 0,
           faqs: faqData,
@@ -2924,6 +2954,7 @@ export default function EditProductPage() {
     if (formData.showOnBanner !== originalProduct.showOnBanner) return true;
     if (formData.comingSoon !== (originalProduct.comingSoon || false)) return true;   // ✅
     if (formData.animatedFigure !== (originalProduct.animatedFigure || false)) return true;
+    if (formData.animeCategory !== (originalProduct.animeCategory?._id || originalProduct.animeCategory || '')) return true;
     if (formData.isActive !== (originalProduct.isActive !== undefined ? originalProduct.isActive : true)) return true;   // ✅
     if (formData.rating !== (originalProduct.rating || 0)) return true;
     if (formData.videoUrl !== (originalProduct.videoUrl || '')) return true;
@@ -3057,6 +3088,7 @@ export default function EditProductPage() {
         showOnBanner: formData.showOnBanner,
         comingSoon: formData.comingSoon || false,       // ✅
         animatedFigure: formData.animatedFigure,
+        animeCategory: formData.animatedFigure ? (formData.animeCategory || null) : null,
         isActive: formData.isActive !== undefined ? formData.isActive : true,   // ✅
         rating: formData.rating || 0,
         faqs: formData.faqs.filter(faq => faq.question.trim() && faq.answer.trim()),
@@ -3119,6 +3151,11 @@ export default function EditProductPage() {
       <MantineProvider>
         <div className="min-h-screen bg-[#f0f7fa]">
           <AddBrandModal isOpen={showAddBrandModal} onClose={() => setShowAddBrandModal(false)} onBrandAdded={handleBrandAdded} />
+          <AddAnimeCategoryModal
+            isOpen={showAddAnimeCategoryModal}
+            onClose={() => setShowAddAnimeCategoryModal(false)}
+            onCategoryAdded={handleAnimeCategoryAdded}
+          />
 
           {/* Header */}
           <div className="bg-white border-b border-black/20 shadow-lg sticky top-0 z-10">
@@ -3845,7 +3882,11 @@ export default function EditProductPage() {
                         <input
                           type="checkbox"
                           checked={formData.animatedFigure}
-                          onChange={(e) => setFormData(prev => ({ ...prev, animatedFigure: e.target.checked }))}
+                          onChange={(e) => setFormData(prev => ({
+                            ...prev,
+                            animatedFigure: e.target.checked,
+                            animeCategory: e.target.checked ? prev.animeCategory : ''
+                          }))}
                           className="w-5 h-5 mt-0.5 rounded border-gray-300 text-black focus:ring-black cursor-pointer"
                         />
                         <div>
@@ -3853,6 +3894,59 @@ export default function EditProductPage() {
                           <p className="text-xs text-gray-500 mt-0.5">Mark this product as an animated figure</p>
                         </div>
                       </label>
+
+                      {formData.animatedFigure && (
+                        <div className="rounded-lg border border-gray-200 p-3">
+                          <div className="mb-3 flex items-center justify-between">
+                            <span className="text-sm font-medium text-gray-700">
+                              Anime Category <span className="text-xs font-normal text-gray-400">(Optional)</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setShowAddAnimeCategoryModal(true)}
+                              aria-label="Add anime category"
+                              title="Add anime category"
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black text-black hover:bg-gray-50"
+                            >
+                              <Plus className="h-5 w-5" />
+                            </button>
+                          </div>
+                          {animeCategories.length > 0 ? (
+                            <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                              {animeCategories.map(category => (
+                                <button
+                                  key={category._id}
+                                  type="button"
+                                  aria-pressed={formData.animeCategory === category._id}
+                                  onClick={() => setFormData(prev => ({
+                                    ...prev,
+                                    animeCategory: prev.animeCategory === category._id ? '' : category._id
+                                  }))}
+                                  className={`flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left transition-colors ${
+                                    formData.animeCategory === category._id
+                                      ? 'border-black bg-gray-100 ring-1 ring-black'
+                                      : 'border-gray-200 hover:bg-gray-50'
+                                  }`}
+                                >
+                                  <img src={category.image?.url} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
+                                  <span className="truncate text-xs font-medium text-gray-700">{category.name}</span>
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-gray-500">No anime categories yet. Add one with the plus button.</p>
+                          )}
+                          {formData.animeCategory && (
+                            <button
+                              type="button"
+                              onClick={() => setFormData(prev => ({ ...prev, animeCategory: '' }))}
+                              className="mt-2 text-xs font-medium text-gray-500 underline hover:text-gray-800"
+                            >
+                              Clear category selection
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
