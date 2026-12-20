@@ -1274,7 +1274,8 @@ import {
   BadgeDollarSign,
   BadgeCheck,
   Calculator,
-  TicketPercent
+  TicketPercent,
+  
   
 } from 'lucide-react';
 import DynamicLogo from '../components/DynamicLogo';
@@ -1355,8 +1356,13 @@ export default function AuthorizeLayout({ children }) {
     
     if (href === '/authorize/create-categories') {
       return ['/authorize/create-categories', '/authorize/createCategory'].some(route => currentPath === route);
-    }
+    } 
+    
+    
 
+    if (href === '/authorize/anime-categories') {
+      return currentPath === '/authorize/anime-categories';
+    } 
     if (href === '/authorize/barcodes') {
       return currentPath === '/authorize/barcodes';
     } 
@@ -1458,6 +1464,10 @@ export default function AuthorizeLayout({ children }) {
     
     if (href === '/authorize/homepage-management') {
       return currentPath === '/authorize/homepage-management';
+    } 
+    
+    if (href === '/authorize/action-figure-management') {
+      return currentPath === '/authorize/action-figure-management';
     }
     
     if (href === '/authorize/terms-management') {
@@ -1685,6 +1695,12 @@ export default function AuthorizeLayout({ children }) {
           href: '/authorize/create-categories', 
           icon: FolderPlus,
           accessKey: 'create_category'
+        }, 
+        { 
+          name: 'Anime Category', 
+          href: '/authorize/anime-categories', 
+          icon: FolderPlus,
+          accessKey: 'anime-categories'
         },
         { 
           name: 'All Barcodes',
@@ -1759,6 +1775,13 @@ export default function AuthorizeLayout({ children }) {
           href: '/authorize/homepage-management', 
           icon: Store,
           accessKey: 'manage_homepage'
+        },
+        
+      { 
+          name: 'Manage Action Figure', 
+          href: '/authorize/action-figure-management', 
+          icon: Store,
+          accessKey: 'action-figure-management'
         },
         { 
           name: 'Manage Footer', 

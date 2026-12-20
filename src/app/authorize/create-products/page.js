@@ -6575,25 +6575,26 @@ export default function CreateProductPage() {
                         </div>
                         {animeCategories.length > 0 ? (
                           <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
-                            {animeCategories.map(category => (
-                              <button
-                                key={category._id}
-                                type="button"
-                                aria-pressed={formData.animeCategory === category._id}
-                                onClick={() => setFormData(prev => ({
-                                  ...prev,
-                                  animeCategory: prev.animeCategory === category._id ? '' : category._id
-                                }))}
-                                className={`flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left transition-colors ${
-                                  formData.animeCategory === category._id
-                                    ? 'border-black bg-gray-100 ring-1 ring-black'
-                                    : 'border-gray-200 hover:bg-gray-50'
-                                }`}
-                              >
-                                <img src={category.image?.url} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
-                                <span className="truncate text-xs font-medium text-gray-700">{category.name}</span>
-                              </button>
-                            ))}
+                           {animeCategories.map(category => (
+  <button
+    key={category._id}
+    type="button"
+    aria-pressed={formData.animeCategory === category._id}
+    onClick={() => setFormData(prev => ({
+      ...prev,
+      animeCategory: prev.animeCategory === category._id ? '' : category._id
+    }))}
+    className={`flex items-center rounded-lg border p-2 text-left transition-colors ${
+      formData.animeCategory === category._id
+        ? 'border-black bg-gray-100 ring-1 ring-black'
+        : 'border-gray-200 hover:bg-gray-50'
+    }`}
+  >
+    <span className="text-xs font-medium text-gray-700 break-words whitespace-normal leading-snug">
+      {category.name}
+    </span>
+  </button>
+))}
                           </div>
                         ) : (
                           <p className="text-xs text-gray-500">No anime categories yet. Add one with the plus button.</p>
