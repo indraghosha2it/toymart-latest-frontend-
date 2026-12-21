@@ -1451,7 +1451,7 @@ export default function ActionFigureManagementPage() {
                       <span className="mt-[2px] inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gray-400" />
                       <span>
                         Recommended size:{' '}
-                        <strong className="text-gray-700">1802 × 280 px</strong>{' '}
+                        <strong className="text-gray-700">1802 × 318 px</strong>{' '}
                         (JPG / PNG). Same 6.4:1 aspect ratio as the hero banner.
                       </span>
                     </p>
