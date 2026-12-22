@@ -1,8 +1,4 @@
 
-
-
-
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -69,7 +65,6 @@ import {
   FaExternalLinkAlt,
   FaWeightHanging,
   FaFileAlt,
-  FaChartLine,
   FaPlus,
   FaMinus,
   FaSync
@@ -5092,6 +5087,40 @@ export default function AdminOrdersPage() {
 
   const [showCourierScoreModal, setShowCourierScoreModal] = useState(false);
   const [selectedOrderForScore, setSelectedOrderForScore] = useState(null);
+  const [pathaoRatingsByPhone, setPathaoRatingsByPhone] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const phones = [...new Set(orders.map(order => String(order.customerInfo?.phone || '').replace(/\D/g, '')).filter(Boolean))];
+    if (!phones.length) {
+      setPathaoRatingsByPhone({});
+      return () => { cancelled = true; };
+    }
+
+    const fetchPathaoRating = async (phone) => {
+      try {
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const response = await fetch(`${API_URL}/api/courier-lifetime/pathao?phone=${encodeURIComponent(phone)}`);
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Pathao lookup failed');
+        const rating = result.data?.courier?.rating;
+        if (!cancelled) setPathaoRatingsByPhone(previous => ({ ...previous, [phone]: rating || null }));
+      } catch (error) {
+        if (!cancelled) setPathaoRatingsByPhone(previous => ({ ...previous, [phone]: null }));
+      }
+    };
+
+    let nextIndex = 0;
+    const worker = async () => {
+      while (!cancelled && nextIndex < phones.length) {
+        const phone = phones[nextIndex++];
+        await fetchPathaoRating(phone);
+      }
+    };
+    setPathaoRatingsByPhone({});
+    Promise.all(Array.from({ length: Math.min(3, phones.length) }, worker));
+    return () => { cancelled = true; };
+  }, [orders]);
 
   const [showPartialDeliveryModal, setShowPartialDeliveryModal] = useState(false);
   
@@ -5807,7 +5836,41 @@ export default function AdminOrdersPage() {
                           )}
                           <td className="px-2 py-2 text-xs font-mono text-black whitespace-nowrap">{order.orderNumber || order._id.slice(-8).toUpperCase()}</td>
                           <td className="px-2 py-2 text-xs">
-                            <div className="font-medium truncate max-w-[150px] text-black">{order.customerInfo?.fullName}</div>
+                            {(() => {
+                              const phoneKey = String(order.customerInfo?.phone || '').replace(/\D/g, '');
+                              const ratingKey = String(pathaoRatingsByPhone[phoneKey] || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+                              const ratingColors = {
+                                new_customer: 'bg-blue-500',
+                                risky_customer: 'bg-red-500',
+                                moderate_customer: 'bg-yellow-400',
+                                good_customer: 'bg-purple-600',
+                                excellent_customer: 'bg-green-500',
+                              };
+                              const ratingLabels = {
+                                new_customer: 'New Customer',
+                                risky_customer: 'Risky Customer',
+                                moderate_customer: 'Moderate Customer',
+                                good_customer: 'Good Customer',
+                                excellent_customer: 'Excellent Customer',
+                              };
+                              return (
+                                <div className="flex items-center gap-1.5 max-w-[170px]">
+                                  <span
+                                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${ratingColors[ratingKey] || 'bg-gray-300'}`}
+                                    title={ratingLabels[ratingKey] || 'Pathao status unavailable'}
+                                    aria-label={ratingLabels[ratingKey] || 'Pathao status unavailable'}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => { setSelectedOrderForScore(order); setShowCourierScoreModal(true); }}
+                                    className="font-medium truncate text-left text-black hover:text-purple-700 hover:underline"
+                                    title="View customer courier score"
+                                  >
+                                    {order.customerInfo?.fullName || 'Unknown customer'}
+                                  </button>
+                                </div>
+                              );
+                            })()}
                             <div className="text-[#64748B] text-xs truncate max-w-[150px]">{order.customerInfo?.email}</div>
                           </td>
                           <td className="px-2 py-2 text-xs text-black whitespace-nowrap">{order.customerInfo?.phone}</td>
@@ -5917,14 +5980,6 @@ export default function AdminOrdersPage() {
                                 <FaEdit className="w-3.5 h-3.5" />
                               </button>
 
-                              <button
-                                onClick={() => { setSelectedOrderForScore(order); setShowCourierScoreModal(true); }}
-                                className="p-1 text-purple-600 hover:bg-purple-50 rounded transition-colors"
-                                title="View Courier Score"
-                              >
-                                <FaChartLine className="w-3.5 h-3.5" />
-                              </button>
-                              
                               {isAdminOrSuperAdmin && !showCheckboxes && (
                                 <button 
                                   onClick={() => { setSelectedOrder(order); setShowDeleteModal(true); }} 

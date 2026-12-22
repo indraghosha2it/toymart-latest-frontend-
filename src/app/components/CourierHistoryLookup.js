@@ -5,13 +5,24 @@
 
 import { useState } from 'react';
 
+const getPathaoMeter = (rating) => {
+  const ratingKey = String(rating || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return {
+    risky_customer: { value: 5, stroke: '#EF4444' },
+    new_customer: { value: 25, stroke: '#3B82F6' },
+    moderate_customer: { value: 50, stroke: '#FACC15' },
+    good_customer: { value: 80, stroke: '#9333EA' },
+    excellent_customer: { value: 100, stroke: '#22C55E' },
+  }[ratingKey] || null;
+};
+
 export default function CourierHistoryLookup() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [history, setHistory] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSearch = async (e) => {
+  const handleSearch = async (e, refresh = false) => {
     e.preventDefault();
     
     const cleanPhone = phoneNumber.replace(/[\s\-\(\)\+]/g, '');
@@ -26,7 +37,7 @@ export default function CourierHistoryLookup() {
 
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-      const response = await fetch(`${API_URL}/api/courier-lifetime?phone=${cleanPhone}`);
+      const response = await fetch(`${API_URL}/api/courier-lifetime?phone=${encodeURIComponent(cleanPhone)}${refresh ? '&refresh=1' : ''}`);
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -59,6 +70,7 @@ export default function CourierHistoryLookup() {
     { key: 'steadfast', name: 'SteadFast Courier', color: 'bg-orange-500' },
     { key: 'redx', name: 'REDX', color: 'bg-rose-600' },
   ];
+  const pathaoMeter = getPathaoMeter(history?.couriers?.pathao?.rating);
 
   return (
     <div className="max-w-5xl mx-auto p-4">
@@ -104,7 +116,7 @@ export default function CourierHistoryLookup() {
             </div>
             <button
               type="button"
-              onClick={() => handleSearch(new Event('submit'))}
+              onClick={() => handleSearch(new Event('submit'), true)}
               disabled={loading}
               className="px-3 py-1.5 text-sm border border-white/30 text-white hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
             >
@@ -144,12 +156,40 @@ export default function CourierHistoryLookup() {
             </div>
             
             <div className="flex flex-col items-center justify-center">
-              <div className="text-3xl font-bold text-black">{history.summary.deliverySuccessRate}%</div>
-              <p className="text-xs text-black/60 font-medium">Success Ratio</p>
+              <svg className="w-44 h-24 overflow-visible" viewBox="0 0 180 100" role="meter" aria-label="Success ratio based on Pathao" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pathaoMeter?.value || 0}>
+                <path d="M 10 90 A 80 80 0 0 1 170 90" pathLength="100" fill="none" stroke="#E5E7EB" strokeWidth="14" strokeLinecap="round" />
+                <path d="M 10 90 A 80 80 0 0 1 170 90" pathLength="100" fill="none" style={{ stroke: pathaoMeter?.stroke || '#D1D5DB' }} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${pathaoMeter?.value || 0} 100`} />
+              </svg>
+              <p className="-mt-1 text-center text-sm font-semibold text-black">Success ratio based on Pathao</p>
             </div>
           </div>
 
+          {((history.dataQuality?.ratingBasedCouriers?.length || 0) > 0 || (history.dataQuality?.failedCouriers?.length || 0) > 0) && (
+            <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              {history.dataQuality?.ratingBasedCouriers?.length > 0 && (
+                <p>Rating only (excluded from numeric score): {history.dataQuality.ratingBasedCouriers.join(', ')}.</p>
+              )}
+              {history.dataQuality?.failedCouriers?.length > 0 && (
+                <p>Could not retrieve count data from: {history.dataQuality.failedCouriers.join(', ')}. The combined score may be incomplete.</p>
+              )}
+            </div>
+          )}
+
           <div className="px-5 pb-5 overflow-x-auto">
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-black/70" aria-label="Pathao score color reference">
+              <span className="font-semibold">Pathao status:</span>
+              {[
+                ['New Customer', 'bg-blue-500'],
+                ['Risky Customer', 'bg-red-500'],
+                ['Moderate Customer', 'bg-yellow-400'],
+                ['Good Customer', 'bg-purple-600'],
+                ['Excellent Customer', 'bg-green-500'],
+              ].map(([label, color]) => (
+                <span key={label} className="inline-flex items-center gap-1.5">
+                  <span className={`h-2.5 w-2.5 rounded-full ${color}`} />{label}
+                </span>
+              ))}
+            </div>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-black/60 uppercase border-b border-[#F7C7D3]/40 bg-[#FFF5F6]">
@@ -164,23 +204,32 @@ export default function CourierHistoryLookup() {
                 {COURIER_DISPLAY.map(({ key, name, color }) => {
                   const row = history.couriers[key] || {};
                   const configured = row.configured;
-                  const total = row.total || 0;
-                  const delivered = row.delivered || 0;
-                  const cancelled = row.cancelled || 0;
+                  const hasCounts = row.available && !row.ratingBased;
+                  const total = row.total ?? 0;
+                  const delivered = row.delivered ?? 0;
+                  const cancelled = row.cancelled ?? 0;
                   const rate = row.successRate || 0;
                   const barColor = rate >= 70 ? 'bg-black' : rate >= 40 ? 'bg-amber-500' : 'bg-gray-300';
+                  const ratingKey = String(row.rating || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+                  const pathaoRating = {
+                    new_customer: { label: 'New Customer', rate: 25, color: 'bg-blue-500', text: 'text-blue-700' },
+                    risky_customer: { label: 'Risky Customer', rate: 5, color: 'bg-red-500', text: 'text-red-700' },
+                    moderate_customer: { label: 'Moderate Customer', rate: 50, color: 'bg-yellow-400', text: 'text-yellow-700' },
+                    good_customer: { label: 'Good Customer', rate: 80, color: 'bg-purple-600', text: 'text-purple-700' },
+                    excellent_customer: { label: 'Excellent Customer', rate: 100, color: 'bg-green-500', text: 'text-green-700' },
+                  }[ratingKey];
 
                   return (
                     <tr key={key} className="hover:bg-[#FFF5F6] transition-colors">
                       <td className="py-3 px-3 font-medium text-[#2D1B2E]">{name}</td>
                       <td className="py-3 px-2 text-center font-semibold text-[#2D1B2E]">
-                        {configured ? total : '—'}
+                        {hasCounts ? total : '—'}
                       </td>
                       <td className="py-3 px-2 text-center text-emerald-700">
-                        {configured ? delivered : '—'}
+                        {hasCounts ? delivered : '—'}
                       </td>
                       <td className="py-3 px-2 text-center text-red-600">
-                        {configured ? cancelled : '—'}
+                        {hasCounts ? cancelled : '—'}
                       </td>
                       <td className="py-3 px-4">
                         {!configured ? (
@@ -188,14 +237,23 @@ export default function CourierHistoryLookup() {
                         ) : row.error ? (
                           <span className="text-xs text-red-600">Error: {row.error}</span>
                         ) : row.ratingBased ? (
-                          <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full w-fit 
-                            ${row.rating === 'good_customer' ? 'bg-emerald-100 text-emerald-700' :
-                              row.rating === 'regular_customer' ? 'bg-blue-100 text-blue-700' :
-                              row.rating === 'bad_customer' ? 'bg-red-100 text-red-700' :
-                              row.rating === 'blocked' ? 'bg-red-200 text-red-800' :
-                              'bg-gray-100 text-gray-500'}`}>
-                            {row.rating?.replace('_', ' ')}
-                          </span>
+                          pathaoRating ? (
+                            <div className="flex items-center gap-2">
+                              <div
+                                className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden"
+                                role="meter"
+                                aria-label={`Pathao ${pathaoRating.label} score`}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-valuenow={pathaoRating.rate}
+                              >
+                                <div className={`h-full rounded-full ${pathaoRating.color}`} style={{ width: `${pathaoRating.rate}%` }} />
+                              </div>
+                              <span className={`text-xs font-semibold ${pathaoRating.text}`}>{pathaoRating.label}</span>
+                            </div>
+                          ) : (
+                            <span className="text-xs font-semibold text-gray-600">{row.rating || 'Rating unavailable'}</span>
+                          )
                         ) : (
                           <div className="flex items-center gap-2">
                             <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">

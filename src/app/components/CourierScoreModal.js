@@ -27,6 +27,17 @@ const COURIER_DISPLAY = [
   { key: 'redx', name: 'REDX', color: 'bg-rose-600' },
 ];
 
+const getPathaoMeter = (rating) => {
+  const ratingKey = String(rating || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return {
+    risky_customer: { value: 5, stroke: '#EF4444' },
+    new_customer: { value: 25, stroke: '#3B82F6' },
+    moderate_customer: { value: 50, stroke: '#FACC15' },
+    good_customer: { value: 80, stroke: '#9333EA' },
+    excellent_customer: { value: 100, stroke: '#22C55E' },
+  }[ratingKey] || null;
+};
+
 export default function CourierScoreModal({ isOpen, onClose, order }) {
   const [loading, setLoading] = useState(false);
   const [scoreData, setScoreData] = useState(null);
@@ -92,6 +103,7 @@ export default function CourierScoreModal({ isOpen, onClose, order }) {
   };
 
   if (!isOpen) return null;
+  const pathaoMeter = getPathaoMeter(scoreData?.couriers?.pathao?.rating);
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -108,12 +120,12 @@ export default function CourierScoreModal({ isOpen, onClose, order }) {
               <FaChartLine className="text-blue-800" />
               Courier Score
             </h2>
-            <p className="text-xs text-white/80 mt-0.5">
-              {order && (
-                <>Order #{order.orderNumber || order._id?.slice(-8).toUpperCase()} | </>
-              )}
-              Customer: {order?.customerInfo?.fullName || 'N/A'}
-            </p>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/80">
+              <span><span className="text-white/60">Customer:</span> {order?.customerInfo?.fullName || 'N/A'}</span>
+              <span><span className="text-white/60">Email:</span> {order?.customerInfo?.email || 'N/A'}</span>
+              <span><span className="text-white/60">Phone:</span> {order?.customerInfo?.phone || 'N/A'}</span>
+              {order && <span><span className="text-white/60">Order:</span> #{order.orderNumber || order._id?.slice(-8).toUpperCase()}</span>}
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -187,13 +199,30 @@ export default function CourierScoreModal({ isOpen, onClose, order }) {
                 </div>
                 
                 <div className="flex flex-col items-center justify-center">
-                  <div className="text-3xl font-bold text-[#06B6D4]">{scoreData.summary?.deliverySuccessRate || 0}%</div>
-                  <p className="text-xs text-[#64748B] font-medium">Success Ratio</p>
+                  <svg className="w-44 h-24 overflow-visible" viewBox="0 0 180 100" role="meter" aria-label="Success ratio based on Pathao" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pathaoMeter?.value || 0}>
+                    <path d="M 10 90 A 80 80 0 0 1 170 90" pathLength="100" fill="none" stroke="#E2E7EA" strokeWidth="14" strokeLinecap="round" />
+                    <path d="M 10 90 A 80 80 0 0 1 170 90" pathLength="100" fill="none" style={{ stroke: pathaoMeter?.stroke || '#CBD5E1' }} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${pathaoMeter?.value || 0} 100`} />
+                  </svg>
+                  <p className="-mt-1 text-center text-sm font-semibold text-[#004767]">Success ratio based on Pathao</p>
                 </div>
               </div>
 
               {/* Courier-wise Table - PowerBank colors */}
               <div className="px-5 pb-5 overflow-x-auto">
+                <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#64748B]" aria-label="Pathao score color reference">
+                  <span className="font-semibold">Pathao status:</span>
+                  {[
+                    ['New Customer', 'bg-blue-500'],
+                    ['Risky Customer', 'bg-red-500'],
+                    ['Moderate Customer', 'bg-yellow-400'],
+                    ['Good Customer', 'bg-purple-600'],
+                    ['Excellent Customer', 'bg-green-500'],
+                  ].map(([label, color]) => (
+                    <span key={label} className="inline-flex items-center gap-1.5">
+                      <span className={`h-2.5 w-2.5 rounded-full ${color}`} />{label}
+                    </span>
+                  ))}
+                </div>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs text-[#64748B] uppercase border-b border-[#06B6D4]/30 bg-[#E2E7EA]/30">
@@ -213,6 +242,14 @@ export default function CourierScoreModal({ isOpen, onClose, order }) {
                       const cancelled = row.cancelled || 0;
                       const rate = row.successRate || 0;
                       const barColor = rate >= 70 ? 'bg-emerald-500' : rate >= 40 ? 'bg-amber-500' : 'bg-gray-300';
+                      const ratingKey = String(row.rating || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+                      const pathaoRating = {
+                        new_customer: { label: 'New Customer', rate: 25, color: 'bg-blue-500', text: 'text-blue-700' },
+                        risky_customer: { label: 'Risky Customer', rate: 5, color: 'bg-red-500', text: 'text-red-700' },
+                        moderate_customer: { label: 'Moderate Customer', rate: 50, color: 'bg-yellow-400', text: 'text-yellow-700' },
+                        good_customer: { label: 'Good Customer', rate: 80, color: 'bg-purple-600', text: 'text-purple-700' },
+                        excellent_customer: { label: 'Excellent Customer', rate: 100, color: 'bg-green-500', text: 'text-green-700' },
+                      }[ratingKey];
 
                       return (
                         <tr key={key} className="hover:bg-[#E2E7EA]/30 transition-colors">
@@ -232,14 +269,23 @@ export default function CourierScoreModal({ isOpen, onClose, order }) {
                             ) : row.error ? (
                               <span className="text-xs text-red-600">Error: {row.error}</span>
                             ) : row.ratingBased ? (
-                              <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full w-fit 
-                                ${row.rating === 'good_customer' ? 'bg-emerald-100 text-emerald-700' :
-                                  row.rating === 'regular_customer' ? 'bg-[#06B6D4]/10 text-[#06B6D4]' :
-                                  row.rating === 'bad_customer' ? 'bg-red-100 text-red-700' :
-                                  row.rating === 'blocked' ? 'bg-red-200 text-red-800' :
-                                  'bg-[#E2E7EA] text-[#64748B]'}`}>
-                                {row.rating?.replace('_', ' ')}
-                              </span>
+                              pathaoRating ? (
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    className="flex-1 h-2 rounded-full bg-[#E2E7EA] overflow-hidden"
+                                    role="meter"
+                                    aria-label={`Pathao ${pathaoRating.label} score`}
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={pathaoRating.rate}
+                                  >
+                                    <div className={`h-full rounded-full ${pathaoRating.color}`} style={{ width: `${pathaoRating.rate}%` }} />
+                                  </div>
+                                  <span className={`text-xs font-semibold ${pathaoRating.text}`}>{pathaoRating.label}</span>
+                                </div>
+                              ) : (
+                                <span className="text-xs font-semibold text-[#64748B]">{row.rating || 'Rating unavailable'}</span>
+                              )
                             ) : (
                               <div className="flex items-center gap-2">
                                 <div className="flex-1 h-2 rounded-full bg-[#E2E7EA] overflow-hidden">
