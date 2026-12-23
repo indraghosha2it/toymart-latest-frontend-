@@ -3176,16 +3176,13 @@ export default function CheckoutClient() {
                         value={formData.fullName}
                         onChange={handleInputChange}
                         className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition text-sm ${
-                          isLoggedIn
-                            ? 'bg-[#f8fbfd] text-[#64748b]'
-                            : 'bg-white'
+                          'bg-white'
                         } ${
                           errors.fullName
                             ? 'border-red-500'
                             : 'border-[#d4e5ed]'
                         }`}
                         placeholder="Enter your full name"
-                        disabled={isLoggedIn}
                         style={{ fontFamily: FONT_BODY }}
                       />
                     </div>
@@ -3217,16 +3214,13 @@ export default function CheckoutClient() {
                         value={formData.email}
                         onChange={handleInputChange}
                         className={`w-full pl-10 pr-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#3279B7] focus:border-transparent outline-none transition text-sm ${
-                          isLoggedIn
-                            ? 'bg-[#f8fbfd] text-[#64748b]'
-                            : 'bg-white'
+                          'bg-white'
                         } ${
                           errors.email
                             ? 'border-red-500'
                             : 'border-[#d4e5ed]'
                         }`}
                         placeholder="your@email.com (optional)"
-                        disabled={isLoggedIn}
                         style={{ fontFamily: FONT_BODY }}
                       />
                     </div>

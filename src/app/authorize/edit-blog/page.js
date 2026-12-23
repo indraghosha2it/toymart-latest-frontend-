@@ -914,8 +914,6 @@ export default function AdminEditBlog() {
     if (!formData.excerpt.trim()) newErrors.excerpt = 'Excerpt is required';
     if (!formData.content || formData.content === '<p></p>') newErrors.content = 'Content is required';
     if (!featuredImage.url && !featuredImage.existingUrl) newErrors.featuredImage = 'Featured image is required';
-    if (formData.paragraphs.length === 0) newErrors.paragraphs = 'At least one paragraph section is required';
-
     setErrors(newErrors);
     
     const isParagraphsValid = validateParagraphs();
