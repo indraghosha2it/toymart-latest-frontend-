@@ -1,4 +1,5 @@
 
+
 // 'use client';
 
 // import Link from 'next/link';
@@ -7,7 +8,7 @@
 // import {
 //   FaFacebookF, FaInstagram, FaTwitter, FaWhatsapp, FaPhone, FaEnvelope,
 //   FaMapMarkerAlt, FaClock, FaYoutube, FaLinkedinIn, FaPinterestP, FaTiktok,
-//   FaHeart, FaTag
+//   FaHeart, FaTag, FaChevronDown, FaChevronUp
 // } from 'react-icons/fa';
 
 // // ============================================================
@@ -28,14 +29,22 @@
 //   tiktok: FaTiktok,
 // };
 
-// const BG_COLOR = '#8F2530';
+// const BG_COLOR = '#FDF4E3';
 // const WHITE = '#FFFFFF';
 // const ACCENT = '#F4C64E';
+
+// // How many company links to show before collapsing behind "+N more"
+// const COMPANY_LINKS_COLLAPSED = 6;
+
+// // Light overlay over the background image so black text is readable
+// // while the image is still clearly visible.
+// const BG_OVERLAY = 'rgba(253, 244, 227, 0.55)'; // cream/white wash @ 55%
 
 // export default function Footer() {
 //   const currentYear = new Date().getFullYear();
 //   const [footerData, setFooterData] = useState(null);
 //   const [isLoading, setIsLoading] = useState(true);
+//   const [showAllCompanyLinks, setShowAllCompanyLinks] = useState(false);
 
 //   useEffect(() => {
 //     const fetchFooterData = async () => {
@@ -79,23 +88,10 @@
 //       },
 //       {
 //         id: 'd2', title: 'Support', type: 'support',
-//         items: [
-//           { id: 's1', type: 'link', label: 'Contact Us', url: '/contact' },
-//           { id: 's2', type: 'link', label: 'Login', url: '/login' },
-//           { id: 's3', type: 'link', label: 'Terms & Conditions', url: '/terms' },
-//           { id: 's4', type: 'link', label: 'Privacy Policy', url: '/privacy' },
-//         ],
+//         items: [],
 //         socialLinks: [
 //           { platform: 'facebook', url: '#', active: true },
 //           { platform: 'instagram', url: '#', active: true },
-//         ],
-//       },
-//       {
-//         id: 'd3', title: 'Explore', type: 'links',
-//         items: [
-//           { id: 'e1', type: 'link', label: 'Educational Toys', url: '/products?category=educational' },
-//           { id: 'e2', type: 'link', label: 'Outdoor & Sports', url: '/products?category=outdoor' },
-//           { id: 'e3', type: 'link', label: 'Baby & Toddler', url: '/products?category=baby' },
 //         ],
 //       },
 //       {
@@ -130,11 +126,11 @@
 //             <div className="text-center">
 //               <div
 //                 className="inline-block w-7 h-7 border-4 rounded-full animate-spin"
-//                 style={{ borderColor: 'rgba(255,255,255,0.2)', borderTopColor: WHITE }}
+//                 style={{ borderColor: 'rgba(0,0,0,0.15)', borderTopColor: WHITE }}
 //               />
 //               <p
 //                 className="text-xs mt-2 font-medium"
-//                 style={{ fontFamily: FONT_FAMILY, color: WHITE }}
+//                 style={{ fontFamily: FONT_FAMILY, color: '#000000' }}
 //               >
 //                 Loading footer...
 //               </p>
@@ -166,15 +162,39 @@
 //   const BOTTOM_MUTED = 'rgba(0,0,0,0.80)';
 //   const BORDER_BOTTOM = 'rgba(0,0,0,0.22)';
 
-//   // ✅ Hover color = BLACK (not gold)
 //   const HOVER_COLOR = '#000000';
 
-//   // White halo behind every glyph — makes black text readable on any image
-//   const textHalo =
-//     '0 1px 2px rgba(255,255,255,0.85), 0 0 4px rgba(255,255,255,0.55)';
+//   // Lighter halo now that we have a light overlay — still helps on busy images
+//   const textHalo = hasBackgroundImage
+//     ? '0 1px 2px rgba(255,255,255,0.9), 0 0 6px rgba(255,255,255,0.75)'
+//     : 'none';
 
 //   const allColumns = footerData.columns || [];
 
+//   // ---- LEFT SIDE: company column ----
+//   const companyColumn =
+//     allColumns.find((c) => c.type === 'links' && (c.title || '').toLowerCase().includes('company')) ||
+//     allColumns.find((c) => (c.title || '').toLowerCase().includes('company')) ||
+//     allColumns.find((c) => c.type === 'links') ||
+//     null;
+
+//   const companyLinks = (companyColumn?.items || [])
+//     .filter((it) => it.type === 'link' || it.type === 'category')
+//     .map((it) => ({
+//       id: it.id || it._id || it.label || it.url,
+//       label: it.label || it.category?.name || 'Untitled',
+//       url: it.url || (it.category ? `/products?category=${it.category.slug || it.category._id}` : '#'),
+//       isCategory: it.type === 'category',
+//     }));
+
+//   const hasOverflowLinks = companyLinks.length > COMPANY_LINKS_COLLAPSED;
+//   const visibleCompanyLinks =
+//     hasOverflowLinks && !showAllCompanyLinks
+//       ? companyLinks.slice(0, COMPANY_LINKS_COLLAPSED)
+//       : companyLinks;
+//   const hiddenCount = companyLinks.length - COMPANY_LINKS_COLLAPSED;
+
+//   // ---- RIGHT SIDE: contact column ----
 //   const contactColumn =
 //     allColumns.find((c) => c.type === 'contact') ||
 //     allColumns.find((c) => (c.title || '').toLowerCase().includes('contact')) ||
@@ -183,19 +203,6 @@
 //   const contactItems = (contactColumn?.items || []).filter((it) =>
 //     ['address', 'phone', 'email', 'hours'].includes(it.type)
 //   );
-
-//   const quickLinkSources = allColumns.filter((c) => c.type !== 'contact');
-//   const flattenedLinks = quickLinkSources.flatMap((col) =>
-//     (col.items || [])
-//       .filter((it) => it.type === 'link' || it.type === 'category')
-//       .map((it) => ({
-//         label: it.label || it.category?.name || 'Untitled',
-//         url: it.url || '#',
-//         isCategory: it.type === 'category',
-//       }))
-//   );
-//   const half = Math.ceil(flattenedLinks.length / 2);
-//   const quickCols = [flattenedLinks.slice(0, half), flattenedLinks.slice(half)];
 
 //   // ---------- Renderers ----------
 //   const renderContactRow = (item) => {
@@ -213,7 +220,6 @@
 //       transition: 'transform 0.25s ease, color 0.25s ease',
 //     };
 
-//     // Hover handlers — zoom + black color
 //     const onEnter = (e) => {
 //       e.currentTarget.style.color = HOVER_COLOR;
 //       e.currentTarget.style.transform = 'scale(1.04)';
@@ -226,10 +232,10 @@
 
 //     if (item.type === 'email') {
 //       return (
-//         <li key={item.id}>
+//         <li key={item.id || item.type} className="leading-none">
 //           <motion.button
 //             onClick={() => openGmail(value)}
-//             className="flex items-start gap-1.5 text-[12px] leading-snug text-left"
+//             className="flex items-start gap-1.5 text-[12px] leading-tight text-left py-0"
 //             style={rowStyle}
 //             onMouseEnter={onEnter}
 //             onMouseLeave={onLeave}
@@ -244,12 +250,12 @@
 //     }
 //     if (item.type === 'address') {
 //       return (
-//         <li key={item.id}>
+//         <li key={item.id || item.type} className="leading-none">
 //           <motion.a
 //             href={`https://maps.google.com/?q=${encodeURIComponent(value)}`}
 //             target="_blank"
 //             rel="noopener noreferrer"
-//             className="flex items-start gap-1.5 text-[12px] leading-snug"
+//             className="flex items-start gap-1.5 text-[12px] leading-tight"
 //             style={rowStyle}
 //             onMouseEnter={onEnter}
 //             onMouseLeave={onLeave}
@@ -262,10 +268,10 @@
 //     }
 //     if (item.type === 'phone') {
 //       return (
-//         <li key={item.id}>
+//         <li key={item.id || item.type} className="leading-none">
 //           <motion.a
 //             href={`tel:${value}`}
-//             className="flex items-start gap-1.5 text-[12px] leading-snug"
+//             className="flex items-start gap-1.5 text-[12px] leading-tight"
 //             style={rowStyle}
 //             onMouseEnter={onEnter}
 //             onMouseLeave={onLeave}
@@ -277,9 +283,9 @@
 //       );
 //     }
 //     return (
-//       <li key={item.id}>
+//       <li key={item.id || item.type} className="leading-none">
 //         <div
-//           className="flex items-start gap-1.5 text-[12px] leading-snug"
+//           className="flex items-start gap-1.5 text-[12px] leading-tight"
 //           style={rowStyle}
 //         >
 //           <Icon className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
@@ -290,8 +296,7 @@
 //   };
 
 //   const FooterLink = ({ href, external, children }) => {
-//     const cls =
-//       'group/link relative inline-flex w-fit items-center';
+//     const cls = 'group/link relative inline-flex w-fit items-center';
 //     const style = {
 //       fontFamily: FONT_FAMILY,
 //       color: TEXT_MUTED,
@@ -299,6 +304,7 @@
 //       textShadow: textHalo,
 //       transition: 'transform 0.25s ease, color 0.25s ease',
 //       transformOrigin: 'left center',
+//       lineHeight: '1.25',
 //     };
 //     const underline = (
 //       <span
@@ -353,54 +359,120 @@
 //         backgroundColor: hasBackgroundImage ? 'transparent' : BG_COLOR,
 //       }}
 //     >
-//       {/* Background image — NO overlay, image shown at true colors */}
+//       {/* Background image + light overlay so black text stays readable */}
 //       {hasBackgroundImage && (
 //         <div className="absolute inset-0 z-0">
 //           <div
 //             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
 //             style={{ backgroundImage: `url('${backgroundImage}')` }}
 //           />
+//           {/* Light overlay — image still visible, text readable */}
+//           <div
+//             className="absolute inset-0"
+//             style={{ backgroundColor: BG_OVERLAY }}
+//           />
 //         </div>
 //       )}
 
 //       <div className="relative z-10 w-full">
-//         {/* ================= UPPER SECTION (BLACK text) — reduced height ================= */}
+//         {/* ================= UPPER SECTION ================= */}
 //         <div className="relative mx-auto max-w-7xl px-6 pt-5 pb-2 sm:px-10 lg:px-14 lg:pt-6 lg:pb-3">
-//           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_auto_1fr] lg:items-start lg:gap-8">
-
-//             {/* LEFT: QUICK LINKS */}
-//             <div className="order-3 lg:order-1">
+//           <div
+//             className="grid grid-cols-1 gap-5 lg:items-start lg:gap-x-0"
+//             style={{
+//               gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',
+//             }}
+//           >
+//             {/* ============ LEFT: COMPANY COLUMN ============ */}
+//             <div
+//               className="order-3 lg:order-1"
+//               style={{
+//                 justifySelf: 'end',
+//                 paddingLeft: 'clamp(2rem, 12vw, 10rem)',
+//                 paddingRight: 'clamp(0.75rem, 2vw, 1.5rem)',
+//               }}
+//             >
 //               <h3
-//                 className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wider"
+//                 className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wider text-right lg:text-left"
 //                 style={{
 //                   fontFamily: FONT_FAMILY_BOLD,
 //                   color: TEXT_STRONG,
 //                   textShadow: textHalo,
 //                 }}
 //               >
-//                 Quick Links
+//                 {companyColumn?.title || 'Company'}
 //               </h3>
-//               <div className="grid grid-cols-2 gap-x-8 gap-y-1">
-//                 {quickCols.map((col, ci) => (
-//                   <ul key={ci} className="space-y-1">
-//                     {col.map((item, i) => (
-//                       <li key={i}>
-//                         <FooterLink href={item.url}>
-//                           <span className="flex items-center gap-1 text-[12px]">
-//                             {item.isCategory && (
-//                               <FaTag className="text-[7px] opacity-80" style={{ color: TEXT_PRIMARY }} />
-//                             )}
-//                             {item.label}
-//                           </span>
-//                         </FooterLink>
-//                       </li>
-//                     ))}
-//                   </ul>
+
+//               <ul className="flex flex-col items-start m-0 p-0 leading-none">
+//                 {visibleCompanyLinks.map((item, idx) => (
+//                   <li
+//                     key={item.id}
+//                     className={`leading-none ${idx > 0 ? 'mt-[3px]' : ''}`}
+//                   >
+//                     <FooterLink href={item.url}>
+//                       <span className="flex items-center gap-1 text-[12px]">
+//                         {item.isCategory && (
+//                           <FaTag className="text-[7px] opacity-80" style={{ color: TEXT_PRIMARY }} />
+//                         )}
+//                         {item.label}
+//                       </span>
+//                     </FooterLink>
+//                   </li>
 //                 ))}
-//               </div>
+
+//                 {companyLinks.length === 0 && (
+//                   <li
+//                     className="text-[11px] italic"
+//                     style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
+//                   >
+//                     No links added
+//                   </li>
+//                 )}
+
+//                 {hasOverflowLinks && (
+//                   <li className="mt-[5px]">
+//                     <button
+//                       type="button"
+//                       onClick={() => setShowAllCompanyLinks((v) => !v)}
+//                       aria-expanded={showAllCompanyLinks}
+//                       className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full transition-all duration-200"
+//                       style={{
+//                         fontFamily: FONT_FAMILY_BOLD,
+//                         color: TEXT_PRIMARY,
+//                         background: 'rgba(255,255,255,0.9)',
+//                         border: `1px solid ${BORDER_UPPER}`,
+//                         textShadow: 'none',
+//                         cursor: 'pointer',
+//                       }}
+//                       onMouseEnter={(e) => {
+//                         e.currentTarget.style.background = '#000';
+//                         e.currentTarget.style.color = '#fff';
+//                         e.currentTarget.style.borderColor = '#000';
+//                       }}
+//                       onMouseLeave={(e) => {
+//                         e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
+//                         e.currentTarget.style.color = TEXT_PRIMARY;
+//                         e.currentTarget.style.borderColor = BORDER_UPPER;
+//                       }}
+//                     >
+//                       {showAllCompanyLinks ? (
+//                         <>
+//                           <FaChevronUp className="text-[8px]" />
+//                           Show less
+//                         </>
+//                       ) : (
+//                         <>
+//                           <FaChevronDown className="text-[8px]" />
+//                           +{hiddenCount} more
+//                         </>
+//                       )}
+//                     </button>
+//                   </li>
+//                 )}
+//               </ul>
 //             </div>
 
-//             {/* CENTER: BRAND */}
+//             {/* ============ CENTER: BRAND ============ */}
 //             <div className="order-1 flex flex-col items-center text-center lg:order-2 lg:px-6">
 //               {hasLogo && (
 //                 <img
@@ -461,13 +533,12 @@
 //                 </p>
 //               )}
 
-//               {/* Social links */}
 //               {socialLinks.length > 0 && (
 //                 <div className="mt-2 flex items-center justify-center gap-1.5">
 //                   {socialLinks.map((social, i) => {
 //                     const Icon = SOCIAL_ICONS[social.platform];
 //                     if (!Icon) return null;
-//                     const socialBg = 'rgba(255,255,255,0.75)';
+//                     const socialBg = 'rgba(255,255,255,0.85)';
 //                     return (
 //                       <motion.a
 //                         key={social.platform || i}
@@ -505,8 +576,15 @@
 //               )}
 //             </div>
 
-//             {/* RIGHT: CONTACT US */}
-//             <div className="order-2 lg:order-3 lg:justify-self-end">
+//             {/* ============ RIGHT: CONTACT US COLUMN ============ */}
+//             <div
+//               className="order-2 lg:order-3"
+//               style={{
+//                 justifySelf: 'start',
+//                 paddingRight: 'clamp(2rem, 12vw, 10rem)',
+//                 paddingLeft: 'clamp(0.75rem, 2vw, 1.5rem)',
+//               }}
+//             >
 //               <h3
 //                 className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wider"
 //                 style={{
@@ -517,14 +595,22 @@
 //               >
 //                 {contactColumn?.title || 'Contact Us'}
 //               </h3>
-//               <ul className="space-y-1">
+//               <ul className="flex flex-col items-start m-0 p-0 leading-none space-y-[3px]">
 //                 {contactItems.map(renderContactRow)}
+//                 {contactItems.length === 0 && (
+//                   <li
+//                     className="text-[11px] italic"
+//                     style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
+//                   >
+//                     No contact info added
+//                   </li>
+//                 )}
 //               </ul>
 //             </div>
 //           </div>
 //         </div>
 
-//         {/* ================= BOTTOM BAR (BLACK text, transparent, image shows through) ================= */}
+//         {/* ================= BOTTOM BAR ================= */}
 //         <div
 //           className="relative mx-auto flex max-w-7xl flex-col gap-1 border-t px-6 py-2 text-[10.5px] sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14"
 //           style={{
@@ -565,7 +651,7 @@
 //                           className="rounded px-1.5 py-0.5 text-[9px] font-semibold"
 //                           style={{
 //                             color: BOTTOM_TEXT,
-//                             background: 'rgba(255,255,255,0.75)',
+//                             background: 'rgba(255,255,255,0.85)',
 //                             border: `1px solid ${BORDER_BOTTOM}`,
 //                             textShadow: 'none',
 //                           }}
@@ -582,6 +668,8 @@
 //     </footer>
 //   );
 // }
+
+
 
 'use client';
 
@@ -818,12 +906,12 @@ export default function Footer() {
         <li key={item.id || item.type} className="leading-none">
           <motion.button
             onClick={() => openGmail(value)}
-            className="flex items-start gap-1.5 text-[12px] leading-tight text-left py-0"
+            className="flex items-start gap-1.5 text-[11px] sm:text-[12px] leading-tight text-left py-0"
             style={rowStyle}
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
           >
-            <Icon className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
+            <Icon className="text-[10px] sm:text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
             <span className="break-all underline decoration-black/30 underline-offset-2 hover:decoration-black">
               {value}
             </span>
@@ -838,12 +926,12 @@ export default function Footer() {
             href={`https://maps.google.com/?q=${encodeURIComponent(value)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-start gap-1.5 text-[12px] leading-tight"
+            className="flex items-start gap-1.5 text-[11px] sm:text-[12px] leading-tight"
             style={rowStyle}
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
           >
-            <Icon className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
+            <Icon className="text-[10px] sm:text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
             <span>{value}</span>
           </motion.a>
         </li>
@@ -854,12 +942,12 @@ export default function Footer() {
         <li key={item.id || item.type} className="leading-none">
           <motion.a
             href={`tel:${value}`}
-            className="flex items-start gap-1.5 text-[12px] leading-tight"
+            className="flex items-start gap-1.5 text-[11px] sm:text-[12px] leading-tight"
             style={rowStyle}
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
           >
-            <Icon className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
+            <Icon className="text-[10px] sm:text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
             <span>{value}</span>
           </motion.a>
         </li>
@@ -868,10 +956,10 @@ export default function Footer() {
     return (
       <li key={item.id || item.type} className="leading-none">
         <div
-          className="flex items-start gap-1.5 text-[12px] leading-tight"
+          className="flex items-start gap-1.5 text-[11px] sm:text-[12px] leading-tight"
           style={rowStyle}
         >
-          <Icon className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
+          <Icon className="text-[10px] sm:text-[11px] flex-shrink-0 mt-0.5" style={{ color: TEXT_PRIMARY }} />
           <span>{value}</span>
         </div>
       </li>
@@ -959,121 +1047,38 @@ export default function Footer() {
 
       <div className="relative z-10 w-full">
         {/* ================= UPPER SECTION ================= */}
-        <div className="relative mx-auto max-w-7xl px-6 pt-5 pb-2 sm:px-10 lg:px-14 lg:pt-6 lg:pb-3">
+        <div className="relative mx-auto max-w-7xl px-4 pt-4 pb-2 sm:px-10 sm:pt-5 lg:px-14 lg:pt-6 lg:pb-3">
+          {/* 
+            MOBILE (< lg): flex-col with:
+              - Brand (order-1) on top
+              - Wrapper (order-2) as 2-col grid: Company 50% | Contact 50%
+            DESKTOP (lg+): exact original 3-col grid via lg:grid
+          */}
           <div
-            className="grid grid-cols-1 gap-5 lg:items-start lg:gap-x-0"
+            className="flex flex-col gap-4 lg:grid lg:items-start lg:gap-x-0"
             style={{
               gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',
             }}
           >
-            {/* ============ LEFT: COMPANY COLUMN ============ */}
-            <div
-              className="order-3 lg:order-1"
-              style={{
-                justifySelf: 'end',
-                paddingLeft: 'clamp(2rem, 12vw, 10rem)',
-                paddingRight: 'clamp(0.75rem, 2vw, 1.5rem)',
-              }}
-            >
-              <h3
-                className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wider text-right lg:text-left"
-                style={{
-                  fontFamily: FONT_FAMILY_BOLD,
-                  color: TEXT_STRONG,
-                  textShadow: textHalo,
-                }}
-              >
-                {companyColumn?.title || 'Company'}
-              </h3>
-
-              <ul className="flex flex-col items-start m-0 p-0 leading-none">
-                {visibleCompanyLinks.map((item, idx) => (
-                  <li
-                    key={item.id}
-                    className={`leading-none ${idx > 0 ? 'mt-[3px]' : ''}`}
-                  >
-                    <FooterLink href={item.url}>
-                      <span className="flex items-center gap-1 text-[12px]">
-                        {item.isCategory && (
-                          <FaTag className="text-[7px] opacity-80" style={{ color: TEXT_PRIMARY }} />
-                        )}
-                        {item.label}
-                      </span>
-                    </FooterLink>
-                  </li>
-                ))}
-
-                {companyLinks.length === 0 && (
-                  <li
-                    className="text-[11px] italic"
-                    style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
-                  >
-                    No links added
-                  </li>
-                )}
-
-                {hasOverflowLinks && (
-                  <li className="mt-[5px]">
-                    <button
-                      type="button"
-                      onClick={() => setShowAllCompanyLinks((v) => !v)}
-                      aria-expanded={showAllCompanyLinks}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full transition-all duration-200"
-                      style={{
-                        fontFamily: FONT_FAMILY_BOLD,
-                        color: TEXT_PRIMARY,
-                        background: 'rgba(255,255,255,0.9)',
-                        border: `1px solid ${BORDER_UPPER}`,
-                        textShadow: 'none',
-                        cursor: 'pointer',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = '#000';
-                        e.currentTarget.style.color = '#fff';
-                        e.currentTarget.style.borderColor = '#000';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
-                        e.currentTarget.style.color = TEXT_PRIMARY;
-                        e.currentTarget.style.borderColor = BORDER_UPPER;
-                      }}
-                    >
-                      {showAllCompanyLinks ? (
-                        <>
-                          <FaChevronUp className="text-[8px]" />
-                          Show less
-                        </>
-                      ) : (
-                        <>
-                          <FaChevronDown className="text-[8px]" />
-                          +{hiddenCount} more
-                        </>
-                      )}
-                    </button>
-                  </li>
-                )}
-              </ul>
-            </div>
-
-            {/* ============ CENTER: BRAND ============ */}
+            {/* ============ CENTER: BRAND (mobile order-1, desktop order-2) ============ */}
             <div className="order-1 flex flex-col items-center text-center lg:order-2 lg:px-6">
               {hasLogo && (
                 <img
                   src={company.logoUrl}
                   alt={company.name || 'Logo'}
-                  className="mb-1.5 h-10 w-auto object-contain sm:h-12"
+                  className="mb-1.5 h-9 w-auto object-contain sm:h-10 lg:h-12"
                 />
               )}
 
               <div className="flex items-center justify-center gap-2 sm:gap-3">
                 <span
-                  className="h-[2px] w-5 sm:w-8 rounded-full"
+                  className="h-[2px] w-4 sm:w-6 lg:w-8 rounded-full"
                   style={{
                     background: `linear-gradient(to left, ${TEXT_PRIMARY}, transparent)`,
                   }}
                 />
                 <h2
-                  className="text-[13px] sm:text-base font-extrabold uppercase tracking-[0.16em] sm:tracking-[0.22em]"
+                  className="text-[12px] sm:text-[13px] lg:text-base font-extrabold uppercase tracking-[0.16em] sm:tracking-[0.22em]"
                   style={{
                     fontFamily: FONT_FAMILY_PLAYFAIR,
                     color: TEXT_STRONG,
@@ -1083,7 +1088,7 @@ export default function Footer() {
                   {company.name || 'ToyMart'}
                 </h2>
                 <span
-                  className="h-[2px] w-5 sm:w-8 rounded-full"
+                  className="h-[2px] w-4 sm:w-6 lg:w-8 rounded-full"
                   style={{
                     background: `linear-gradient(to right, ${TEXT_PRIMARY}, transparent)`,
                   }}
@@ -1092,7 +1097,7 @@ export default function Footer() {
 
               {company.tagline && (
                 <p
-                  className="mt-1 max-w-sm text-[11px] sm:text-[12px] italic font-semibold"
+                  className="mt-1 max-w-xs sm:max-w-sm lg:max-w-sm text-[10px] sm:text-[11px] lg:text-[12px] italic font-semibold"
                   style={{
                     fontFamily: FONT_FAMILY,
                     color: TEXT_FAINT,
@@ -1105,7 +1110,7 @@ export default function Footer() {
 
               {company.description && (
                 <p
-                  className="mt-1 max-w-md text-[10.5px] sm:text-[11px] leading-snug font-semibold"
+                  className="mt-1 max-w-xs sm:max-w-md lg:max-w-md text-[9.5px] sm:text-[10.5px] lg:text-[11px] leading-snug font-semibold px-2 sm:px-0"
                   style={{
                     fontFamily: FONT_FAMILY,
                     color: TEXT_MUTED,
@@ -1159,43 +1164,135 @@ export default function Footer() {
               )}
             </div>
 
-            {/* ============ RIGHT: CONTACT US COLUMN ============ */}
-            <div
-              className="order-2 lg:order-3"
-              style={{
-                justifySelf: 'start',
-                paddingRight: 'clamp(2rem, 12vw, 10rem)',
-                paddingLeft: 'clamp(0.75rem, 2vw, 1.5rem)',
-              }}
-            >
-              <h3
-                className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wider"
+            {/* ============ MOBILE 50/50 ROW / DESKTOP: contents (direct grid items) ============ */}
+            <div className="order-2 grid grid-cols-2 gap-3 lg:contents">
+              {/* ============ LEFT: COMPANY COLUMN ============ */}
+              <div
+                className="min-w-0 w-full lg:order-1"
                 style={{
-                  fontFamily: FONT_FAMILY_BOLD,
-                  color: TEXT_STRONG,
-                  textShadow: textHalo,
+                  justifySelf: 'end',
+                  paddingLeft: 'clamp(2rem, 12vw, 10rem)',
+                  paddingRight: 'clamp(0.75rem, 2vw, 1.5rem)',
                 }}
               >
-                {contactColumn?.title || 'Contact Us'}
-              </h3>
-              <ul className="flex flex-col items-start m-0 p-0 leading-none space-y-[3px]">
-                {contactItems.map(renderContactRow)}
-                {contactItems.length === 0 && (
-                  <li
-                    className="text-[11px] italic"
-                    style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
-                  >
-                    No contact info added
-                  </li>
-                )}
-              </ul>
+                <h3
+                  className="mb-1.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-wider text-right lg:text-left"
+                  style={{
+                    fontFamily: FONT_FAMILY_BOLD,
+                    color: TEXT_STRONG,
+                    textShadow: textHalo,
+                  }}
+                >
+                  {companyColumn?.title || 'Company'}
+                </h3>
+
+                <ul className="flex flex-col items-start m-0 p-0 leading-none">
+                  {visibleCompanyLinks.map((item, idx) => (
+                    <li
+                      key={item.id}
+                      className={`leading-none ${idx > 0 ? 'mt-[3px]' : ''}`}
+                    >
+                      <FooterLink href={item.url}>
+                        <span className="flex items-center gap-1 text-[11px] sm:text-[12px]">
+                          {item.isCategory && (
+                            <FaTag className="text-[7px] opacity-80" style={{ color: TEXT_PRIMARY }} />
+                          )}
+                          {item.label}
+                        </span>
+                      </FooterLink>
+                    </li>
+                  ))}
+
+                  {companyLinks.length === 0 && (
+                    <li
+                      className="text-[10px] sm:text-[11px] italic"
+                      style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
+                    >
+                      No links added
+                    </li>
+                  )}
+
+                  {hasOverflowLinks && (
+                    <li className="mt-[5px]">
+                      <button
+                        type="button"
+                        onClick={() => setShowAllCompanyLinks((v) => !v)}
+                        aria-expanded={showAllCompanyLinks}
+                        className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full transition-all duration-200"
+                        style={{
+                          fontFamily: FONT_FAMILY_BOLD,
+                          color: TEXT_PRIMARY,
+                          background: 'rgba(255,255,255,0.9)',
+                          border: `1px solid ${BORDER_UPPER}`,
+                          textShadow: 'none',
+                          cursor: 'pointer',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#000';
+                          e.currentTarget.style.color = '#fff';
+                          e.currentTarget.style.borderColor = '#000';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
+                          e.currentTarget.style.color = TEXT_PRIMARY;
+                          e.currentTarget.style.borderColor = BORDER_UPPER;
+                        }}
+                      >
+                        {showAllCompanyLinks ? (
+                          <>
+                            <FaChevronUp className="text-[8px]" />
+                            Show less
+                          </>
+                        ) : (
+                          <>
+                            <FaChevronDown className="text-[8px]" />
+                            +{hiddenCount} more
+                          </>
+                        )}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              {/* ============ RIGHT: CONTACT US COLUMN ============ */}
+              <div
+                className="min-w-0 w-full lg:order-3"
+                style={{
+                  justifySelf: 'start',
+                  paddingRight: 'clamp(2rem, 12vw, 10rem)',
+                  paddingLeft: 'clamp(0.75rem, 2vw, 1.5rem)',
+                }}
+              >
+                <h3
+                  className="mb-1.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-wider"
+                  style={{
+                    fontFamily: FONT_FAMILY_BOLD,
+                    color: TEXT_STRONG,
+                    textShadow: textHalo,
+                  }}
+                >
+                  {contactColumn?.title || 'Contact Us'}
+                </h3>
+                <ul className="flex flex-col items-start m-0 p-0 leading-none space-y-[3px]">
+                  {contactItems.map(renderContactRow)}
+                  {contactItems.length === 0 && (
+                    <li
+                      className="text-[10px] sm:text-[11px] italic"
+                      style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
+                    >
+                      No contact info added
+                    </li>
+                  )}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
 
         {/* ================= BOTTOM BAR ================= */}
         <div
-          className="relative mx-auto flex max-w-7xl flex-col gap-1 border-t px-6 py-2 text-[10.5px] sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14"
+          className="relative mx-auto flex max-w-7xl flex-col gap-1 border-t px-4 py-2 text-[10px] sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:text-[10.5px] lg:px-14"
           style={{
             borderColor: BORDER_BOTTOM,
             fontFamily: FONT_FAMILY,
@@ -1205,7 +1302,7 @@ export default function Footer() {
           }}
         >
           {footerData.showCopyright !== false && (
-            <span style={{ color: BOTTOM_MUTED }}>
+            <span style={{ color: BOTTOM_MUTED }} className="text-center sm:text-left">
               © {currentYear}{' '}
               <span style={{ color: BOTTOM_TEXT, fontWeight: 700 }}>
                 {company.name || 'ToyMart'}
@@ -1214,7 +1311,7 @@ export default function Footer() {
             </span>
           )}
 
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1" style={{ color: BOTTOM_MUTED }}>
+          <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start" style={{ color: BOTTOM_MUTED }}>
             <span className="inline-flex items-center gap-1">
               Made with
               <FaHeart className="text-[8px]" style={{ color: ACCENT }} />

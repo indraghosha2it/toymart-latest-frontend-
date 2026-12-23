@@ -403,7 +403,7 @@ const VariantSelector = ({
     const info = {
       regularPrice: subVariant.regularPrice || variant.regularPrice || 0,
       discountPrice: subVariant.discountPrice || variant.discountPrice || 0,
-      stockQuantity: subVariant.stockQuantity || variant.stockQuantity || 0,
+      stockQuantity: subVariant.stockQuantity ?? variant.stockQuantity ?? 0,
       name: subVariant.name,
       type: 'subVariant'
     };
@@ -420,6 +420,13 @@ const VariantSelector = ({
     e.preventDefault();
 
     const hasSubVariants = variant.subVariants && variant.subVariants.length > 0;
+    const availableStock = hasSubVariants
+      ? variant.subVariants.reduce((sum, sub) => sum + (Number(sub.stockQuantity) || 0), 0)
+      : Number(variant.stockQuantity) || 0;
+    if (availableStock <= 0 && !selectedVariants.some(sv => sv.variantId === getVariantId(variant, index))) {
+      toast.error('This variant is out of stock');
+      return;
+    }
     if (hasSubVariants) return;
 
     const variantId = getVariantId(variant, index);
@@ -456,6 +463,11 @@ const VariantSelector = ({
   const handleSubVariantToggle = (e, variant, subVariant, variantIndex, subIndex) => {
     e.stopPropagation();
     e.preventDefault();
+
+    if ((Number(subVariant.stockQuantity) || 0) <= 0) {
+      toast.error('This variant is out of stock');
+      return;
+    }
 
     const variantId = getVariantId(variant, variantIndex);
     const subVariantId = getSubVariantId(subVariant, subIndex, variantIndex);
@@ -2896,6 +2908,7 @@ export default function ProductClient() {
   const [activeVariantDiscount, setActiveVariantDiscount] = useState(null);
   const [activeVariantPrice, setActiveVariantPrice] = useState(null);
   const [activeVariantRegularPrice, setActiveVariantRegularPrice] = useState(null);
+  const [activeVariantStock, setActiveVariantStock] = useState(null);
 
   const [reviews, setReviews] = useState([]);
   const [reviewStats, setReviewStats] = useState(null);
@@ -3146,6 +3159,7 @@ export default function ProductClient() {
     setSelectedVariants(prev => prev.filter(sv => sv.variantId !== variantId));
     if (selectedVariants.length <= 1) {
       setVariantImages(null);
+      setActiveVariantStock(null);
       setActiveVariantDiscount(null);
       setActiveVariantPrice(null);
       setActiveVariantRegularPrice(null);
@@ -3155,6 +3169,7 @@ export default function ProductClient() {
   const handleVariantImageSelect = (images, variantInfo = null) => {
     if (images && images.length > 0) setVariantImages(images);
     else setVariantImages(null);
+    setActiveVariantStock(variantInfo ? Number(variantInfo.stockQuantity) || 0 : null);
     if (variantInfo) {
       const regular = variantInfo.regularPrice || 0;
       const discount = variantInfo.discountPrice || 0;
@@ -3250,8 +3265,13 @@ export default function ProductClient() {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (variantContainerRef.current && !variantContainerRef.current.contains(event.target)) {
+      if (
+        variantContainerRef.current &&
+        !variantContainerRef.current.contains(event.target) &&
+        !galleryRef.current?.contains(event.target)
+      ) {
         setVariantImages(null);
+        setActiveVariantStock(null);
         setActiveVariantDiscount(null);
         setActiveVariantPrice(null);
         setActiveVariantRegularPrice(null);
@@ -3426,13 +3446,13 @@ export default function ProductClient() {
       for (const sv of selectedVariants) {
         if (sv.subVariants && sv.subVariants.length > 0) {
           for (const sub of sv.subVariants) {
-            if (sub.quantity > sub.stockQuantity) {
+            if (Number(sub.stockQuantity) <= 0 || Number(sub.quantity) < 1 || Number(sub.quantity) > Number(sub.stockQuantity)) {
               toast.error(`Not enough stock for ${sub.name}. Available: ${sub.stockQuantity}`);
               return;
             }
           }
         } else {
-          if (sv.quantity > sv.stockQuantity) {
+          if (Number(sv.stockQuantity) <= 0 || Number(sv.quantity) < 1 || Number(sv.quantity) > Number(sv.stockQuantity)) {
             toast.error(`Not enough stock for ${sv.variantName}. Available: ${sv.stockQuantity}`);
             return;
           }
@@ -3547,6 +3567,7 @@ export default function ProductClient() {
         if (hasVariants) {
           setSelectedVariants([]);
           setVariantImages(null);
+          setActiveVariantStock(null);
           setActiveVariantDiscount(null);
           setActiveVariantPrice(null);
           setActiveVariantRegularPrice(null);
@@ -3574,13 +3595,13 @@ export default function ProductClient() {
       for (const sv of selectedVariants) {
         if (sv.subVariants && sv.subVariants.length > 0) {
           for (const sub of sv.subVariants) {
-            if (sub.quantity > sub.stockQuantity) {
+            if (Number(sub.stockQuantity) <= 0 || Number(sub.quantity) < 1 || Number(sub.quantity) > Number(sub.stockQuantity)) {
               toast.error(`Not enough stock for ${sub.name}. Available: ${sub.stockQuantity}`);
               return;
             }
           }
         } else {
-          if (sv.quantity > sv.stockQuantity) {
+          if (Number(sv.stockQuantity) <= 0 || Number(sv.quantity) < 1 || Number(sv.quantity) > Number(sv.stockQuantity)) {
             toast.error(`Not enough stock for ${sv.variantName}. Available: ${sv.stockQuantity}`);
             return;
           }
@@ -3841,6 +3862,16 @@ export default function ProductClient() {
   const hasVariants = product.hasVariants && product.variantTypes && product.variantTypes.length > 0;
   const totalVariantQuantity = getTotalVariantQuantity();
   const totalVariantPrice = getTotalVariantPrice();
+  const selectedStock = selectedVariants.length
+    ? selectedVariants.reduce((sum, variant) => sum + (
+        variant.subVariants?.length
+          ? variant.subVariants.reduce((subSum, sub) => subSum + (Number(sub.stockQuantity) || 0), 0)
+          : Number(variant.stockQuantity) || 0
+      ), 0)
+    : Number(product.stockQuantity) || 0;
+  const displayedStock = hasVariants && selectedVariants.length ? selectedStock : (Number(product.stockQuantity) || 0);
+  const stockToShow = activeVariantStock !== null ? activeVariantStock : displayedStock;
+  const stockAvailable = stockToShow > 0;
 
   const productRating = Number(product.rating || reviewStats?.averageRating || 0);
   const productReviewCount = Number(product.totalReviews || product.reviewCount || reviewStats?.totalReviews || 0);
@@ -4151,11 +4182,11 @@ export default function ProductClient() {
 
               {/* STOCK */}
               <div className="mt-3">
-                <span className={`text-[10px] font-semibold uppercase tracking-wider ${product.stockQuantity > 0 ? 'text-green-600' : 'text-red-500'}`}>
-                  {product.stockQuantity > 0 ? 'Yay! In Stock' : 'Out of Stock'}
+                <span className={`text-[10px] font-semibold uppercase tracking-wider ${stockAvailable ? 'text-green-600' : 'text-red-500'}`}>
+                  {stockAvailable ? `Yay! In Stock — ${stockToShow} available` : 'Out of Stock'}
                 </span>
-                {product.stockAlertQuantity > 0 && product.stockQuantity <= product.stockAlertQuantity && product.stockQuantity > 0 && (
-                  <span className="ml-2 text-[10px] text-orange-600">(Only {product.stockQuantity} left — grab it fast!)</span>
+                {!hasVariants && product.stockAlertQuantity > 0 && stockToShow <= product.stockAlertQuantity && stockAvailable && (
+                  <span className="ml-2 text-[10px] text-orange-600">(Only {stockToShow} left — grab it fast!)</span>
                 )}
               </div>
 
@@ -4226,7 +4257,7 @@ export default function ProductClient() {
                   const originalPrice = Number(sub.regularPrice) || 0;
                   const hasDiscount =
                     sub.discountPrice > 0 && sub.discountPrice < sub.regularPrice;
-                  const maxStock = sub.stockQuantity || 999;
+                  const maxStock = Number(sub.stockQuantity) || 0;
                   const qty = Number(sub.quantity) || 1;
                   const subImage =
                     sub.subVariantImages?.[0] ||
@@ -4378,7 +4409,7 @@ export default function ProductClient() {
                 sv.discountPrice > 0 ? Number(sv.discountPrice) : Number(sv.regularPrice) || 0;
               const originalPrice = Number(sv.regularPrice) || 0;
               const hasDiscount = sv.discountPrice > 0 && sv.discountPrice < sv.regularPrice;
-              const maxStock = sv.stockQuantity || 999;
+              const maxStock = Number(sv.stockQuantity) || 0;
               const qty = Number(sv.quantity) || 1;
               const variantImage = sv.variantImages?.[0] || null;
               const variantColor = sv.selectedColor || null;
@@ -4554,7 +4585,7 @@ export default function ProductClient() {
                 <div className="mt-5 grid grid-cols-[1fr_1fr] gap-2">
                   <button
                     onClick={handleAddToCart}
-                    disabled={addingToCart || product.stockQuantity <= 0 || !hasVariantSelections()}
+                    disabled={addingToCart || !selectedStock || !hasVariantSelections()}
                     className="flex h-11 items-center justify-center rounded-full bg-[#17a2a8] px-3 text-[11px] font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-[#0f7c81] disabled:cursor-not-allowed disabled:bg-gray-300"
                     style={{ fontFamily: FONT_FAMILY_SANS }}
                   >
@@ -4563,7 +4594,7 @@ export default function ProductClient() {
                   </button>
                   <button
                     onClick={handleBuyNow}
-                    disabled={addingToCart || product.stockQuantity <= 0 || !hasVariantSelections()}
+                    disabled={addingToCart || !selectedStock || !hasVariantSelections()}
                     className="flex h-11 items-center justify-center rounded-full bg-[#ff6b6b] px-3 text-[11px] font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-[#e05252] disabled:cursor-not-allowed disabled:bg-gray-300"
                     style={{ fontFamily: FONT_FAMILY_SANS }}
                   >

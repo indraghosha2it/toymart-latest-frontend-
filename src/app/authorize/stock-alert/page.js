@@ -378,7 +378,7 @@ export default function StockAlertPage() {
 {p.hasVariants && p.alertVariants?.length > 0 && (
   <div className="mt-3 pt-3 border-t border-gray-100">
     <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Variant Stock (display only)
+      Variants at or below alert level
     </p>
     <div className="flex flex-wrap gap-2">
       {p.alertVariants.map((v, i) => (
@@ -387,12 +387,12 @@ export default function StockAlertPage() {
           className={`flex items-center gap-2 px-2.5 py-1 rounded-lg border text-[11px] ${
             v.isOut
               ? 'bg-red-50 border-red-200'
-              : 'bg-gray-50 border-gray-200'
+              : 'bg-amber-50 border-amber-200'
           }`}
         >
           <span className="font-medium text-gray-800">{v.name || 'Variant'}</span>
           <span className="text-gray-400">•</span>
-          <span className={v.isOut ? 'text-red-600 font-semibold' : 'text-gray-700 font-semibold'}>
+          <span className={v.isOut ? 'text-red-600 font-semibold' : 'text-amber-700 font-semibold'}>
             {v.stockQuantity ?? 0}
           </span>
         </div>

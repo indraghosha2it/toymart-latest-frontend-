@@ -67,7 +67,6 @@ import {
   FaFileAlt,
   FaPlus,
   FaMinus,
-  FaSync
 } from 'react-icons/fa';
 import { generateInvoicePDF } from '@/utils/invoicePDF';
 import QuickDeliveryModal from '@/app/components/QuickDeliveryModal';
@@ -525,7 +524,7 @@ const BulkDeleteModal = ({ isOpen, onClose, selectedOrders, onDelete }) => {
 };
 
 // ========== TRACKING MODAL ==========
-const TrackingModal = ({ isOpen, onClose, trackingInfo, order, onRefreshTracking, refreshLoading }) => {
+const TrackingModal = ({ isOpen, onClose, trackingInfo, order, statusRefreshState }) => {
   if (!isOpen) return null;
 
   const displayData = trackingInfo || order?.deliveryService || {};
@@ -573,22 +572,13 @@ const TrackingModal = ({ isOpen, onClose, trackingInfo, order, onRefreshTracking
               
               <div className="flex justify-between items-center">
                 <span className="text-[#64748B]">Status:</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col items-end gap-1">
                   <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${getStatusColor(displayData?.deliveryStatus)}`}>
                     {getStatusDisplay(displayData?.deliveryStatus)}
                   </span>
-                  <button
-                    onClick={onRefreshTracking}
-                    disabled={refreshLoading}
-                    className="text-black hover:text-[#0891B2] transition-colors"
-                    title="Refresh tracking"
-                  >
-                    {refreshLoading ? (
-                      <FaSpinner className="w-3 h-3 animate-spin" />
-                    ) : (
-                      <FaSync className="w-3 h-3" />
-                    )}
-                  </button>
+                  <span className={`text-[10px] ${statusRefreshState?.state === 'live' ? 'text-green-700' : statusRefreshState?.state === 'stale' ? 'text-amber-700' : 'text-blue-600'}`}>
+                    {statusRefreshState?.state === 'live' ? 'Live from courier' : statusRefreshState?.state === 'stale' ? 'Showing last saved status' : 'Checking courier automatically'}
+                  </span>
                 </div>
               </div>
               
@@ -2659,7 +2649,9 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
   
   // ========== PRODUCT COLORS & VARIANTS CACHE ==========
   const [productColorsCache, setProductColorsCache] = useState({});
+  const productColorsCacheRef = useRef(productColorsCache);
   const [productVariantsCache, setProductVariantsCache] = useState({});
+  const productVariantsCacheRef = useRef(productVariantsCache);
   
   // ========== CONFIRMATION MODAL STATE ==========
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -2737,8 +2729,8 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
 
   // ========== FETCH PRODUCT COLORS ==========
   const fetchProductColors = useCallback(async (productId) => {
-    if (productColorsCache[productId]) {
-      return productColorsCache[productId];
+    if (productColorsCacheRef.current[productId]) {
+      return productColorsCacheRef.current[productId];
     }
     
     try {
@@ -2746,10 +2738,9 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
       const data = await response.json();
       if (data.success && data.data.product.colors) {
         const colors = data.data.product.colors;
-        setProductColorsCache(prev => ({
-          ...prev,
-          [productId]: colors
-        }));
+        const nextCache = { ...productColorsCacheRef.current, [productId]: colors };
+        productColorsCacheRef.current = nextCache;
+        setProductColorsCache(nextCache);
         return colors;
       }
       return [];
@@ -2757,12 +2748,12 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
       console.error('Error fetching product colors:', error);
       return [];
     }
-  }, [productColorsCache]);
+  }, []);
 
   // ========== FETCH PRODUCT VARIANT TYPES ==========
-  const fetchProductVariantTypes = useCallback(async (productId) => {
-    if (productVariantsCache[productId]) {
-      return productVariantsCache[productId];
+  const fetchProductVariantTypes = useCallback(async (productId, forceRefresh = false) => {
+    if (!forceRefresh && productVariantsCacheRef.current[productId]) {
+      return productVariantsCacheRef.current[productId];
     }
     
     try {
@@ -2770,10 +2761,9 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
       const data = await response.json();
       if (data.success && data.data.product.hasVariants && data.data.product.variantTypes) {
         const variantTypes = data.data.product.variantTypes;
-        setProductVariantsCache(prev => ({
-          ...prev,
-          [productId]: variantTypes
-        }));
+        const nextCache = { ...productVariantsCacheRef.current, [productId]: variantTypes };
+        productVariantsCacheRef.current = nextCache;
+        setProductVariantsCache(nextCache);
         return variantTypes;
       }
       return [];
@@ -2781,7 +2771,7 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
       console.error('Error fetching product variant types:', error);
       return [];
     }
-  }, [productVariantsCache]);
+  }, []);
 
   // ========== FETCH LOCATIONS ==========
   useEffect(() => {
@@ -2961,6 +2951,7 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
     setSearchResults([]);
     setSelectedProduct(null);
     setAddQuantity(1);
+    productColorsCacheRef.current = {};
     setProductColorsCache({});
     setExpandedOrderItems({});
   }, []);
@@ -3010,7 +3001,32 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
       const uniqueProductIds = [...new Set(flattenedItems.map(item => item.productId))];
       uniqueProductIds.forEach(productId => {
         fetchProductColors(productId);
-        fetchProductVariantTypes(productId);
+        fetchProductVariantTypes(productId, true).then((variantTypes) => {
+          if (!variantTypes?.length) return;
+
+          const stockByVariant = new Map();
+          variantTypes.forEach((variantType) => {
+            (variantType.variants || []).forEach((variant) => {
+              stockByVariant.set(String(variant.id), Number(variant.stockQuantity) || 0);
+              (variant.subVariants || []).forEach((subVariant) => {
+                stockByVariant.set(
+                  `${variant.id}:${subVariant.id}`,
+                  Number(subVariant.stockQuantity) || 0
+                );
+              });
+            });
+          });
+
+          setLocalItems((currentItems) => currentItems.map((item) => {
+            if (String(item.productId) !== String(productId) || !item.variantId) return item;
+            const stockKey = item.subVariantId
+              ? `${item.variantId}:${item.subVariantId}`
+              : String(item.variantId);
+            return stockByVariant.has(stockKey)
+              ? { ...item, stockQuantity: stockByVariant.get(stockKey) }
+              : item;
+          }));
+        });
       });
     }
   }, [order, isOpen, recalculateTotals, fetchProductColors, fetchProductVariantTypes, flattenOrderItems, hasChanges]);
@@ -3446,7 +3462,12 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
         });
 
         if (selectedProduct.variantTypes) {
-          setProductVariantsCache(prev => ({ ...prev, [selectedProduct._id]: selectedProduct.variantTypes }));
+          const nextCache = {
+            ...productVariantsCacheRef.current,
+            [selectedProduct._id]: selectedProduct.variantTypes,
+          };
+          productVariantsCacheRef.current = nextCache;
+          setProductVariantsCache(nextCache);
         }
 
         setHasChanges(true);
@@ -3522,7 +3543,12 @@ const EditOrderModal = ({ isOpen, onClose, order, onUpdate, userRole }) => {
         });
 
         if (selectedProduct.colors && selectedProduct.colors.length > 0) {
-          setProductColorsCache(prev => ({ ...prev, [selectedProduct._id]: selectedProduct.colors }));
+          const nextCache = {
+            ...productColorsCacheRef.current,
+            [selectedProduct._id]: selectedProduct.colors,
+          };
+          productColorsCacheRef.current = nextCache;
+          setProductColorsCache(nextCache);
         }
 
         setHasChanges(true);
@@ -5081,13 +5107,26 @@ export default function AdminOrdersPage() {
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [trackingInfo, setTrackingInfo] = useState(null);
   const [trackingLoading, setTrackingLoading] = useState({});
-  const [refreshLoading, setRefreshLoading] = useState(false);
-  const [refreshingOrders, setRefreshingOrders] = useState({});
-  const [deliveryStatuses, setDeliveryStatuses] = useState({});
+  const [deliveryRefreshStates, setDeliveryRefreshStates] = useState({});
+  const deliveryRefreshInFlight = useRef(new Set());
+  const autoRefreshFingerprints = useRef(new Map());
+  const ordersRef = useRef(orders);
+  ordersRef.current = orders;
 
   const [showCourierScoreModal, setShowCourierScoreModal] = useState(false);
   const [selectedOrderForScore, setSelectedOrderForScore] = useState(null);
   const [pathaoRatingsByPhone, setPathaoRatingsByPhone] = useState({});
+
+  useEffect(() => {
+    if (!showTrackingModal || !selectedOrder?._id) return;
+    const latestOrder = orders.find(order => order._id === selectedOrder._id);
+    if (!latestOrder?.deliveryService) return;
+    setTrackingInfo(previous => previous ? ({
+      ...previous,
+      ...latestOrder.deliveryService,
+      deliveryStatus: latestOrder.deliveryService.deliveryStatus || previous.deliveryStatus,
+    }) : previous);
+  }, [orders, selectedOrder, showTrackingModal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -5229,29 +5268,10 @@ export default function AdminOrdersPage() {
     fetchStats();
   }, [fetchOrders, fetchStats]);
 
-  // Auto-refresh delivery statuses
-  useEffect(() => {
-    const autoRefreshInterval = setInterval(() => {
-      const ordersToRefresh = orders.filter(order => 
-        order.deliveryService?.trackingNumber && 
-        order.orderStatus === 'courier_assigned' &&
-        order.deliveryService.deliveryStatus !== 'delivered' &&
-        order.deliveryService.deliveryStatus !== 'cancelled' &&
-        order.deliveryService.deliveryStatus !== 'returned'
-      );
-      
-      if (ordersToRefresh.length > 0 && ordersToRefresh.length < 10) {
-        ordersToRefresh.forEach(order => {
-          refreshSingleOrderDelivery(order._id);
-        });
-      }
-    }, 60000);
-    
-    return () => clearInterval(autoRefreshInterval);
-  }, [orders]);
-
-  const refreshSingleOrderDelivery = async (orderId) => {
-    setRefreshingOrders(prev => ({ ...prev, [orderId]: true }));
+  const refreshSingleOrderDelivery = async (orderId, { silent = false } = {}) => {
+    if (deliveryRefreshInFlight.current.has(orderId)) return;
+    deliveryRefreshInFlight.current.add(orderId);
+    setDeliveryRefreshStates(prev => ({ ...prev, [orderId]: { state: 'checking' } }));
     
     try {
       const token = localStorage.getItem('token');
@@ -5262,9 +5282,10 @@ export default function AdminOrdersPage() {
       
       const data = await response.json();
       
-      if (data.success) {
-        const newDeliveryStatus = data.data?.deliveryStatus || 
-                                  data.data?.trackingStatus || 
+      if (data.success && data.data?.fresh !== false && !data.data?.error) {
+        const newDeliveryStatus = data.data?.courierStatus ||
+                                  data.data?.trackingStatus ||
+                                  data.data?.deliveryStatus ||
                                   data.data?.status || 
                                   'pending';
         
@@ -5287,9 +5308,9 @@ export default function AdminOrdersPage() {
                 orderStatus: newOrderStatus,
                 deliveryService: {
                   ...order.deliveryService,
+                  ...data.data,
                   deliveryStatus: newDeliveryStatus,
                   history: data.data?.history || order.deliveryService?.deliveryStatusHistory || [],
-                  ...data.data
                 }
               };
             }
@@ -5297,18 +5318,52 @@ export default function AdminOrdersPage() {
           })
         );
         
-        setDeliveryStatuses(prev => ({ ...prev, [orderId]: newDeliveryStatus }));
-        toast.success('Delivery status refreshed');
+        setDeliveryRefreshStates(prev => ({ ...prev, [orderId]: { state: 'live', checkedAt: Date.now() } }));
+        if (!silent) toast.success('Delivery status refreshed from courier');
       } else {
-        toast.warning(data.error || 'Failed to refresh delivery status');
+        const errorMessage = data.data?.trackingMessage || data.data?.error || data.error || 'Courier status unavailable';
+        setDeliveryRefreshStates(prev => ({ ...prev, [orderId]: { state: 'stale', checkedAt: Date.now(), error: errorMessage } }));
+        if (!silent) toast.warning(`${errorMessage}. Showing last saved status.`);
       }
     } catch (error) {
       console.error('Refresh delivery status error:', error);
-      toast.error('Failed to refresh delivery status');
+      setDeliveryRefreshStates(prev => ({ ...prev, [orderId]: { state: 'stale', checkedAt: Date.now(), error: error.message || 'Request failed' } }));
+      if (!silent) toast.error('Courier status unavailable. Showing last saved status.');
     } finally {
-      setRefreshingOrders(prev => ({ ...prev, [orderId]: false }));
+      deliveryRefreshInFlight.current.delete(orderId);
     }
   };
+
+  const refreshDeliveryQueue = useCallback(async (ordersToRefresh, silent = true) => {
+    const eligibleOrders = ordersToRefresh.filter(order => order.deliveryService?.trackingNumber && order.deliveryService?.courierSlug);
+    let nextIndex = 0;
+    const worker = async () => {
+      while (nextIndex < eligibleOrders.length) {
+        const order = eligibleOrders[nextIndex++];
+        await refreshSingleOrderDelivery(order._id, { silent });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, eligibleOrders.length) }, worker));
+  }, []);
+
+  // Fetch live courier status immediately when a tracked order appears, then refresh all tracked orders every minute.
+  useEffect(() => {
+    const newlyTrackedOrders = orders.filter(order => {
+      const tracking = order.deliveryService?.trackingNumber;
+      const courier = order.deliveryService?.courierSlug;
+      if (!tracking || !courier) return false;
+      const fingerprint = `${courier}:${tracking}`;
+      if (autoRefreshFingerprints.current.get(order._id) === fingerprint) return false;
+      autoRefreshFingerprints.current.set(order._id, fingerprint);
+      return true;
+    });
+    if (newlyTrackedOrders.length) refreshDeliveryQueue(newlyTrackedOrders, true);
+  }, [orders, refreshDeliveryQueue]);
+
+  useEffect(() => {
+    const interval = setInterval(() => refreshDeliveryQueue(ordersRef.current, true), 30000);
+    return () => clearInterval(interval);
+  }, [refreshDeliveryQueue]);
 
   const toggleOrderSelection = (order) => {
     setSelectedOrdersList(prev => {
@@ -5376,23 +5431,6 @@ export default function AdminOrdersPage() {
       toast.error('Failed to download invoice');
     } finally {
       setDownloadingOrders(prev => ({ ...prev, [order._id]: false }));
-    }
-  };
-
-  const handleRefreshTracking = async (orderId) => {
-    setRefreshLoading(true);
-    try {
-      await refreshSingleOrderDelivery(orderId);
-      const updatedOrder = orders.find(o => o._id === orderId);
-      if (updatedOrder && updatedOrder.deliveryService) {
-        setTrackingInfo({
-          ...trackingInfo,
-          deliveryStatus: updatedOrder.deliveryService.deliveryStatus,
-          ...updatedOrder.deliveryService
-        });
-      }
-    } finally {
-      setRefreshLoading(false);
     }
   };
 
@@ -5918,14 +5956,6 @@ export default function AdminOrdersPage() {
                                   <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] ${getStatusColor(order.deliveryService.deliveryStatus)}`}>
                                     {getStatusDisplay(order.deliveryService.deliveryStatus)}
                                   </span>
-                                  <button
-                                    onClick={() => refreshSingleOrderDelivery(order._id)}
-                                    className="text-[10px] text-black hover:text-[#0891B2] transition-colors"
-                                    disabled={refreshingOrders[order._id]}
-                                    title="Refresh delivery status"
-                                  >
-                                    {refreshingOrders[order._id] ? <FaSpinner className="w-2.5 h-2.5 animate-spin" /> : <FaSync className="w-2.5 h-2.5" />}
-                                  </button>
                                   {order.deliveryService.trackingNumber && (
                                     <button
                                       onClick={() => { setSelectedOrder(order); handleTrackDelivery(order); }}
@@ -5936,6 +5966,15 @@ export default function AdminOrdersPage() {
                                     </button>
                                   )}
                                 </div>
+                                {deliveryRefreshStates[order._id]?.state === 'checking' ? (
+                                  <span className="text-[9px] text-blue-600">Checking courier status…</span>
+                                ) : deliveryRefreshStates[order._id]?.state === 'live' ? (
+                                  <span className="text-[9px] text-green-700" title={`Last checked ${new Date(deliveryRefreshStates[order._id].checkedAt).toLocaleTimeString()}`}>Live from courier</span>
+                                ) : deliveryRefreshStates[order._id]?.state === 'stale' ? (
+                                  <span className="text-[9px] text-amber-700" title={deliveryRefreshStates[order._id].error}>Live lookup failed · showing saved status</span>
+                                ) : (
+                                  <span className="text-[9px] text-gray-500">Saved status</span>
+                                )}
                               </div>
                             ) : (
                               (() => {
@@ -6074,8 +6113,7 @@ export default function AdminOrdersPage() {
         onClose={() => setShowTrackingModal(false)}
         trackingInfo={trackingInfo}
         order={selectedOrder}
-        onRefreshTracking={() => handleRefreshTracking(selectedOrder?._id)}
-        refreshLoading={refreshLoading}
+        statusRefreshState={deliveryRefreshStates[selectedOrder?._id]}
       />
 
       <CourierScoreModal
