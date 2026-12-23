@@ -1181,6 +1181,7 @@ const PAGE_PERMISSIONS = {
   // ⭐ NEW — Website additions
   saleBannerManagement: { key: 'sale_banner_management', label: 'Sale Banner Management', icon: Video, category: 'Website Layout' },
   reviewManagement: { key: 'review_management', label: 'Review Management', icon: Award, category: 'Website Layout' },
+  allBlogs: { key: 'all_blogs', label: 'All Blogs', icon: BookOpen, category: 'Website Layout' },
 
   // Pixel Group
   pixelSettings: { key: 'pixel_settings', label: 'Pixel Settings', icon: Database, category: 'Pixel' },

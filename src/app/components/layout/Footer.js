@@ -1165,128 +1165,121 @@ export default function Footer() {
             </div>
 
             {/* ============ MOBILE 50/50 ROW / DESKTOP: contents (direct grid items) ============ */}
-            <div className="order-2 grid grid-cols-2 gap-3 lg:contents">
-              {/* ============ LEFT: COMPANY COLUMN ============ */}
-              <div
-                className="min-w-0 w-full lg:order-1"
-                style={{
-                  justifySelf: 'end',
-                  paddingLeft: 'clamp(2rem, 12vw, 10rem)',
-                  paddingRight: 'clamp(0.75rem, 2vw, 1.5rem)',
-                }}
-              >
-                <h3
-                  className="mb-1.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-wider text-right lg:text-left"
-                  style={{
-                    fontFamily: FONT_FAMILY_BOLD,
-                    color: TEXT_STRONG,
-                    textShadow: textHalo,
-                  }}
-                >
-                  {companyColumn?.title || 'Company'}
-                </h3>
+          {/* ============ MOBILE 50/50 ROW / DESKTOP: contents (direct grid items) ============ */}
+<div className="order-2 grid grid-cols-2 gap-3 lg:contents">
+  {/* ============ LEFT: COMPANY COLUMN ============ */}
+  <div
+    className="min-w-0 w-full pl-1 pr-2 lg:order-1 lg:pl-[clamp(2rem,12vw,10rem)] lg:pr-[clamp(0.75rem,2vw,1.5rem)]"
+    style={{ justifySelf: 'end' }}
+  >
+    <h3
+      className="mb-1.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-wider text-left"
+      style={{
+        fontFamily: FONT_FAMILY_BOLD,
+        color: TEXT_STRONG,
+        textShadow: textHalo,
+      }}
+    >
+      {companyColumn?.title || 'Company'}
+    </h3>
 
-                <ul className="flex flex-col items-start m-0 p-0 leading-none">
-                  {visibleCompanyLinks.map((item, idx) => (
-                    <li
-                      key={item.id}
-                      className={`leading-none ${idx > 0 ? 'mt-[3px]' : ''}`}
-                    >
-                      <FooterLink href={item.url}>
-                        <span className="flex items-center gap-1 text-[11px] sm:text-[12px]">
-                          {item.isCategory && (
-                            <FaTag className="text-[7px] opacity-80" style={{ color: TEXT_PRIMARY }} />
-                          )}
-                          {item.label}
-                        </span>
-                      </FooterLink>
-                    </li>
-                  ))}
+    <ul className="flex flex-col items-start m-0 p-0 leading-none">
+      {visibleCompanyLinks.map((item, idx) => (
+        <li
+          key={item.id}
+          className={`leading-none ${idx > 0 ? 'mt-[3px]' : ''}`}
+        >
+          <FooterLink href={item.url}>
+            <span className="flex items-center gap-1 text-[11px] sm:text-[12px]">
+              {item.isCategory && (
+                <FaTag className="text-[7px] opacity-80" style={{ color: TEXT_PRIMARY }} />
+              )}
+              {item.label}
+            </span>
+          </FooterLink>
+        </li>
+      ))}
 
-                  {companyLinks.length === 0 && (
-                    <li
-                      className="text-[10px] sm:text-[11px] italic"
-                      style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
-                    >
-                      No links added
-                    </li>
-                  )}
+      {companyLinks.length === 0 && (
+        <li
+          className="text-[10px] sm:text-[11px] italic"
+          style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
+        >
+          No links added
+        </li>
+      )}
 
-                  {hasOverflowLinks && (
-                    <li className="mt-[5px]">
-                      <button
-                        type="button"
-                        onClick={() => setShowAllCompanyLinks((v) => !v)}
-                        aria-expanded={showAllCompanyLinks}
-                        className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full transition-all duration-200"
-                        style={{
-                          fontFamily: FONT_FAMILY_BOLD,
-                          color: TEXT_PRIMARY,
-                          background: 'rgba(255,255,255,0.9)',
-                          border: `1px solid ${BORDER_UPPER}`,
-                          textShadow: 'none',
-                          cursor: 'pointer',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = '#000';
-                          e.currentTarget.style.color = '#fff';
-                          e.currentTarget.style.borderColor = '#000';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
-                          e.currentTarget.style.color = TEXT_PRIMARY;
-                          e.currentTarget.style.borderColor = BORDER_UPPER;
-                        }}
-                      >
-                        {showAllCompanyLinks ? (
-                          <>
-                            <FaChevronUp className="text-[8px]" />
-                            Show less
-                          </>
-                        ) : (
-                          <>
-                            <FaChevronDown className="text-[8px]" />
-                            +{hiddenCount} more
-                          </>
-                        )}
-                      </button>
-                    </li>
-                  )}
-                </ul>
-              </div>
+      {hasOverflowLinks && (
+        <li className="mt-[5px]">
+          <button
+            type="button"
+            onClick={() => setShowAllCompanyLinks((v) => !v)}
+            aria-expanded={showAllCompanyLinks}
+            className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full transition-all duration-200"
+            style={{
+              fontFamily: FONT_FAMILY_BOLD,
+              color: TEXT_PRIMARY,
+              background: 'rgba(255,255,255,0.9)',
+              border: `1px solid ${BORDER_UPPER}`,
+              textShadow: 'none',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#000';
+              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.borderColor = '#000';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.9)';
+              e.currentTarget.style.color = TEXT_PRIMARY;
+              e.currentTarget.style.borderColor = BORDER_UPPER;
+            }}
+          >
+            {showAllCompanyLinks ? (
+              <>
+                <FaChevronUp className="text-[8px]" />
+                Show less
+              </>
+            ) : (
+              <>
+                <FaChevronDown className="text-[8px]" />
+                +{hiddenCount} more
+              </>
+            )}
+          </button>
+        </li>
+      )}
+    </ul>
+  </div>
 
-              {/* ============ RIGHT: CONTACT US COLUMN ============ */}
-              <div
-                className="min-w-0 w-full lg:order-3"
-                style={{
-                  justifySelf: 'start',
-                  paddingRight: 'clamp(2rem, 12vw, 10rem)',
-                  paddingLeft: 'clamp(0.75rem, 2vw, 1.5rem)',
-                }}
-              >
-                <h3
-                  className="mb-1.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-wider"
-                  style={{
-                    fontFamily: FONT_FAMILY_BOLD,
-                    color: TEXT_STRONG,
-                    textShadow: textHalo,
-                  }}
-                >
-                  {contactColumn?.title || 'Contact Us'}
-                </h3>
-                <ul className="flex flex-col items-start m-0 p-0 leading-none space-y-[3px]">
-                  {contactItems.map(renderContactRow)}
-                  {contactItems.length === 0 && (
-                    <li
-                      className="text-[10px] sm:text-[11px] italic"
-                      style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
-                    >
-                      No contact info added
-                    </li>
-                  )}
-                </ul>
-              </div>
-            </div>
+  {/* ============ RIGHT: CONTACT US COLUMN ============ */}
+  <div
+    className="min-w-0 w-full pl-2 pr-1 lg:order-3 lg:pl-[clamp(0.75rem,2vw,1.5rem)] lg:pr-[clamp(2rem,12vw,10rem)]"
+    style={{ justifySelf: 'start' }}
+  >
+    <h3
+      className="mb-1.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-wider text-left"
+      style={{
+        fontFamily: FONT_FAMILY_BOLD,
+        color: TEXT_STRONG,
+        textShadow: textHalo,
+      }}
+    >
+      {contactColumn?.title || 'Contact Us'}
+    </h3>
+    <ul className="flex flex-col items-start m-0 p-0 leading-none space-y-[3px]">
+      {contactItems.map(renderContactRow)}
+      {contactItems.length === 0 && (
+        <li
+          className="text-[10px] sm:text-[11px] italic"
+          style={{ fontFamily: FONT_FAMILY, color: TEXT_FAINT, textShadow: textHalo }}
+        >
+          No contact info added
+        </li>
+      )}
+    </ul>
+  </div>
+</div>
           </div>
         </div>
 

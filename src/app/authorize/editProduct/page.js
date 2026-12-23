@@ -2995,7 +2995,6 @@ export default function EditProductPage() {
     if (formData.discountPrice && Number(formData.discountPrice) > Number(formData.regularPrice)) newErrors.discountPrice = 'Discount price cannot exceed regular price';
     if (!formData.unit) newErrors.unit = 'Unit is required';
     if (formData.unit === 'other' && !formData.customUnit?.trim()) newErrors.customUnit = 'Please specify the unit';
-    if (formData.tags.length === 0) newErrors.tags = 'Please select one product tag';
     if (formData.tags.length > 1) newErrors.tags = 'Please select only one tag';
     
     // Barcode validation
@@ -3784,7 +3783,7 @@ export default function EditProductPage() {
                     <div className="p-5 border-b border-black/20">
                       <h2 className="text-lg font-semibold text-[#004767] flex items-center gap-2">
                         <Tag className="w-5 h-5 text-black" />
-                        Product Tag <span className="text-red-500">*</span>
+                        Product Tag <span className="text-gray-400 text-xs font-normal">(Optional)</span>
                       </h2>
                     </div>
                     <div className="p-5">

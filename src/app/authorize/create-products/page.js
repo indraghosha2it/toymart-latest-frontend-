@@ -5182,9 +5182,7 @@ export default function CreateProductPage() {
       newErrors.customUnit = 'Please specify the unit';
     }
     
-    if (!formData.tags || formData.tags.length === 0) {
-      newErrors.tags = 'Please select one product tag';
-    } else if (formData.tags.length > 1) {
+    if (formData.tags && formData.tags.length > 1) {
       newErrors.tags = 'Please select only one tag';
     }
     
@@ -6387,9 +6385,9 @@ export default function CreateProductPage() {
                   <div className="p-5 border-b border-black/20">
                     <h2 className="text-lg font-semibold text-[#004767] flex items-center gap-2">
                       <Tag className="w-5 h-5 text-black" />
-                      Product Tag <span className="text-red-500">*</span>
+                      Product Tag <span className="text-gray-400 text-xs font-normal">(Optional)</span>
                     </h2>
-                    <p className="text-xs text-gray-500 mt-1">Select exactly one tag for your product</p>
+                    <p className="text-xs text-gray-500 mt-1">Select up to one tag for your product</p>
                   </div>
                   <div className="p-5">
                     {errors.tags && <p className="text-xs text-red-600 mb-4 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.tags}</p>}

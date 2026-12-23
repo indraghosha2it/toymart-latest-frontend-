@@ -1,5 +1,6 @@
 
 
+
 // "use client";
 
 // import React, { useEffect, useMemo, useState, useCallback } from "react";
@@ -12,10 +13,12 @@
 //   Loader2,
 //   ChevronLeft,
 //   ChevronRight,
-//   Zap
+//   Zap,
+//   CheckCircle
 // } from "lucide-react";
 // import { toast } from "sonner";
 // import CartSidebar from "../CartSidebar";
+// import BuyNowChoiceModal from "../BuyNowChoiceModal"; // adjust path if needed
 
 // const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 // const PRODUCTS_API = `${API_BASE}/api/products?limit=100&sort=newest&isActive=true`;
@@ -62,6 +65,31 @@
 //         .map((img) => (typeof img === "string" ? img : img?.url || null))
 //         .filter(Boolean)
 //     : [];
+
+//   const hasVariants = Boolean(p.hasVariants);
+
+//   // For variant products, root stockQuantity is usually 0.
+//   // Sum stock across variantTypes → variants → subVariants.
+//   const totalVariantStock = hasVariants
+//     ? (p.variantTypes || []).reduce(
+//         (sum, vt) =>
+//           sum +
+//           (vt.variants || []).reduce((vSum, v) => {
+//             if (v.subVariants && v.subVariants.length > 0) {
+//               return (
+//                 vSum +
+//                 v.subVariants.reduce(
+//                   (svSum, sv) => svSum + (Number(sv.stockQuantity) || 0),
+//                   0
+//                 )
+//               );
+//             }
+//             return vSum + (Number(v.stockQuantity) || 0);
+//           }, 0),
+//         0
+//       )
+//     : 0;
+
 //   return {
 //     id: p._id || p.id,
 //     name: p.productName || p.name || "Product",
@@ -75,7 +103,10 @@
 //     oldPrice: Number(p.regularPrice) || 0,
 //     rating: Number(p.rating) || 0,
 //     discount: getDiscountPercent(p),
-//     stockQuantity: Number(p.stockQuantity) || 0,
+//     stockQuantity: hasVariants
+//       ? totalVariantStock
+//       : Number(p.stockQuantity) || 0,
+//     hasVariants,
 //   };
 // };
 
@@ -93,6 +124,7 @@
 //   const [likedLoading, setLikedLoading] = useState(false);
 //   const [cartLoading, setCartLoading] = useState(false);
 //   const [activeImageIndex, setActiveImageIndex] = useState(0);
+//   const [showBuyNowChoice, setShowBuyNowChoice] = useState(false);
 
 //   const productId = product.id;
 //   const productSlug = product.slug || productId;
@@ -213,63 +245,118 @@
 //   };
 
 //   // ✅ BUY NOW — add to cart then navigate to checkout with buyNow flag
-//   const handleBuyNow = async (e) => {
-//     e.preventDefault();
-//     e.stopPropagation();
-//     if (isOutOfStock) {
-//       toast.error("Product is out of stock!");
+//   // The actual "add to cart + redirect" step (used when cart is empty OR user chose "all")
+// const completeBuyNow = async (mode) => {
+//   if (cartLoading) return;
+//   setCartLoading(true);
+//   const toastId = toast.loading("Preparing checkout...");
+
+//   try {
+//     const token = localStorage.getItem("token");
+//     let sessionId = localStorage.getItem("cartSessionId");
+//     const headers = { "Content-Type": "application/json" };
+//     if (!token && !sessionId) {
+//       sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+//       localStorage.setItem("cartSessionId", sessionId);
+//     }
+//     if (token) headers.Authorization = `Bearer ${token}`;
+//     else if (sessionId) headers["x-session-id"] = sessionId;
+
+//     const res = await fetch(`${API_BASE}/api/cart`, {
+//       method: "POST",
+//       headers,
+//       body: JSON.stringify({ productId, quantity: 1 }),
+//     });
+//     const data = await res.json();
+
+//     if (data.success) {
+//       if (data.sessionId && !token)
+//         localStorage.setItem("cartSessionId", data.sessionId);
+
+//       onCartStatusChange?.(productId, true);
+//       window.dispatchEvent(new Event("cart-update"));
+
+//       sessionStorage.setItem(
+//         "buyNow",
+//         JSON.stringify({
+//           productId,
+//           productName: product.name,
+//           productSlug,
+//           ts: Date.now(),
+//         })
+//       );
+
+//       toast.success("Redirecting to checkout...", { id: toastId });
+//       window.location.href = `/checkout?buyNow=${encodeURIComponent(productId)}&buyNowMode=${mode}`;
+//     } else {
+//       toast.error(data.error || "Failed to buy now", { id: toastId });
+//     }
+//   } catch (err) {
+//     console.error("Buy now error:", err);
+//     toast.error("Network error. Please try again.", { id: toastId });
+//   } finally {
+//     setCartLoading(false);
+//   }
+// };
+
+// // Entry point: check cart, then either open modal or go straight to checkout
+// const handleBuyNow = async (e) => {
+//   e.preventDefault();
+//   e.stopPropagation();
+//   if (isOutOfStock) {
+//     toast.error("Product is out of stock!");
+//     return;
+//   }
+//   if (cartLoading) return;
+
+//   setCartLoading(true);
+//   const toastId = toast.loading("Checking your cart...");
+
+//   try {
+//     const token = localStorage.getItem("token");
+//     let sessionId = localStorage.getItem("cartSessionId");
+//     if (!token && !sessionId) {
+//       sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+//       localStorage.setItem("cartSessionId", sessionId);
+//     }
+//     const headers = {};
+//     if (token) headers.Authorization = `Bearer ${token}`;
+//     else headers["x-session-id"] = sessionId;
+
+//     const res = await fetch(`${API_BASE}/api/cart`, { headers });
+//     const data = await res.json();
+
+//     if (!res.ok || !data.success) {
+//       toast.error(data.error || "Failed to check your cart", { id: toastId });
 //       return;
 //     }
-//     if (cartLoading) return;
-//     setCartLoading(true);
-//     const toastId = toast.loading("Preparing checkout...");
-//     try {
-//       const token = localStorage.getItem("token");
-//       let sessionId = localStorage.getItem("cartSessionId");
-//       const headers = { "Content-Type": "application/json" };
-//       if (!token && !sessionId) {
-//         sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-//         localStorage.setItem("cartSessionId", sessionId);
-//       }
-//       if (token) headers.Authorization = `Bearer ${token}`;
-//       else if (sessionId) headers["x-session-id"] = sessionId;
 
-//       const res = await fetch(`${API_BASE}/api/cart`, {
-//         method: "POST",
-//         headers,
-//         body: JSON.stringify({ productId, quantity: 1 }),
-//       });
-//       const data = await res.json();
+//     if (data.sessionId && !token)
+//       localStorage.setItem("cartSessionId", data.sessionId);
 
-//       if (data.success) {
-//         if (data.sessionId && !token)
-//           localStorage.setItem("cartSessionId", data.sessionId);
-//         onCartStatusChange?.(productId, true);
-//         window.dispatchEvent(new Event("cart-update"));
+//     toast.dismiss(toastId);
 
-//         sessionStorage.setItem(
-//           "buyNow",
-//           JSON.stringify({ productId, productName: product.name, productSlug, ts: Date.now() })
-//         );
-
-//         toast.success("Redirecting to checkout...", { id: toastId });
-//         window.location.href = `/checkout?buyNow=${productId}`;
-//       } else {
-//         toast.error(data.error || "Failed to buy now", { id: toastId });
-//       }
-//     } catch (err) {
-//       console.error("Buy now error:", err);
-//       toast.error("Network error. Please try again.", { id: toastId });
-//     } finally {
-//       setCartLoading(false);
+//     if (data.data?.items?.length > 0) {
+//       setShowBuyNowChoice(true);   // cart has items → ask user
+//       return;
 //     }
-//   };
 
-//   const handleViewDetails = (e) => {
-//     e.preventDefault();
-//     e.stopPropagation();
-//     window.location.href = `/product/${productSlug}`;
-//   };
+//     await completeBuyNow("only");  // empty cart → straight to checkout
+//   } catch (err) {
+//     console.error("Buy now cart check error:", err);
+//     toast.error("Network error. Please try again.", { id: toastId });
+//   } finally {
+//     setCartLoading(false);
+//   }
+// };
+
+//  const handleViewDetails = (e) => {
+//   e.preventDefault();
+//   e.stopPropagation();
+//   window.location.href = product.hasVariants
+//     ? `/product/${productSlug}#variants`
+//     : `/product/${productSlug}`;
+// };
 
 //   // ✅ Image navigation — small arrows over the image
 //   const handlePrevImage = (e) => {
@@ -408,39 +495,69 @@
 //         </div>
 
 //         {/* ✅ Buy Now (left, full width) + Cart icon (right) */}
-//         <div className="mt-3 flex items-center gap-1.5">
-//           <button
-//             type="button"
-//             onClick={handleBuyNow}
-//             disabled={isOutOfStock || cartLoading}
-//             className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
-//           >
-//           {cartLoading ? (
-//   <Loader2 size={13} className="animate-spin" />
-// ) : (
-//   <Zap size={13} className="shrink-0" />
-// )}
-// Buy Now
-//           </button>
+//         {/* ✅ Buy Now + Cart  OR  Select Variant */}
+// <div className="mt-3 flex items-center gap-1.5">
+//   {product.hasVariants ? (
+//     <button
+//       type="button"
+//       onClick={handleViewDetails}
+//       disabled={isOutOfStock}
+//       aria-label="Select variant"
+//       className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+//     >
+//       <CheckCircle size={13} className="shrink-0" />
+//       Select Variant
+//     </button>
+//   ) : (
+//     <>
+//       <button
+//         type="button"
+//         onClick={handleBuyNow}
+//         disabled={isOutOfStock || cartLoading}
+//         className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+//       >
+//         {cartLoading ? (
+//           <Loader2 size={13} className="animate-spin" />
+//         ) : (
+//           <Zap size={13} className="shrink-0" />
+//         )}
+//         Buy Now
+//       </button>
 
-//           <button
-//             type="button"
-//             onClick={handleAddToCart}
-//             disabled={isOutOfStock || cartLoading}
-//             aria-label={isInCart ? "View in cart" : "Add to cart"}
-//             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
-//               isInCart
-//                 ? "bg-[#2B7D4A] text-white"
-//                 : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
-//             }`}
-//           >
-//             {cartLoading ? (
-//               <Loader2 size={13} className="animate-spin" />
-//             ) : (
-//               <ShoppingCart size={13} />
-//             )}
-//           </button>
-//         </div>
+//       <button
+//         type="button"
+//         onClick={handleAddToCart}
+//         disabled={isOutOfStock || cartLoading}
+//         aria-label={isInCart ? "View in cart" : "Add to cart"}
+//         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
+//           isInCart
+//             ? "bg-[#2B7D4A] text-white"
+//             : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
+//         }`}
+//       >
+//         {cartLoading ? (
+//           <Loader2 size={13} className="animate-spin" />
+//         ) : (
+//           <ShoppingCart size={13} />
+//         )}
+//       </button>
+//     </>
+//   )}
+// </div>
+
+// <BuyNowChoiceModal
+//   isOpen={showBuyNowChoice}
+//   product={{ productName: product.name }}
+//   onClose={() => setShowBuyNowChoice(false)}
+//   onBuyOnlyThis={() => {
+//     setShowBuyNowChoice(false);
+//     completeBuyNow("only");
+//   }}
+//   onBuyAllWithCart={() => {
+//     setShowBuyNowChoice(false);
+//     completeBuyNow("all");
+//   }}
+// />
 //       </div>
 //     </div>
 //   );
@@ -780,8 +897,6 @@
 
 
 
-
-
 "use client";
 
 import React, { useEffect, useMemo, useState, useCallback } from "react";
@@ -804,6 +919,8 @@ import BuyNowChoiceModal from "../BuyNowChoiceModal"; // adjust path if needed
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const PRODUCTS_API = `${API_BASE}/api/products?limit=100&sort=newest&isActive=true`;
 
+const MAX_DOTS = 3;
+
 // ============================================
 // RESPONSIVE PAGE SIZE
 // Desktop (>=lg): 4 per row → 4 per page
@@ -814,7 +931,6 @@ const useProductsPerPage = () => {
 
   useEffect(() => {
     const compute = () => {
-      // lg breakpoint = 1024px
       const isSmall = window.matchMedia("(max-width: 1023px)").matches;
       setPerPage(isSmall ? 2 : 4);
     };
@@ -849,8 +965,6 @@ const mapProduct = (p) => {
 
   const hasVariants = Boolean(p.hasVariants);
 
-  // For variant products, root stockQuantity is usually 0.
-  // Sum stock across variantTypes → variants → subVariants.
   const totalVariantStock = hasVariants
     ? (p.variantTypes || []).reduce(
         (sum, vt) =>
@@ -892,7 +1006,7 @@ const mapProduct = (p) => {
 };
 
 // ============================================
-// CARD (unchanged)
+// CARD
 // ============================================
 function DiscountedProductCard({
   product,
@@ -906,6 +1020,7 @@ function DiscountedProductCard({
   const [cartLoading, setCartLoading] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showBuyNowChoice, setShowBuyNowChoice] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const productId = product.id;
   const productSlug = product.slug || productId;
@@ -914,6 +1029,13 @@ function DiscountedProductCard({
   const hasMultipleImages = product.images.length > 1;
   const primaryImage = product.images[activeImageIndex] || "/placeholder-product.jpg";
   const hoverImage = product.images[1] || primaryImage;
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   useEffect(() => {
     const fetchWishlistState = async () => {
@@ -1025,121 +1147,117 @@ function DiscountedProductCard({
     }
   };
 
-  // ✅ BUY NOW — add to cart then navigate to checkout with buyNow flag
-  // The actual "add to cart + redirect" step (used when cart is empty OR user chose "all")
-const completeBuyNow = async (mode) => {
-  if (cartLoading) return;
-  setCartLoading(true);
-  const toastId = toast.loading("Preparing checkout...");
+  const completeBuyNow = async (mode) => {
+    if (cartLoading) return;
+    setCartLoading(true);
+    const toastId = toast.loading("Preparing checkout...");
 
-  try {
-    const token = localStorage.getItem("token");
-    let sessionId = localStorage.getItem("cartSessionId");
-    const headers = { "Content-Type": "application/json" };
-    if (!token && !sessionId) {
-      sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      localStorage.setItem("cartSessionId", sessionId);
+    try {
+      const token = localStorage.getItem("token");
+      let sessionId = localStorage.getItem("cartSessionId");
+      const headers = { "Content-Type": "application/json" };
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem("cartSessionId", sessionId);
+      }
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else if (sessionId) headers["x-session-id"] = sessionId;
+
+      const res = await fetch(`${API_BASE}/api/cart`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ productId, quantity: 1 }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        if (data.sessionId && !token)
+          localStorage.setItem("cartSessionId", data.sessionId);
+
+        onCartStatusChange?.(productId, true);
+        window.dispatchEvent(new Event("cart-update"));
+
+        sessionStorage.setItem(
+          "buyNow",
+          JSON.stringify({
+            productId,
+            productName: product.name,
+            productSlug,
+            ts: Date.now(),
+          })
+        );
+
+        toast.success("Redirecting to checkout...", { id: toastId });
+        window.location.href = `/checkout?buyNow=${encodeURIComponent(productId)}&buyNowMode=${mode}`;
+      } else {
+        toast.error(data.error || "Failed to buy now", { id: toastId });
+      }
+    } catch (err) {
+      console.error("Buy now error:", err);
+      toast.error("Network error. Please try again.", { id: toastId });
+    } finally {
+      setCartLoading(false);
     }
-    if (token) headers.Authorization = `Bearer ${token}`;
-    else if (sessionId) headers["x-session-id"] = sessionId;
+  };
 
-    const res = await fetch(`${API_BASE}/api/cart`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ productId, quantity: 1 }),
-    });
-    const data = await res.json();
+  const handleBuyNow = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOutOfStock) {
+      toast.error("Product is out of stock!");
+      return;
+    }
+    if (cartLoading) return;
 
-    if (data.success) {
+    setCartLoading(true);
+    const toastId = toast.loading("Checking your cart...");
+
+    try {
+      const token = localStorage.getItem("token");
+      let sessionId = localStorage.getItem("cartSessionId");
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem("cartSessionId", sessionId);
+      }
+      const headers = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else headers["x-session-id"] = sessionId;
+
+      const res = await fetch(`${API_BASE}/api/cart`, { headers });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "Failed to check your cart", { id: toastId });
+        return;
+      }
+
       if (data.sessionId && !token)
         localStorage.setItem("cartSessionId", data.sessionId);
 
-      onCartStatusChange?.(productId, true);
-      window.dispatchEvent(new Event("cart-update"));
+      toast.dismiss(toastId);
 
-      sessionStorage.setItem(
-        "buyNow",
-        JSON.stringify({
-          productId,
-          productName: product.name,
-          productSlug,
-          ts: Date.now(),
-        })
-      );
+      if (data.data?.items?.length > 0) {
+        setShowBuyNowChoice(true);
+        return;
+      }
 
-      toast.success("Redirecting to checkout...", { id: toastId });
-      window.location.href = `/checkout?buyNow=${encodeURIComponent(productId)}&buyNowMode=${mode}`;
-    } else {
-      toast.error(data.error || "Failed to buy now", { id: toastId });
+      await completeBuyNow("only");
+    } catch (err) {
+      console.error("Buy now cart check error:", err);
+      toast.error("Network error. Please try again.", { id: toastId });
+    } finally {
+      setCartLoading(false);
     }
-  } catch (err) {
-    console.error("Buy now error:", err);
-    toast.error("Network error. Please try again.", { id: toastId });
-  } finally {
-    setCartLoading(false);
-  }
-};
+  };
 
-// Entry point: check cart, then either open modal or go straight to checkout
-const handleBuyNow = async (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  if (isOutOfStock) {
-    toast.error("Product is out of stock!");
-    return;
-  }
-  if (cartLoading) return;
+  const handleViewDetails = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = product.hasVariants
+      ? `/product/${productSlug}#variants`
+      : `/product/${productSlug}`;
+  };
 
-  setCartLoading(true);
-  const toastId = toast.loading("Checking your cart...");
-
-  try {
-    const token = localStorage.getItem("token");
-    let sessionId = localStorage.getItem("cartSessionId");
-    if (!token && !sessionId) {
-      sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      localStorage.setItem("cartSessionId", sessionId);
-    }
-    const headers = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
-    else headers["x-session-id"] = sessionId;
-
-    const res = await fetch(`${API_BASE}/api/cart`, { headers });
-    const data = await res.json();
-
-    if (!res.ok || !data.success) {
-      toast.error(data.error || "Failed to check your cart", { id: toastId });
-      return;
-    }
-
-    if (data.sessionId && !token)
-      localStorage.setItem("cartSessionId", data.sessionId);
-
-    toast.dismiss(toastId);
-
-    if (data.data?.items?.length > 0) {
-      setShowBuyNowChoice(true);   // cart has items → ask user
-      return;
-    }
-
-    await completeBuyNow("only");  // empty cart → straight to checkout
-  } catch (err) {
-    console.error("Buy now cart check error:", err);
-    toast.error("Network error. Please try again.", { id: toastId });
-  } finally {
-    setCartLoading(false);
-  }
-};
-
- const handleViewDetails = (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  window.location.href = product.hasVariants
-    ? `/product/${productSlug}#variants`
-    : `/product/${productSlug}`;
-};
-
-  // ✅ Image navigation — small arrows over the image
   const handlePrevImage = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1155,6 +1273,11 @@ const handleBuyNow = async (e) => {
     setActiveImageIndex((prev) => (prev + 1) % product.images.length);
   };
 
+  // Small devices: always show love + view icons. Desktop: hover-reveal.
+  const actionVisibility = isMobile
+    ? "opacity-100"
+    : "opacity-0 group-hover:opacity-100";
+
   return (
     <div
       className="group relative overflow-hidden rounded-2xl border border-[#eee8dc] bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-3"
@@ -1165,7 +1288,9 @@ const handleBuyNow = async (e) => {
         -{product.discount}%
       </span>
 
-      <div className="absolute right-3 top-3 z-30 flex flex-col gap-1.5 opacity-0 transition-all duration-300 group-hover:opacity-100">
+      <div
+        className={`absolute right-3 top-3 z-30 flex flex-col gap-1.5 transition-all duration-300 ${actionVisibility}`}
+      >
         <button
           type="button"
           onClick={handleToggleLike}
@@ -1201,7 +1326,7 @@ const handleBuyNow = async (e) => {
         </div>
       )}
 
-         <Link href={`/product/${productSlug}`}>
+      <Link href={`/product/${productSlug}`}>
         <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl bg-[#f9f6ef] sm:h-40">
           <img
             src={primaryImage}
@@ -1222,7 +1347,6 @@ const handleBuyNow = async (e) => {
             />
           )}
 
-          {/* ✅ Small arrows at bottom-center — appear on hover, no big background */}
           {hasMultipleImages && (
             <div className="absolute inset-x-0 bottom-2 z-20 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
               <button
@@ -1275,70 +1399,68 @@ const handleBuyNow = async (e) => {
           )}
         </div>
 
-        {/* ✅ Buy Now (left, full width) + Cart icon (right) */}
-        {/* ✅ Buy Now + Cart  OR  Select Variant */}
-<div className="mt-3 flex items-center gap-1.5">
-  {product.hasVariants ? (
-    <button
-      type="button"
-      onClick={handleViewDetails}
-      disabled={isOutOfStock}
-      aria-label="Select variant"
-      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
-    >
-      <CheckCircle size={13} className="shrink-0" />
-      Select Variant
-    </button>
-  ) : (
-    <>
-      <button
-        type="button"
-        onClick={handleBuyNow}
-        disabled={isOutOfStock || cartLoading}
-        className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
-      >
-        {cartLoading ? (
-          <Loader2 size={13} className="animate-spin" />
-        ) : (
-          <Zap size={13} className="shrink-0" />
-        )}
-        Buy Now
-      </button>
+        <div className="mt-3 flex items-center gap-1.5">
+          {product.hasVariants ? (
+            <button
+              type="button"
+              onClick={handleViewDetails}
+              disabled={isOutOfStock}
+              aria-label="Select variant"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+            >
+              <CheckCircle size={13} className="shrink-0" />
+              Select Variant
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={isOutOfStock || cartLoading}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+              >
+                {cartLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Zap size={13} className="shrink-0" />
+                )}
+                Buy Now
+              </button>
 
-      <button
-        type="button"
-        onClick={handleAddToCart}
-        disabled={isOutOfStock || cartLoading}
-        aria-label={isInCart ? "View in cart" : "Add to cart"}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
-          isInCart
-            ? "bg-[#2B7D4A] text-white"
-            : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
-        }`}
-      >
-        {cartLoading ? (
-          <Loader2 size={13} className="animate-spin" />
-        ) : (
-          <ShoppingCart size={13} />
-        )}
-      </button>
-    </>
-  )}
-</div>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock || cartLoading}
+                aria-label={isInCart ? "View in cart" : "Add to cart"}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  isInCart
+                    ? "bg-[#2B7D4A] text-white"
+                    : "border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]"
+                }`}
+              >
+                {cartLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <ShoppingCart size={13} />
+                )}
+              </button>
+            </>
+          )}
+        </div>
 
-<BuyNowChoiceModal
-  isOpen={showBuyNowChoice}
-  product={{ productName: product.name }}
-  onClose={() => setShowBuyNowChoice(false)}
-  onBuyOnlyThis={() => {
-    setShowBuyNowChoice(false);
-    completeBuyNow("only");
-  }}
-  onBuyAllWithCart={() => {
-    setShowBuyNowChoice(false);
-    completeBuyNow("all");
-  }}
-/>
+        <BuyNowChoiceModal
+          isOpen={showBuyNowChoice}
+          product={{ productName: product.name }}
+          onClose={() => setShowBuyNowChoice(false)}
+          onBuyOnlyThis={() => {
+            setShowBuyNowChoice(false);
+            completeBuyNow("only");
+          }}
+          onBuyAllWithCart={() => {
+            setShowBuyNowChoice(false);
+            completeBuyNow("all");
+          }}
+        />
       </div>
     </div>
   );
@@ -1357,7 +1479,6 @@ export default function DiscountedProducts() {
   const productsPerPage = useProductsPerPage();
   const [page, setPage] = useState(0);
 
-  // Sliding window: no empty slots ever
   const maxStartIndex = Math.max(0, products.length - productsPerPage);
   const totalWindows = maxStartIndex + 1;
 
@@ -1370,7 +1491,6 @@ export default function DiscountedProducts() {
     if (page > maxStartIndex) setPage(maxStartIndex);
   }, [maxStartIndex, page]);
 
-  // Reset window when screen size changes page-size
   useEffect(() => {
     setPage(0);
   }, [productsPerPage]);
@@ -1380,6 +1500,19 @@ export default function DiscountedProducts() {
   };
   const prevPage = () => {
     if (page > 0) setPage((p) => p - 1);
+  };
+
+  // ---- Capped dots (max 3) ----
+  const dotCount = Math.min(totalWindows, MAX_DOTS);
+  const activeDot =
+    totalWindows <= 1
+      ? 0
+      : Math.round((page / Math.max(1, maxStartIndex)) * (dotCount - 1));
+
+  const goToDot = (i) => {
+    if (dotCount <= 1) return;
+    const target = Math.round((i / (dotCount - 1)) * maxStartIndex);
+    setPage(Math.max(0, Math.min(maxStartIndex, target)));
   };
 
   const checkCartStatus = useCallback(async (productList) => {
@@ -1456,7 +1589,6 @@ export default function DiscountedProducts() {
           (a, b) => getDiscountPercent(b) - getDiscountPercent(a)
         );
 
-        // Keep up to 20 so pagination is meaningful
         const top = discounted.slice(0, 20).map(mapProduct);
         if (isMounted) {
           setProducts(top);
@@ -1500,7 +1632,6 @@ export default function DiscountedProducts() {
     return Math.max(...products.map((p) => p.discount || 0));
   }, [products]);
 
-  // Loading
   if (loading) {
     return (
       <section className="w-full overflow-hidden bg-[#fffaf2] px-4 py-8 sm:px-6 lg:px-10">
@@ -1562,7 +1693,6 @@ export default function DiscountedProducts() {
             </p>
           </div>
 
-          {/* MOBILE-ONLY: promo banner on top-center */}
           <div className="mb-4 lg:hidden">
             <div className="relative mx-auto h-56 w-full max-w-sm overflow-hidden rounded-3xl bg-[#f9f6ef]">
               <img
@@ -1586,7 +1716,6 @@ export default function DiscountedProducts() {
             </div>
           </div>
 
-          {/* Desktop layout: grid + absolute promo (UNCHANGED) */}
           <div className="relative grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1601,7 +1730,6 @@ export default function DiscountedProducts() {
                 ))}
               </div>
 
-              {/* Arrows below the product grid (inside the col-span-8) */}
               {totalWindows > 1 && (
                 <div className="mt-5 flex items-center justify-center gap-3">
                   <button
@@ -1614,19 +1742,20 @@ export default function DiscountedProducts() {
                     <ChevronLeft className="h-5 w-5" />
                   </button>
 
+                  {/* Capped dots (max 3) */}
                   <div className="flex items-center gap-1.5">
-                    {Array.from({ length: totalWindows }, (_, i) => (
+                    {Array.from({ length: dotCount }, (_, i) => (
                       <button
                         key={i}
                         type="button"
-                        onClick={() => setPage(i)}
+                        onClick={() => goToDot(i)}
                         aria-label={`Go to products window ${i + 1}`}
                         className={`h-1.5 rounded-full transition-all duration-300 ${
-                          i === page ? "w-6" : "w-1.5"
+                          i === activeDot ? "w-6" : "w-1.5"
                         }`}
                         style={{
                           backgroundColor:
-                            i === page ? "#3279B7" : "#cfd8e3",
+                            i === activeDot ? "#3279B7" : "#cfd8e3",
                         }}
                       />
                     ))}
@@ -1645,7 +1774,6 @@ export default function DiscountedProducts() {
               )}
             </div>
 
-            {/* Promo banner — EXACTLY the original desktop styling */}
             <div className="hidden lg:absolute lg:-top-12 lg:right-0 lg:bottom-auto lg:block lg:h-[calc(100%+3rem)] lg:w-[42%] lg:translate-x-[3rem] relative min-h-[440px] overflow-hidden rounded-l-3xl rounded-r-none">
               <img
                 src="/images/hug2.png"

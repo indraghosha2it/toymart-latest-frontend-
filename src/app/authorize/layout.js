@@ -1764,6 +1764,12 @@ export default function AuthorizeLayout({ children }) {
           icon: Award,
           accessKey: 'review_management'
         },
+        {
+          name: 'All Blogs',
+          href: '/authorize/all-blogs',
+          icon: BookOpen,
+          accessKey: 'all_blogs'
+        },
          {
       name: 'Manage Review Video',
       href: '/authorize/manage-review-video',

@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import ProtectedRoute from '@/app/components/ProtectedRoute';
 
 export default function AdminBlogs() {
   const router = useRouter();
@@ -64,26 +65,13 @@ export default function AdminBlogs() {
     { value: 'inactive', label: 'Inactive', icon: '❌' }
   ];
 
-  // Check user role - Allow both admin and moderator
   useEffect(() => {
     const userStr = localStorage.getItem('user');
     if (userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        setUserRole(user.role);
-        // Allow both admin and moderator
-        if (user.role !== 'admin' && user.role !== 'moderator') {
-          toast.error('Access denied. Admin or moderator privileges required.');
-          router.push('/login');
-        }
-      } catch (error) {
-        console.error('Error parsing user:', error);
-        router.push('/login');
-      }
-    } else {
-      router.push('/login');
+      try { setUserRole(JSON.parse(userStr).role || ''); }
+      catch (error) { console.error('Error parsing user:', error); }
     }
-  }, [router]);
+  }, []);
 
   // Fetch blogs
   const fetchBlogs = async () => {
@@ -258,8 +246,8 @@ export default function AdminBlogs() {
             </div>
             <div className="flex items-center gap-3">
               <Link
-                href={userRole === 'admin' ? '/admin/create-blog' : '/moderator/create-blog'}
-                className="flex items-center gap-2 px-4 py-2 bg-[#71543E] text-white rounded-lg hover:bg-[#89674d] transition-colors text-sm font-medium"
+                href={userRole === 'admin' ? '/authorize/create-blog' : '/authorize/create-blog'}
+                className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-black transition-colors text-sm font-medium"
               >
                 <Plus className="w-4 h-4" />
                 Create New Blog
@@ -338,7 +326,7 @@ export default function AdminBlogs() {
               <h3 className="text-lg font-medium text-gray-900 mb-2">No blogs found</h3>
               <p className="text-sm text-gray-500 mb-6">Get started by creating your first blog post</p>
               <Link
-                href={userRole === 'admin' ? '/admin/create-blog' : '/moderator/create-blog'}
+                href={userRole === 'admin' ? '/authorize/create-blog' : '/authorize/create-blog'}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-[#71543E] text-white rounded-lg hover:bg-[#89674d] transition-colors text-sm font-medium"
               >
                 <Plus className="w-4 h-4" />
@@ -420,7 +408,7 @@ export default function AdminBlogs() {
                                 <Eye className="w-4 h-4" />
                               </Link>
                               <Link
-                                href={`/admin/editBlog?id=${blog._id}`}
+                                href={`/authorize/edit-blog?id=${blog._id}`}
                                 className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                 title="Edit"
                               >

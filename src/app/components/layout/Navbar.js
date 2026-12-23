@@ -1,3 +1,5 @@
+
+
 // 'use client';
 
 // import Link from 'next/link';
@@ -517,6 +519,7 @@
 //   openDropdownId,
 //   setOpenDropdownId,
 //   dropdownRef,
+//   router,
 // }) {
 //   const linkClass = (active) =>
 //     `relative flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold transition ${
@@ -577,8 +580,12 @@
 //                         {dropdownCategories.map((c) => (
 //                           <Link
 //                             key={c._id}
-//                             href={`/products/?category=${encodeURIComponent(c.slug || c._id)}`}
-//                             onClick={() => setOpenDropdownId(null)}
+//                             href={`/products?category=${c._id}`}
+//                             onClick={(event) => {
+//                               event.preventDefault();
+//                               setOpenDropdownId(null);
+//                               window.location.assign(`/products?category=${encodeURIComponent(c._id)}`);
+//                             }}
 //                             className="group flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-[#F4FAFA]"
 //                           >
 //                             <CategoryThumb category={c} size="sm" />
@@ -994,6 +1001,7 @@
 //     openDropdownId,
 //     setOpenDropdownId,
 //     dropdownRef,
+//     router,
 //   };
 
 //   const desktopSearchProps = {
@@ -1345,10 +1353,12 @@
 //                               dropdownCategories.map((c) => (
 //                                 <Link
 //                                   key={c._id}
-//                                   href={`/products/?category=${encodeURIComponent(c.slug || c._id)}`}
-//                                   onClick={() => {
+//                                   href={`/products?category=${c._id}`}
+//                                   onClick={(event) => {
+//                                     event.preventDefault();
 //                                     setIsMenuOpen(false);
 //                                     setMobileCategoriesOpen(false);
+//                                     window.location.assign(`/products?category=${encodeURIComponent(c._id)}`);
 //                                   }}
 //                                   className="group flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-[#F4FAFA]"
 //                                 >
@@ -1465,6 +1475,7 @@
 // }
 
 
+
 'use client';
 
 import Link from 'next/link';
@@ -1502,6 +1513,8 @@ import CartSidebar from '../CartSidebar';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 const ACCENT = '#2f686e';
+// Keep navbar typography independent of page-specific font imports.
+const NAV_FONT = 'Spline Sans, sans-serif';
 
 // ============================================================
 // ICON MAP — maps backend `icon` string to a Lucide component
@@ -1857,7 +1870,7 @@ function RightIcons({
       </Link>
 
       <Link
-        href="/track-order"
+        href="/track"
         aria-label="Track Order"
         className={`group relative flex min-w-[42px] flex-col items-center justify-center gap-1 text-center transition-all duration-300 hover:-translate-y-0.5 ${
           scrolled ? 'pointer-events-none hidden opacity-0' : 'opacity-100'
@@ -1983,7 +1996,6 @@ function NavLinks({
   isActive,
   openDropdownId,
   setOpenDropdownId,
-  dropdownRef,
 }) {
   const linkClass = (active) =>
     `relative flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold transition ${
@@ -2006,11 +2018,11 @@ function NavLinks({
           const open = openDropdownId === item.id;
 
           return (
-            <div key={item.id} className="relative" ref={dropdownRef}>
+            <div key={item.id} className="relative" data-nav-dropdown>
               <button
                 onClick={() => setOpenDropdownId(open ? null : item.id)}
                 className={linkClass(open)}
-                style={{ fontFamily: "'Comic Neue', 'Poppins', sans-serif" }}
+                style={{ fontFamily: NAV_FONT }}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{item.name}</span>
@@ -2044,7 +2056,7 @@ function NavLinks({
                         {dropdownCategories.map((c) => (
                           <Link
                             key={c._id}
-                            href={`/products?category=${c._id}`}
+                            href={`/products?category=${encodeURIComponent(c._id)}`}
                             onClick={() => setOpenDropdownId(null)}
                             className="group flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-[#F4FAFA]"
                           >
@@ -2087,7 +2099,7 @@ function NavLinks({
             key={item.id}
             href={item.href || '/products'}
             className={linkClass(isActive(item.href || '/'))}
-            style={{ fontFamily: "'Comic Neue', 'Poppins', sans-serif" }}
+            style={{ fontFamily: NAV_FONT }}
           >
             <Icon className="h-3.5 w-3.5" />
             <span>{item.name}</span>
@@ -2134,7 +2146,6 @@ export default function Navbar() {
 
   const searchRef = useRef(null);
   const mobileSearchRef = useRef(null);
-  const dropdownRef = useRef(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -2182,15 +2193,11 @@ export default function Navbar() {
   /* ---------------- Outside clicks ---------------- */
   useEffect(() => {
     const handler = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target))
-        setOpenDropdownId(null);
-      if (searchRef.current && !searchRef.current.contains(e.target))
-        setShowResults(false);
-      if (
-        mobileSearchRef.current &&
-        !mobileSearchRef.current.contains(e.target)
-      )
-        setShowResults(false);
+      if (!e.target.closest('[data-nav-dropdown]')) setOpenDropdownId(null);
+
+      const inDesktop = searchRef.current?.contains(e.target);
+      const inMobile = mobileSearchRef.current?.contains(e.target);
+      if (!inDesktop && !inMobile) setShowResults(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -2460,7 +2467,6 @@ export default function Navbar() {
     isActive,
     openDropdownId,
     setOpenDropdownId,
-    dropdownRef,
   };
 
   const desktopSearchProps = {
@@ -2484,6 +2490,7 @@ export default function Navbar() {
         className={`relative z-40 hidden w-full bg-white lg:block transition-all duration-300  md:-mt-16 ${
           scrolled ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
+        style={{ fontFamily: NAV_FONT }}
       >
         <div className="mx-auto max-w-[1600px] px-4 lg:px-8">
           <div className="flex">
@@ -2518,6 +2525,7 @@ export default function Navbar() {
             ? 'translate-y-0 opacity-100'
             : '-translate-y-full pointer-events-none opacity-0'
         }`}
+        style={{ fontFamily: NAV_FONT }}
       >
         <div className="mx-auto flex h-[48px] max-w-[1600px] items-center gap-4 px-4 lg:px-8">
           <Logo className="h-[42px] w-[94px] shrink-0" logo={navConfig.logo} />
@@ -2539,6 +2547,7 @@ export default function Navbar() {
             ? 'fixed left-0 right-0 top-0 z-50 shadow-[0_2px_10px_rgba(0,0,0,0.04)]'
             : ''
         }`}
+        style={{ fontFamily: NAV_FONT }}
       >
         <div className="flex h-[52px] items-center px-3">
           <div className="flex items-center gap-1">
@@ -2594,7 +2603,7 @@ export default function Navbar() {
             </Link>
 
             <Link
-              href="/track-order"
+              href="/track"
               aria-label="Track Order"
               className={`h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 ${
                 scrolled ? 'hidden' : 'flex'
@@ -2812,7 +2821,7 @@ export default function Navbar() {
                               dropdownCategories.map((c) => (
                                 <Link
                                   key={c._id}
-                                  href={`/products?category=${c._id}`}
+                                  href={`/products?category=${encodeURIComponent(c._id)}`}
                                   onClick={() => {
                                     setIsMenuOpen(false);
                                     setMobileCategoriesOpen(false);
