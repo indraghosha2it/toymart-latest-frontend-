@@ -3517,6 +3517,15 @@ export default function ProductClient() {
     { label: 'Subcategory', value: product.subcategoryName, icon: FolderTree },
     { label: 'Unit', value: product.unit === 'pcs' ? 'Pieces' : product.unit || 'N/A', icon: Scale },
   ].filter(item => item.value);
+  if (product.animatedFigure === true) {
+    specifications.push({ label: 'Figure Type', value: 'Action Figure', icon: Sparkles });
+    const animeCategoryName = typeof product.animeCategory === 'object'
+      ? product.animeCategory?.name
+      : product.animeCategoryName;
+    if (animeCategoryName) {
+      specifications.push({ label: 'Anime Category', value: animeCategoryName, icon: FolderTree });
+    }
+  }
   if (product.additionalInfo && product.additionalInfo.length > 0) {
     product.additionalInfo.forEach(info => {
       if (info.fieldName && info.fieldValue) {
@@ -3731,7 +3740,8 @@ export default function ProductClient() {
 
       <div className="flex flex-col">
 
-           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <div className="flex items-center gap-1.5">
                   <div className="flex items-center gap-0.5">
                     {[1, 2, 3, 4, 5].map((star) => (
@@ -3762,6 +3772,12 @@ export default function ProductClient() {
   </>
 )}
               </div>
+              {product.animatedFigure === true && (
+                <span className="ml-auto shrink-0 rounded-full bg-black px-2.5 py-1 text-[10px] font-bold text-[#ffb703] sm:text-[11px]">
+                  Action Figure
+                </span>
+              )}
+             </div>
 
               {/* 2. TITLE + WISHLIST */}
               <div className="flex items-start justify-between gap-4">

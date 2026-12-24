@@ -1,34 +1,36 @@
-
 // app/product/page.js
 import { Suspense } from 'react';
 import ProductClient from './ProductClient';
 
-// Loading fallback component for Nishita's Creation product page
+// Loading fallback component for ToyMart product page
 function ProductLoading() {
   return (
-    <div className="min-h-screen bg-[#f7f4ef]">
+    <div className="min-h-screen bg-[#FFFDF9]">
       <div className="container mx-auto px-3 sm:px-4 max-w-7xl py-4 sm:py-8 mt-16">
         <div className="animate-pulse">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
             {/* Image Skeleton */}
             <div>
-              <div className="bg-gradient-to-br from-[#f7f4ef] to-[#A8B8A0]/30 rounded-2xl h-64 sm:h-80 md:h-96"></div>
+              <div className="bg-gradient-to-br from-[#fbf6ee] to-[#f4ecdf] rounded-2xl h-64 sm:h-80 md:h-96"></div>
               <div className="flex gap-2 mt-3 sm:mt-4">
-                {[1, 2, 3, 4].map(i => (
-                  <div key={i} className="w-12 h-12 sm:w-14 sm:h-14 md:w-20 md:h-20 bg-[#29362f]/15 rounded-lg"></div>
+                {[1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    className="w-12 h-12 sm:w-14 sm:h-14 md:w-20 md:h-20 bg-[#3279B7]/15 rounded-lg"
+                  ></div>
                 ))}
               </div>
             </div>
-            
+
             {/* Content Skeleton */}
             <div className="space-y-3 sm:space-y-4">
-              <div className="h-6 sm:h-8 bg-[#29362f]/25 rounded w-3/4"></div>
-              <div className="h-4 sm:h-6 bg-[#5a6660]/20 rounded w-1/2"></div>
-              <div className="h-16 sm:h-24 bg-[#5a6660]/15 rounded"></div>
-              <div className="h-10 sm:h-12 bg-[#29362f]/20 rounded w-full"></div>
+              <div className="h-6 sm:h-8 bg-[#3279B7]/25 rounded w-3/4"></div>
+              <div className="h-4 sm:h-6 bg-[#6b7280]/20 rounded w-1/2"></div>
+              <div className="h-16 sm:h-24 bg-[#6b7280]/15 rounded"></div>
+              <div className="h-10 sm:h-12 bg-[#3279B7]/20 rounded w-full"></div>
               <div className="flex gap-3">
-                <div className="h-8 sm:h-10 bg-[#29362f]/15 rounded w-24"></div>
-                <div className="h-8 sm:h-10 bg-[#29362f]/15 rounded w-24"></div>
+                <div className="h-8 sm:h-10 bg-[#3279B7]/15 rounded w-24"></div>
+                <div className="h-8 sm:h-10 bg-[#3279B7]/15 rounded w-24"></div>
               </div>
             </div>
           </div>
@@ -38,167 +40,151 @@ function ProductLoading() {
   );
 }
 
-// Nishita's Creation Product Details Page SEO Metadata
+// ToyMart Product / Toy Details Page SEO Metadata
 export const metadata = {
-  title: "Authentic Batik, Block Print & Applique Products | Nishita's Creation Bangladesh",
-  description: "Discover authentic Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti & deshi products at Nishita's Creation. 100% original handmade products from our own factory in Jashore. ✓COD ✓bKash/Nagad ✓Nationwide Delivery.",
+  title: "Product Details | Anime Action Figures, Toys & Educational Games | ToyMart Bangladesh",
+  description:
+    "Discover anime action figures, collectible figurines, dolls, building blocks, RC cars, puzzles & educational toys at ToyMart. 100% original products with ✓Cash on Delivery ✓bKash/Nagad ✓Nationwide Delivery across Bangladesh.",
   keywords: [
     // Primary
-    "nishitas creation bd",
-    "batik store bangladesh",
-    "block print shop bd",
-    "handicraft store bangladesh",
-    "authentic batik products bd",
-    "deshi products store jashore",
-    
-    // Batik
-    "batik saree bangladesh",
-    "batik three piece bd",
-    "batik kurti bangladesh",
-    "batik print saree bd",
-    "batik bedsheet bangladesh",
-    "batik panjabi bd",
-    "handmade batik saree bangladesh",
-    "batik dupatta bd",
-    "batik dress bangladesh",
-    "batik salwar kameez bd",
-    "batik cotton saree bd",
-    
-    // Block Print
-    "block print saree bangladesh",
-    "block printed three piece bd",
-    "block print kurti bangladesh",
-    "block print bedsheet bd",
-    "hand block print saree bangladesh",
-    "block print panjabi bd",
-    "block print dupatta bangladesh",
-    "block printed dress bd",
-    "block print salwar kameez bd",
-    "traditional block print saree bd",
-    "block print cotton saree bd",
-    
-    // Applique
-    "applique saree bangladesh",
-    "applique three piece bd",
-    "applique kurti bangladesh",
-    "applique bedsheet bd",
-    "applique cushion bangladesh",
-    "handmade applique bd",
-    "traditional applique bangladesh",
-    "applique work saree bd",
-    "applique quilt bangladesh",
-    
-    // Saree
-    "saree price bangladesh",
-    "batik saree online bd",
-    "block print saree price bd",
-    "cotton saree bangladesh",
-    "handloom saree bd",
-    "designer saree bangladesh",
-    "daily wear saree bd",
-    "party saree bangladesh",
-    "wedding saree bd",
-    "eid saree bangladesh",
-    
-    // Three Piece & Salwar Kameez
-    "three piece price bangladesh",
-    "batik three piece bd",
-    "block print three piece bangladesh",
-    "salwar kameez bd",
-    "unstitched three piece bangladesh",
-    "cotton three piece bd",
-    "deshi three piece bangladesh",
-    
-    // Panjabi & Men's Wear
-    "panjabi price bangladesh",
-    "batik panjabi bd",
-    "block print panjabi bangladesh",
-    "cotton panjabi bd",
-    "eid panjabi bangladesh",
-    "men deshi dress bd",
-    "deshi panjabi bangladesh",
-    
-    // Kurti & Women's Wear
-    "kurti price bangladesh",
-    "batik kurti bd",
-    "block print kurti bangladesh",
-    "cotton kurti bd",
-    "deshi kurti bangladesh",
-    "women deshi dress bd",
-    
-    // Bedsheet & Home Textile
-    "bedsheet price bangladesh",
-    "batik bedsheet bd",
-    "block print bedsheet bangladesh",
-    "cotton bedsheet bd",
-    "deshi bedsheet bangladesh",
-    "handmade bedsheet bd",
-    "cushion cover bangladesh",
-    "home textile bd",
-    
-    // Jashore/Khulna Region
-    "jashore batik bangladesh",
-    "jessore block print bd",
-    "khulna batik saree",
-    "jashore deshi products",
-    "jessore traditional crafts",
-    
-    // Nishita's Creation Brand
-    "nishitas creation original price bd",
-    "nishitas creation batik bangladesh",
-    "nishitas creation block print bd",
-    "nishitas creation official store",
-    "nishitas creation product review",
-    "nishitas creation authenticity bd",
-    "nishitas creation handicraft",
-    
+    'toymart bd',
+    'toymart product',
+    'toy shop bangladesh',
+    'online toy store bd',
+    'kids toys bangladesh',
+    'anime action figure bangladesh',
+    'action figure bd',
+    'collectible figures bangladesh',
+    'educational toys bd',
+    'baby toys bangladesh',
+
+    // Anime Action Figures
+    'anime action figure bangladesh',
+    'anime figure bd',
+    'anime figurine bangladesh',
+    'collectible anime figures bd',
+    'anime collectibles bangladesh',
+    'japanese anime figure bd',
+    'manga figure bangladesh',
+    'anime statue bd',
+    'premium anime figure bangladesh',
+    'otaku collectibles bd',
+    'buy anime figure online bangladesh',
+    'anime figure shop bd',
+    'anime store bangladesh',
+
+    // Franchise / Character terms
+    'one piece figure bangladesh',
+    'luffy figure bd',
+    'zoro figure bangladesh',
+    'demon slayer figure bd',
+    'tanjiro figure bangladesh',
+    'nezuko figure bd',
+    'jujutsu kaisen figure bangladesh',
+    'gojo figure bd',
+    'sukuna figure bangladesh',
+    'dragon ball figure bd',
+    'goku figure bangladesh',
+    'vegeta figure bd',
+    'chainsaw man figure bangladesh',
+    'denji figure bd',
+    'makima figure bangladesh',
+    'naruto figure bd',
+    'sasuke figure bangladesh',
+    'kakashi figure bd',
+    'gundam figure bangladesh',
+    'gundam model kit bd',
+    'attack on titan figure bangladesh',
+    'levi ackerman figure bd',
+    'bleach figure bangladesh',
+    'ichigo figure bd',
+    'my hero academia figure bangladesh',
+    'deku figure bd',
+    'solo leveling figure bangladesh',
+    'sung jinwoo figure bd',
+    'pokemon figure bangladesh',
+    'pikachu figure bd',
+    'charizard figure bangladesh',
+    'evangelion figure bd',
+    'eva unit-01 figure bangladesh',
+    'transformers figure bd',
+    'optimus prime figure bangladesh',
+    'marvel action figure bd',
+    'spiderman figure bangladesh',
+    'iron man figure bd',
+    'dc action figure bangladesh',
+    'batman figure bd',
+    'power rangers figure bangladesh',
+    'star wars figure bd',
+
+    // Toy categories
+    'building blocks bangladesh',
+    'lego blocks bd',
+    'stem toys bangladesh',
+    'dolls bangladesh',
+    'barbie doll bd',
+    'soft toys bangladesh',
+    'teddy bear bangladesh',
+    'remote control car bangladesh',
+    'rc car bd',
+    'toy car bangladesh',
+    'baby toys bangladesh',
+    'toddler toys bd',
+    'educational toys bangladesh',
+    'learning toys bd',
+    'board games bangladesh',
+    'puzzle games bd',
+    'outdoor toys bangladesh',
+    'kids bicycle bd',
+
+    // ToyMart brand
+    'toymart original price bd',
+    'toymart anime figure bangladesh',
+    'toymart product review',
+    'toymart authenticity bd',
+    'toymart official store',
+
     // Shopping Intent
-    "buy batik online bangladesh",
-    "buy block print saree bd",
-    "deshi products online bangladesh",
-    "authentic batik bangladesh",
-    "batik shop bd",
-    "block print shop bangladesh",
-    "traditional dress online bd",
-    "online deshi shop bangladesh",
-    
+    'buy toys online bangladesh',
+    'buy anime figure bd',
+    'authentic anime figure bangladesh',
+    'best toy shop bangladesh',
+    'toy store dhaka',
+    'kids toys online bd',
+
     // Payment & Delivery
-    "cod deshi products bangladesh",
-    "bkash payment batik bd",
-    "nagad deshi store",
-    "free delivery batik dhaka",
-    "quality guarantee handicraft bd",
-    "authentic batik bangladesh",
-    
+    'cod toys bangladesh',
+    'bkash toys bd',
+    'nagad toy shop',
+    'free delivery toys dhaka',
+    'cash on delivery toys bangladesh',
+    'cod anime figure bd',
+
     // Reviews & Ratings
-    "best batik review bd",
-    "top rated handicraft bangladesh",
-    "customer reviews batik",
-    "trusted handicraft store",
-    "batik rating bangladesh",
-    
-    // Cultural & Traditional
-    "bangladeshi traditional textile",
-    "bengali batik craft",
-    "deshi fashion bangladesh",
-    "traditional bengali dress bd",
-    "heritage textile bangladesh",
-    "artisan made deshi products",
-    "handmade deshi dress bd",
-    "eid collection bangladesh",
-    "puja collection bd"
+    'best anime figure review bd',
+    'top rated toys bangladesh',
+    'customer reviews toys',
+    'trusted toy store bangladesh',
+
+    // Seasonal & Gift
+    'eid toys bangladesh',
+    'birthday gifts kids bd',
+    'anime gift bangladesh',
+    'children day toys bd',
+    'puja toys bd',
   ],
   openGraph: {
-    title: "Nishita's Creation - Authentic Batik, Block Print & Handicraft Products | Bangladesh's Trusted Store",
-    description: "Shop Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti & deshi products. 100% original handmade products from our own factory in Jashore. ✓COD ✓bKash/Nagad ✓Free Delivery on 3000+ BDT",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com') + '/product',
-    siteName: "Nishita's Creation",
+    title: "ToyMart - Anime Action Figures, Toys & Educational Games | Bangladesh's Trusted Store",
+    description:
+      "Shop anime action figures, collectible figurines, dolls, building blocks, RC cars, puzzles & educational toys. 100% original products with ✓COD ✓bKash/Nagad ✓Free Delivery on 3000+ BDT",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/product',
+    siteName: 'ToyMart',
     images: [
       {
-        url: '/product-og-nishitas-creation.jpg',
+        url: '/product-og-toymart.jpg',
         width: 1200,
         height: 630,
-        alt: "Nishita's Creation - Authentic Batik, Block Print & Applique Handicraft Products in Bangladesh",
+        alt: 'ToyMart - Anime Action Figures, Toys & Educational Games in Bangladesh',
       },
     ],
     type: 'website',
@@ -207,17 +193,18 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@NishitasCreation',
-    creator: '@NishitasCreation',
-    title: "Nishita's Creation - Authentic Batik, Block Print & Handicraft Products",
-    description: "Discover authentic Batik, Block Print, Applique, Saree, Three Piece & Panjabi. 100% original handmade products from Jashore.",
-    images: ['/product-twitter-nishitas-creation.jpg'],
+    site: '@ToyMartBD',
+    creator: '@ToyMartBD',
+    title: 'ToyMart - Anime Action Figures, Toys & Educational Products',
+    description:
+      'Discover anime action figures, collectible figurines, dolls, building blocks & educational toys. 100% original from ToyMart Bangladesh.',
+    images: ['/product-twitter-toymart.jpg'],
   },
   alternates: {
     canonical: '/product',
     languages: {
-      'en': '/product',
-      'bn': '/bn/product',
+      en: '/product',
+      bn: '/bn/product',
     },
   },
   robots: {
@@ -233,54 +220,58 @@ export const metadata = {
   },
   // Additional metadata for product pages
   other: {
-    'application-name': "Nishita's Creation Products",
-    'msapplication-TileColor': '#29362f',
-    'theme-color': '#29362f',
+    'application-name': 'ToyMart Products',
+    'msapplication-TileColor': '#3279B7',
+    'theme-color': '#3279B7',
     'page-type': 'product-details',
-    'product-category': 'Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, Dupatta, Deshi Collection',
-    'authenticity': '100% Original Handmade Products',
-    'quality-guarantee': '100% Original Handmade Products Guaranteed',
+    'product-category':
+      'Anime Action Figures, Collectible Figurines, Superhero Toys, Dolls, Building Blocks, RC Toys, Baby Toys, Educational Toys, Board Games, Puzzles',
+    'authenticity': '100% Original Anime Figures & Toys',
+    'quality-guarantee': '100% Original Products Guaranteed',
     'payment-methods': 'Cash on Delivery, bKash, Nagad, Rocket, Credit Card',
     'delivery-time': '1-3 Business Days',
     'free-delivery': 'Orders over 3000 BDT',
-    
-    // Craft Specifications
-    'craft-techniques': 'Hand Block Print, Batik Print, Applique Work, Hand Embroidery',
-    'fabric-types': 'Cotton, Handloom Cotton, Soft Cotton, Muslin, Khadi',
-    'origin': 'Jashore, Khulna, Bangladesh',
-    'artisan-info': 'Made by skilled local artisans in our own factory',
-    'care-instructions': 'Hand Wash Recommended, Do Not Bleach, Dry in Shade',
-    'color-options': 'Traditional, Natural, Earthy, Vibrant, Pastel Tones',
-    'size-options': 'Free Size, Unstitched, Custom Fit Available',
-    'occasion': 'Daily Wear, Eid, Puja, Wedding, Casual, Party, Office',
-    'certification': 'Own Factory Production, Artisan Craftsmanship',
-    
+
+    // Product specifications
+    'anime-franchises':
+      'One Piece, Demon Slayer, Jujutsu Kaisen, Dragon Ball, Chainsaw Man, Naruto, Mobile Suit Gundam, Attack on Titan, Bleach, My Hero Academia, Solo Leveling, Black Clover, Fullmetal Alchemist, Dan Da Dan, Sailor Moon, Pokémon, Neon Genesis Evangelion, Transformers, Marvel, DC Comics, Power Rangers, Star Wars',
+    'material-types': 'Non-Toxic Plastic, ABS, PVC, Resin, Die-Cast Metal, Soft Plush, Wood, Fabric',
+    'age-groups': '0-2 Years, 3-5 Years, 6-8 Years, 9-12 Years, 13+ Collectors',
+    'color-options': 'Vibrant, Pastel, Multicolor, Assorted',
+    'size-options': 'Standard, Large, Collectible, Mini',
+    'occasion': 'Birthday, Eid, Puja, Children\'s Day, New Year, Party, Gift',
+    'origin': 'Imported & Local, Bangladesh',
+    'certification': '100% Original Anime Figures & Toys Guaranteed',
+    'special-features':
+      'Anime Action Figures, Collectible Figurines, Premium Statues, Gundam Model Kits, 100% Original, Kid-Friendly Design',
+
     // Customer Service
-    'customer-support': 'support@nishitascreation.com',
+    'customer-support': 'support@toymart.com.bd',
     'support-hours': '10:00 AM - 10:00 PM (Everyday)',
     'return-policy': '7 Days Return Policy',
     'satisfaction-guarantee': '100% Satisfaction Guarantee',
-    
-    // Product Features
-    'craft-benefits': 'Authentic, Handmade, Traditional, Skin-Friendly, Breathable Fabrics',
-    'fabric-benefits': 'Breathable, Natural, Comfortable, Durable',
-    'handmade-quality': 'Handmade Quality Assurance Records',
-    'special-features': 'Own Factory, Skilled Artisans, Traditional Craft, Handmade, Authentic Deshi Products',
+
+    // Product benefits
+    'material-benefits': 'Safe, Non-Toxic, Durable, Child-Friendly',
+    'educational-benefits':
+      'STEM Learning, Creativity, Problem-Solving, Fine Motor Skills, Cognitive Development',
+    'safety-info': 'Adult Supervision Recommended, Keep Away from Water',
   },
 };
 
 // Generate JSON-LD structured data for Product page
 export const generateJsonLd = () => {
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com';
-  
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd';
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
         '@id': `${BASE_URL}/product`,
-        name: "Product Details - Nishita's Creation",
-        description: 'View detailed information about our authentic Batik, Block Print, Applique & deshi products.',
+        name: 'Product Details - ToyMart',
+        description:
+          'View detailed information about anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys.',
         url: `${BASE_URL}/product`,
         inLanguage: 'en',
         breadcrumb: {
@@ -290,31 +281,32 @@ export const generateJsonLd = () => {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: BASE_URL
+              item: BASE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Products',
-              item: `${BASE_URL}/products`
+              item: `${BASE_URL}/products`,
             },
             {
               '@type': 'ListItem',
               position: 3,
               name: 'Product Details',
-              item: `${BASE_URL}/product`
-            }
-          ]
-        }
+              item: `${BASE_URL}/product`,
+            },
+          ],
+        },
       },
       {
         '@type': 'Product',
         '@id': `${BASE_URL}/product#product`,
-        name: "Nishita's Creation Authentic Handicraft Products",
-        description: 'High-quality Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti & traditional Bangladeshi handicraft products. 100% original handmade with quality guarantee.',
+        name: 'ToyMart Anime Action Figures, Toys & Educational Games',
+        description:
+          'High-quality anime action figures, collectible figurines, dolls, building blocks, RC cars, puzzles & educational toys. 100% original with quality guarantee.',
         brand: {
           '@type': 'Brand',
-          name: "Nishita's Creation"
+          name: 'ToyMart',
         },
         offers: {
           '@type': 'AggregateOffer',
@@ -328,71 +320,69 @@ export const generateJsonLd = () => {
           availability: 'https://schema.org/InStock',
           seller: {
             '@type': 'Organization',
-            name: "Nishita's Creation Bangladesh"
-          }
+            name: 'ToyMart Bangladesh',
+          },
         },
         aggregateRating: {
           '@type': 'AggregateRating',
           ratingValue: '4.9',
           reviewCount: '500+',
           bestRating: '5',
-          worstRating: '1'
+          worstRating: '1',
         },
         review: {
           '@type': 'Review',
           reviewRating: {
             '@type': 'Rating',
             ratingValue: '4.9',
-            bestRating: '5'
+            bestRating: '5',
           },
           author: {
             '@type': 'Person',
-            name: 'Verified Customer'
+            name: 'Verified Customer',
           },
-          reviewBody: 'Amazing quality handicraft products! The Batik saree is beautiful and the craftsmanship is excellent. Highly recommend Nishita\'s Creation!'
+          reviewBody:
+            'Amazing quality anime action figure! The details and craftsmanship are excellent. Highly recommend ToyMart!',
         },
         additionalProperty: [
           {
             '@type': 'PropertyValue',
             name: 'Product Categories',
-            value: 'Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, Dupatta, Deshi Collection'
+            value:
+              'Anime Action Figures, Collectible Figurines, Superhero Toys, Dolls, Building Blocks, RC Toys, Baby Toys, Educational Toys, Board Games, Puzzles',
           },
           {
             '@type': 'PropertyValue',
-            name: 'Craft Techniques',
-            value: 'Hand Block Print, Batik Print, Applique Work, Hand Embroidery'
+            name: 'Anime Franchises',
+            value:
+              'One Piece, Demon Slayer, Jujutsu Kaisen, Dragon Ball, Chainsaw Man, Naruto, Mobile Suit Gundam, Attack on Titan, Bleach, My Hero Academia, Solo Leveling, Black Clover, Fullmetal Alchemist, Dan Da Dan, Sailor Moon, Pokémon, Neon Genesis Evangelion, Transformers, Marvel, DC Comics, Power Rangers, Star Wars',
           },
           {
             '@type': 'PropertyValue',
-            name: 'Fabric Types',
-            value: 'Cotton, Handloom Cotton, Soft Cotton, Muslin, Khadi'
+            name: 'Material Types',
+            value: 'Non-Toxic Plastic, ABS, PVC, Resin, Die-Cast Metal, Soft Plush, Wood, Fabric',
+          },
+          {
+            '@type': 'PropertyValue',
+            name: 'Age Groups',
+            value: '0-2 Years, 3-5 Years, 6-8 Years, 9-12 Years, 13+ Collectors',
           },
           {
             '@type': 'PropertyValue',
             name: 'Origin',
-            value: 'Jashore, Khulna, Bangladesh'
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'Artisan Info',
-            value: 'Made by skilled local artisans in our own factory'
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'Care Instructions',
-            value: 'Hand Wash Recommended, Do Not Bleach, Dry in Shade'
+            value: 'Imported & Local, Bangladesh',
           },
           {
             '@type': 'PropertyValue',
             name: 'Quality Guarantee',
-            value: '100% Original Handmade Products Guaranteed'
+            value: '100% Original Anime Figures & Toys Guaranteed',
           },
           {
             '@type': 'PropertyValue',
             name: 'Occasion',
-            value: 'Daily Wear, Eid, Puja, Wedding, Casual, Party, Office'
-          }
-        ]
+            value: 'Birthday, Eid, Puja, Children\'s Day, New Year, Party, Gift',
+          },
+        ],
       },
       {
         '@type': 'FAQPage',
@@ -400,55 +390,55 @@ export const generateJsonLd = () => {
         mainEntity: [
           {
             '@type': 'Question',
-            name: "Are Nishita's Creation products authentic?",
+            name: 'Are ToyMart anime action figures original?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: "Yes, all Nishita's Creation products are 100% original handmade products made in our own factory by skilled local artisans in Jashore, Bangladesh."
-            }
+              text: 'Yes, all ToyMart anime action figures and toys are 100% original products carefully sourced and quality-checked for our customers in Bangladesh.',
+            },
           },
           {
             '@type': 'Question',
-            name: "What types of products does Nishita's Creation sell?",
+            name: 'What types of products does ToyMart sell?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: "Nishita's Creation sells authentic Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, Dupatta & deshi products. All products are handmade with traditional Bangladeshi craft techniques."
-            }
-          },
-          {
-            '@type': 'Question',
-            name: "What fabrics are used in Nishita's Creation products?",
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: "We use high-quality cotton, handloom cotton, soft cotton, muslin, and khadi fabrics. All fabrics are skin-friendly and breathable for comfortable wear."
-            }
+              text: 'ToyMart sells anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, board games, baby toys & educational toys. We cover franchises like One Piece, Demon Slayer, Jujutsu Kaisen, Naruto, Dragon Ball, Attack on Titan, Bleach, Pokémon, Marvel, DC & more.',
+            },
           },
           {
             '@type': 'Question',
             name: 'What payment methods do you accept?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'We accept Cash on Delivery, bKash, Nagad, Rocket, and Credit Card payments for your convenience.'
-            }
+              text: 'We accept Cash on Delivery, bKash, Nagad, Rocket, and Credit Card payments for your convenience.',
+            },
           },
           {
             '@type': 'Question',
-            name: 'What is the delivery time for handicraft products?',
+            name: 'What is the delivery time for toys in Bangladesh?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Products are delivered within 1-3 business days across Bangladesh. Free delivery is available for orders over 3000 BDT.'
-            }
+              text: 'Products are delivered within 1-3 business days across Bangladesh. Free delivery is available for orders over 3000 BDT.',
+            },
           },
           {
             '@type': 'Question',
-            name: 'How should I care for my Batik or Block Print products?',
+            name: 'Are ToyMart toys safe for children?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'We recommend hand washing with mild detergent, do not bleach, and dry in shade to preserve the colors and fabric quality of your handmade products.'
-            }
-          }
-        ]
-      }
-    ]
+              text: 'Yes, our toys are made from non-toxic, child-safe materials. Each product is labelled with an age recommendation. Adult supervision is recommended for younger children.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Do you sell anime action figures for collectors?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes, we stock premium anime action figures and collectible figurines for adult collectors, including rare and special edition figures from popular anime franchises.',
+            },
+          },
+        ],
+      },
+    ],
   };
 };
 
@@ -456,7 +446,7 @@ export const generateJsonLd = () => {
 export default function ProductPage() {
   // Generate JSON-LD
   const jsonLd = generateJsonLd();
-  
+
   return (
     <>
       {/* JSON-LD Structured Data */}

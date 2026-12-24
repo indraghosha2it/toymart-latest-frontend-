@@ -5222,7 +5222,7 @@ export default function AdminOrdersPage() {
       });
       if (searchTerm) queryParams.append('search', searchTerm);
       if (activeStatusTab !== 'all') queryParams.append('orderStatus', activeStatusTab);
-      if (statusFilter) queryParams.append('orderStatus', statusFilter);
+      if (statusFilter) queryParams.set('orderStatus', statusFilter);
       if (paymentFilter) queryParams.append('paymentStatus', paymentFilter);
       if (platformFilter) queryParams.append('orderPlatform', platformFilter); 
 
@@ -5584,18 +5584,27 @@ export default function AdminOrdersPage() {
     );
   };
 
-  const StatCard = ({ title, value, icon, color }) => (
-    <div className="bg-white rounded-2xl p-4 shadow-sm border border-black/20">
+  const StatCard = ({ title, value, icon, color, statusValue, active = false }) => (
+    <button
+      type="button"
+      onClick={() => {
+        setStatusFilter('');
+        setActiveStatusTab(statusValue);
+        setCurrentPage(1);
+      }}
+      aria-pressed={active}
+      className={`w-full text-left bg-white rounded-2xl p-4 shadow-sm border transition-colors ${active ? 'border-black ring-2 ring-black/15' : 'border-black/20 hover:border-black/50'}`}
+    >
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-[#64748B] font-medium">{title}</p>
           <p className="text-xl font-bold text-black">{value?.toLocaleString() || 0}</p>
         </div>
-        <div className={`w-10 h-10 ${color} rounded-xl flex items-center justify-center`}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center">
           {icon}
         </div>
       </div>
-    </div>
+    </button>
   );
 
   return (
@@ -5610,7 +5619,7 @@ export default function AdminOrdersPage() {
                 <FaBox className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-black" style={{ fontFamily: '"Playfair Display"' }}>
+                <h1 className="text-2xl md:text-3xl font-bold text-black">
                   Order Management
                 </h1>
                 <p className="text-sm text-[#64748B] mt-0.5">Manage and track all orders</p>
@@ -5629,20 +5638,32 @@ export default function AdminOrdersPage() {
 
           {/* Stats Cards */}
           {stats ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-6">
-              <StatCard title="Total Orders" value={stats.totalOrders} icon={<FaBox className="w-5 h-5 text-black" />} color="bg-black/10" />
-              <StatCard title="Placed" value={stats.placedOrders || 0} icon={<FaClock className="w-5 h-5 text-black" />} color="bg-[#E2E7EA]" />
-              <StatCard title="Follow Up" value={stats.followUpOrders || 0} icon={<FaHeadset className="w-5 h-5 text-black" />} color="bg-black/10" />
-              <StatCard title="Accepted" value={stats.acceptedOrders || 0} icon={<FaCheckCircle className="w-5 h-5 text-black" />} color="bg-black/10" />
-              <StatCard title="Approved" value={stats.approvedOrders || 0} icon={<FaCheckDouble className="w-5 h-5 text-black" />} color="bg-black/10" />
-              <StatCard title="On Hold" value={stats.holdOrders || 0} icon={<FaClock className="w-5 h-5 text-yellow-600" />} color="bg-yellow-100" />
-              <StatCard title="Processing" value={stats.processingOrders || 0} icon={<FaSpinner className="w-5 h-5 text-black" />} color="bg-blue-100" />
-              <StatCard title="Courier Assigned" value={stats.courierAssignedOrders || 0} icon={<FaTruck className="w-5 h-5 text-black" />} color="bg-black/10" />
-              <StatCard title="Partial Delivery" value={stats.partialDeliveryOrders || 0} icon={<FaCheckDouble className="w-5 h-5 text-yellow-600" />} color="bg-yellow-100" />
-              <StatCard title="Delivered" value={stats.deliveredOrders || 0} icon={<FaCheckDouble className="w-5 h-5 text-black" />} color="bg-black/10" />
-              <StatCard title="Cancelled" value={stats.cancelledOrders || 0} icon={<FaBan className="w-5 h-5 text-red-500" />} color="bg-red-50" />
-              <StatCard title="Returned" value={stats.returnedOrders || 0} icon={<FaUndo className="w-5 h-5 text-purple-500" />} color="bg-purple-50" />
-              <StatCard title="Revenue" value={stats.totalRevenue} icon={<FaMoneyBillWave className="w-5 h-5 text-black" />} color="bg-black/10" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-8 gap-3 mb-6">
+              {statusTabs.map((tab) => {
+                const statusInfo = ORDER_STATUSES.find(status => status.value === tab.value);
+                const Icon = statusInfo?.icon || FaBox;
+                return (
+                  <StatCard
+                    key={tab.value}
+                    title={tab.label === 'All' ? 'All Orders' : tab.label}
+                    value={tab.count}
+                    icon={<Icon className="w-5 h-5 text-black" />}
+                    statusValue={tab.value}
+                    active={activeStatusTab === tab.value}
+                  />
+                );
+              })}
+              <div className="bg-white rounded-2xl p-4 shadow-sm border border-black/20">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-[#64748B] font-medium">Revenue</p>
+                    <p className="text-xl font-bold text-black">৳{Number(stats.totalRevenue || 0).toLocaleString()}</p>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center">
+                    <FaMoneyBillWave className="w-5 h-5 text-black" />
+                  </div>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-13 gap-4 mb-6">
@@ -5686,6 +5707,7 @@ export default function AdminOrdersPage() {
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
+                  setActiveStatusTab('all');
                   setCurrentPage(1);
                 }}
                 className="px-4 py-2 border border-black/30 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent bg-[#E2E7EA]/20 hover:bg-white transition text-black text-sm"
@@ -5695,7 +5717,6 @@ export default function AdminOrdersPage() {
                   <option key={status.value} value={status.value}>{status.label}</option>
                 ))}
               </select>
-              
               <select
                 value={paymentFilter}
                 onChange={(e) => {
@@ -5736,36 +5757,6 @@ export default function AdminOrdersPage() {
                 <option value="facebook">🔗 Facebook</option>
                 <option value="showroom">🏬 Showroom</option>
               </select>
-            </div>
-          </div>
-
-          {/* Status Tabs */}
-          <div className="mb-6">
-            <div className="flex flex-wrap gap-2 border-b border-black/30 pb-2">
-              {statusTabs.map((tab) => (
-                <button
-                  key={tab.value}
-                  onClick={() => {
-                    setActiveStatusTab(tab.value);
-                    setCurrentPage(1);
-                  }}
-                  className={`px-4 py-2 text-sm font-medium rounded-xl transition-all duration-200 flex items-center gap-2 ${
-                    activeStatusTab === tab.value
-                      ? 'bg-black text-white shadow-lg shadow-black/25'
-                      : 'bg-white text-[#64748B] hover:bg-[#E2E7EA] border border-black/30'
-                  }`}
-                >
-                  <span className={`w-2 h-2 rounded-full ${tab.color}`}></span>
-                  {tab.label}
-                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${
-                    activeStatusTab === tab.value
-                      ? 'bg-white/20 text-white'
-                      : 'bg-[#E2E7EA] text-[#64748B]'
-                  }`}>
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
             </div>
           </div>
 

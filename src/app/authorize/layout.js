@@ -1224,6 +1224,8 @@ import {
   ChevronDown,
   Home,
   ChevronRight,
+  ChevronLeft,
+
   Truck,
   ScanBarcode,
   QrCode,
@@ -1283,6 +1285,7 @@ import { FaChartLine } from 'react-icons/fa';
 
 export default function AuthorizeLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -2136,9 +2139,10 @@ export default function AuthorizeLayout({ children }) {
         )}
 
         {/* Sidebar - White + ToyMart Blue */}
-        <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl border-r border-[#e6e6e6] transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl border-r border-[#e6e6e6] transform transition-transform duration-300 ease-in-out ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}>
+        } ${sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0'}`}>
+          <button onClick={() => { setSidebarCollapsed(true); setSidebarOpen(false); }} aria-label="Collapse sidebar" title="Collapse sidebar" className="absolute right-3 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-lg bg-[#eaf3fb] text-[#3279B7] transition-colors hover:bg-[#d4e6f5]"><ChevronLeft className="h-5 w-5" /></button>
           <div className="h-20 flex items-center justify-center px-6 border-b border-[#e6e6e6] bg-white">
             <DynamicLogo 
               className="justify-center"
@@ -2284,7 +2288,8 @@ export default function AuthorizeLayout({ children }) {
         </div>
 
         {/* Main content */}
-        <div className="lg:ml-72 min-h-screen -mt-16">
+        {sidebarCollapsed && <button onClick={() => setSidebarCollapsed(false)} aria-label="Show sidebar" title="Show sidebar" className="fixed left-3 top-5 z-40 hidden h-10 w-10 items-center justify-center rounded-full border border-[#3279B7]/20 bg-[#3279B7] text-white shadow-md transition hover:bg-[#074882] lg:flex"><Menu className="h-5 w-5" /></button>}
+        <div className={`${sidebarCollapsed ? 'lg:ml-0' : 'lg:ml-72'} min-h-screen -mt-16 transition-[margin] duration-300`}>
           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e6e6e6] shadow-sm" style={{ margin: 0 }}>
             <div className="px-4 sm:px-6 lg:px-8" style={{ margin: 0 }}>
               <div className="flex items-center justify-between h-20" style={{ margin: 0 }}>
@@ -2305,7 +2310,7 @@ export default function AuthorizeLayout({ children }) {
                   
                   {user && (
                     <div className="hidden lg:flex items-center gap-2">
-                      <span className="text-lg md:text-2xl font-light text-[#1a1a1a]">Welcome back,</span>
+                      <span className="text-lg md:text-2xl font-light text-[#1a1a1a] ml-6">Welcome back,</span>
                       <span className="text-lg md:text-2xl font-medium text-[#3279B7]">
                         {user.contactPerson || 'Admin'}
                       </span>
