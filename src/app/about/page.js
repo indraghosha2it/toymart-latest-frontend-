@@ -6,16 +6,16 @@ import AboutClient from './AboutClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for About page - Nishita's Creation themed
+// Loading fallback component for About page - ToyMart themed
 function AboutLoading() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-[#F1EFE3] via-[#e8e4d5] to-[#A8B8A0] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFFAF2] to-[#D4EDEE] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto bg-[#29362f]/15 rounded-full animate-pulse mb-4"></div>
-          <div className="h-6 w-48 bg-[#29362f]/20 rounded mx-auto animate-pulse"></div>
-          <div className="h-4 w-64 bg-[#5a6660]/20 rounded mx-auto mt-3 animate-pulse"></div>
+          <div className="w-16 h-16 mx-auto bg-[#3279B7]/20 rounded-full animate-pulse mb-4"></div>
+          <div className="h-6 w-48 bg-[#3279B7]/20 rounded mx-auto animate-pulse"></div>
+          <div className="h-4 w-64 bg-[#3279B7]/20 rounded mx-auto mt-3 animate-pulse"></div>
         </div>
       </div>
       <Footer />
@@ -23,91 +23,102 @@ function AboutLoading() {
   );
 }
 
-// Nishita's Creation - About Us Page SEO Metadata
+// ToyMart - About Us Page SEO Metadata
 export const metadata = {
-  title: "About Nishita's Creation | Authentic Batik, Block Print & Deshi Products from Jashore",
-  description: "Learn about Nishita's Creation - Bangladesh's trusted store for authentic Batik, Block Print & Applique deshi products. Our own factory & skilled artisans craft every product with love in Jashore. Quality guarantee and best prices.",
+  title: "About ToyMart | Bangladesh's Trusted Store for Anime Action Figures, Toys & Educational Games",
+  description: "Learn about ToyMart - Bangladesh's trusted online toy store for authentic anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys. 100% original products, cash on delivery, and fast nationwide delivery from Dhaka.",
   keywords: [
     // About us specific
-    "about nishitas creation",
-    "batik store bangladesh",
-    "block print company bd",
-    "applique brand bangladesh",
-    "deshi products store bd",
-    "jashore handicraft company",
-    "traditional crafts brand bangladesh",
-    
+    "about toy mart",
+    "toy store bangladesh",
+    "anime figure company bd",
+    "toy shop company bangladesh",
+    "online toy store bd",
+    "dhaka toy company",
+    "anime action figure store bangladesh",
+    "trusted toy store bangladesh",
+
     // Mission & values
-    "handicraft company mission",
-    "batik store values",
-    "authentic deshi products bangladesh",
-    "quality batik bd",
-    "quality guarantee handicrafts",
-    "own factory handicraft bangladesh",
-    "skilled artisans bangladesh",
-    
+    "toy store mission",
+    "toy shop values",
+    "authentic anime figures bangladesh",
+    "quality toys bd",
+    "quality guarantee toys",
+    "original anime figures bangladesh",
+    "100% original toys bd",
+    "safe toys bangladesh",
+
     // Trust signals
-    "why choose nishitas creation",
-    "trusted batik store bd",
-    "verified handicraft store bd",
-    "genuine deshi products bangladesh",
-    "authentic block print store bd",
-    "premium handicraft store bd",
-    "authentic batik store bd",
-    
+    "why choose toy mart",
+    "trusted toy store bd",
+    "verified toy store bangladesh",
+    "genuine anime figures bangladesh",
+    "authentic toy store bd",
+    "premium toy store bangladesh",
+    "best toy shop bangladesh",
+    "reliable toy store dhaka",
+
     // Team & milestones
-    "nishitas creation team",
-    "handicraft company journey bd",
-    "craft industry bangladesh",
-    "traditional textile company bangladesh",
-    "artisan team jashore",
-    
+    "toymart team",
+    "toy store journey bangladesh",
+    "toy industry bangladesh",
+    "anime collectibles company bangladesh",
+    "toy expert team dhaka",
+    "anime figure experts bangladesh",
+
     // Company info
-    "online handicraft store about",
-    "batik retailer bangladesh",
-    "traditional crafts store jashore",
-    "authorized deshi seller bd",
-    "authentic handicraft bangladesh",
-    
+    "online toy store about",
+    "toy retailer bangladesh",
+    "anime figure retailer dhaka",
+    "authorized toy seller bd",
+    "authentic anime figures bangladesh",
+    "toymart bangladesh about",
+
     // Social proof
-    "happy customers handicraft bd",
-    "deshi product lovers bangladesh",
-    "nishitas creation reviews",
-    "customer trust handicraft bd",
-    "satisfied buyers bd",
-    "recommended batik store bd",
-    "trusted deshi store bd",
-    
+    "happy customers toys bd",
+    "anime fans bangladesh",
+    "toymart reviews",
+    "customer trust toy store bd",
+    "satisfied buyers bangladesh",
+    "recommended toy store bd",
+    "trusted anime figure store bd",
+    "toymart customer reviews",
+
     // Product categories
-    "batik products bd",
-    "block print products bangladesh",
-    "applique store bd",
-    "traditional saree bangladesh",
-    "three piece store bd",
-    "panjabi bangladesh",
-    "deshi kurti bd",
-    
+    "anime action figures bd",
+    "collectible figurines bangladesh",
+    "superhero toys bd",
+    "dolls store bangladesh",
+    "building blocks bd",
+    "rc cars bangladesh",
+    "baby toys bangladesh",
+    "educational toys bangladesh",
+    "board games bangladesh",
+    "puzzles bangladesh",
+
     // Additional keywords
-    "best batik price bd",
-    "authentic handicraft warranty bd",
-    "certified craft seller bangladesh",
-    "trusted deshi provider jashore",
-    "quality assurance handicraft bd",
-    "traditional craft consultation bd",
-    "batik expert bd",
-    "block print artisan bangladesh"
+    "best anime figure price bd",
+    "authentic toy warranty bd",
+    "certified toy seller bangladesh",
+    "trusted toy provider dhaka",
+    "quality assurance toys bd",
+    "toy consultation bangladesh",
+    "anime figure expert bd",
+    "toy expert bangladesh",
+    "cash on delivery toys bangladesh",
+    "bkash toys bd",
   ],
   openGraph: {
-    title: "About Nishita's Creation - Our Story | Batik, Block Print & Deshi Products Bangladesh",
-    description: "Discover the Nishita's Creation story. From our own factory in Jashore to your doorstep — we're on a mission to bring authentic Batik, Block Print & Applique deshi products to every household in Bangladesh.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com') + '/about',
-    siteName: "Nishita's Creation",
+    title: "About ToyMart - Our Story | Anime Action Figures, Toys & Educational Games Bangladesh",
+    description: "Discover the ToyMart story. From Dhaka to your doorstep — we're on a mission to bring authentic anime action figures, collectible figurines, and educational toys to every child and collector in Bangladesh.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/about',
+    siteName: "ToyMart",
     images: [
       {
-        url: '/about-og-nishitas-creation.jpg',
+        url: '/about-og-toymart.jpg',
         width: 1200,
         height: 630,
-        alt: "About Nishita's Creation - Authentic Batik, Block Print & Applique Products from Jashore, Bangladesh",
+        alt: "About ToyMart - Bangladesh's Trusted Store for Anime Action Figures, Toys & Educational Games",
       },
     ],
     type: 'website',
@@ -116,11 +127,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@NishitasCreation',
-    creator: '@NishitasCreation',
-    title: "About Nishita's Creation | Batik, Block Print & Deshi Products Bangladesh",
-    description: "Learn about our mission to provide authentic Batik, Block Print & Applique deshi products with quality guarantee. Made with love by Jashore artisans!",
-    images: ['/about-twitter-nishitas-creation.jpg'],
+    site: '@ToyMartBD',
+    creator: '@ToyMartBD',
+    title: "About ToyMart | Anime Action Figures, Toys & Educational Games Bangladesh",
+    description: "Learn about our mission to provide authentic anime action figures, collectible figurines & educational toys with 100% originality guarantee. Trusted by parents and collectors across Bangladesh!",
+    images: ['/about-twitter-toymart.jpg'],
   },
   alternates: {
     canonical: '/about',
@@ -142,33 +153,37 @@ export const metadata = {
   },
   // Additional metadata
   other: {
-    'application-name': "Nishita's Creation About",
-    'msapplication-TileColor': '#29362f',
-    'theme-color': '#29362f',
+    'application-name': "ToyMart About",
+    'msapplication-TileColor': '#3279B7',
+    'theme-color': '#3279B7',
     'page-type': 'about-us',
-    'business-type': 'ecommerce-handicraft-store',
+    'business-type': 'ecommerce-toy-store',
     'founded-year': '2020',
-    'headquarters': 'Jashore, Khulna, Bangladesh',
+    'headquarters': 'Dhaka, Bangladesh',
     'service-area': 'Nationwide Delivery',
-    'product-categories': 'Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, Dupatta, Deshi Collection',
-    'craft-techniques': 'Hand Block Print, Batik Print, Applique Work, Hand Embroidery',
-    'fabric-types': 'Cotton, Handloom Cotton, Soft Cotton, Muslin, Khadi',
-    'quality-guarantee': '100% Original Handmade Products',
-    'certifications': 'Authorized Handicraft Retailer, Own Factory Production',
-    'employee-count': 'Skilled Local Artisans Team',
-    'customer-count': '5,000+ Satisfied Deshi Product Lovers',
-    'social-responsibility': 'Empowering Local Artisans & Traditional Crafts in Bangladesh',
-    'contact-email': 'support@nishitascreation.com',
-    'contact-phone': '+880123456789',
+    'product-categories': 'Anime Action Figures, Collectible Figurines, Superhero Action Figures, Dolls, Soft Toys, Building Blocks, RC Cars, Puzzles, Board Games, Baby Toys, Educational Toys, Outdoor Toys',
+    'product-types': 'Anime Action Figures, Collectible Figurines, Superhero Action Figures, Dolls, Building Blocks, RC Cars, Puzzles, Board Games, Baby Toys, Educational Toys',
+    'age-groups': '0-2 Years, 3-5 Years, 6-8 Years, 9-12 Years, 13+ Collectors',
+    'material-types': 'Non-Toxic Plastic, ABS, PVC, Soft Plush, Wood, Fabric',
+    'quality-guarantee': '100% Original Anime Figures & Toys Guaranteed',
+    'certifications': 'Authorized Toy Retailer, 100% Original Products',
+    'employee-count': 'Toy Experts & Customer Support Team',
+    'customer-count': '10,000+ Satisfied Customers Across Bangladesh',
+    'social-responsibility': 'Bringing Joy to Every Child in Bangladesh Through Safe & Educational Toys',
+    'contact-email': 'support@toymart.com.bd',
+    'contact-phone': '+8801747708644',
     'business-hours': '10:00 AM - 10:00 PM (Everyday)',
     'payment-methods': 'Cash on Delivery, bKash, Nagad, Rocket, Credit Card',
-    'special-features': 'Own Factory, Skilled Artisans, Traditional Craft, Handmade, Authentic Deshi Products',
-    'artisan-info': 'Made by skilled local artisans in our own factory',
-    'care-instructions': 'Hand Wash Recommended, Do Not Bleach, Dry in Shade',
-    'color-options': 'Traditional, Natural, Earthy, Vibrant, Pastel Tones',
-    'occasion': 'Daily Wear, Eid, Puja, Wedding, Casual, Party, Office',
-    'origin': 'Jashore, Khulna, Bangladesh',
-    'craft-commitment': 'Preserving traditional Bangladeshi crafts through authentic handmade products',
+    'special-features': '100% Original Anime Figures, Collectible Figurines, Educational Toys, Safe Materials, Kid-Friendly Design',
+    'age-appropriate': 'Toys for Every Age Group from Toddlers to Collectors',
+    'care-instructions': 'Wipe Clean, Keep Away from Water, Adult Supervision Recommended',
+    'color-options': 'Vibrant, Pastel, Multicolor, Assorted',
+    'occasion': 'Birthday, Eid, Puja, Children\'s Day, New Year, Party, Gift',
+    'origin': 'Imported & Local, Bangladesh',
+    'warranty': '100% Original Anime Figures & Toys Guaranteed',
+    'delivery-info': 'Free Delivery over 3000 BDT, Nationwide Delivery in Bangladesh',
+    'return-policy': '7 Days Return Policy',
+    'brand-commitment': 'Delivering authentic anime action figures and safe, educational toys to families across Bangladesh',
   },
 };
 

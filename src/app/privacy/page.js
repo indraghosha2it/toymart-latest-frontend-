@@ -6,15 +6,15 @@ import PrivacyClient from './PrivacyClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for Privacy page - Nishita's Creation themed
+// Loading fallback component for Privacy page - ToyMart themed
 function PrivacyLoading() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-[#f7f4ef] via-[#e8e4d5] to-[#F8F5F0] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFFAF2] via-[#FFF7EA] to-[#D4EDEE] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto bg-[#29362f]/15 rounded-full animate-pulse mb-4"></div>
-          <div className="h-6 w-48 bg-[#29362f]/20 rounded mx-auto animate-pulse"></div>
+          <div className="w-16 h-16 mx-auto bg-[#3279B7]/20 rounded-full animate-pulse mb-4"></div>
+          <div className="h-6 w-48 bg-[#3279B7]/20 rounded mx-auto animate-pulse"></div>
         </div>
       </div>
       <Footer />
@@ -22,115 +22,155 @@ function PrivacyLoading() {
   );
 }
 
-// Nishita's Creation Privacy Policy Page SEO Metadata
+// ToyMart Privacy Policy Page SEO Metadata
 export const metadata = {
-  title: "Privacy Policy | Protecting Your Personal & Order Information",
-  description: "Read Nishita's Creation's privacy policy to understand how we collect, use, and protect your personal information. Learn about data security, cookies, and your privacy rights in Bangladesh.",
+  title: "Privacy Policy | Protecting Your Personal & Order Information - ToyMart Bangladesh",
+  description: "Read ToyMart's privacy policy to understand how we collect, use, and protect your personal information. Learn about data security, cookies, payment safety, and your privacy rights in Bangladesh.",
   keywords: [
     // Privacy policy specific
-    "privacy policy nishitas creation",
-    "handicraft store privacy policy bd",
-    "batik data protection",
-    "nishitas creation privacy practices",
-    "online handicraft store privacy bangladesh",
-    
+    "privacy policy toy mart",
+    "toy store privacy policy bd",
+    "anime figure data protection",
+    "toymart privacy practices",
+    "online toy store privacy bangladesh",
+    "toy shop privacy policy dhaka",
+
     // Data collection
-    "personal information collection handicraft",
-    "customer data protection handicraft",
-    "batik purchase privacy",
-    "shopping data security handicraft",
-    "handicraft store data collection",
-    
+    "personal information collection toys",
+    "customer data protection toys",
+    "anime figure purchase privacy",
+    "shopping data security toys",
+    "toy store data collection",
+    "toymart customer data",
+
     // Security measures
-    "ssl encryption handicraft",
-    "secure payment batik bd",
-    "data security handicraft store",
-    "nishitas creation security policy",
-    "encryption standards bd handicraft",
-    
+    "ssl encryption toys bd",
+    "secure payment anime figure bd",
+    "data security toy store",
+    "toymart security policy",
+    "encryption standards bd toys",
+    "safe payment toys bangladesh",
+
     // User rights
-    "data access rights handicraft",
-    "delete my data handicraft",
-    "opt out marketing nishitas creation",
-    "gdpr compliance handicraft bd",
-    "ccpa rights bangladesh handicraft",
-    
+    "data access rights toys",
+    "delete my data toy mart",
+    "opt out marketing toy mart",
+    "gdpr compliance toy store bd",
+    "ccpa rights bangladesh toys",
+    "customer rights toy store",
+
     // Cookies & tracking
-    "cookie policy handicraft",
-    "website tracking handicraft",
-    "analytics privacy handicraft",
-    "user tracking consent bd handicraft",
-    
-    // Craft specific privacy
-    "product preferences data handicraft",
-    "batik purchase history",
-    "handicraft recommendations privacy",
-    "personalized handicraft suggestions",
-    
+    "cookie policy toy store",
+    "website tracking toys",
+    "analytics privacy toys",
+    "user tracking consent bd toys",
+    "toymart cookie policy",
+
+    // Toy & anime specific privacy
+    "product preferences data toys",
+    "anime figure purchase history",
+    "toy recommendations privacy",
+    "personalized toy suggestions",
+    "anime collectible preferences privacy",
+
     // Order & product data
-    "order data protection handicraft",
-    "batik product usage information privacy",
-    "handicraft consultation data",
-    "fabric care data privacy",
-    "handicraft product warranty data",
-    
+    "order data protection toys",
+    "anime figure product usage information privacy",
+    "toy consultation data",
+    "age-appropriate toy data privacy",
+    "toy product warranty data",
+    "delivery address privacy toys",
+
     // Legal compliance
-    "data protection bangladesh handicraft",
-    "privacy compliance handicraft",
-    "ccpa rights handicraft bd",
-    "gdpr rights handicraft customers",
-    "bangladesh data protection act handicraft",
-    
+    "data protection bangladesh toys",
+    "privacy compliance toy store",
+    "ccpa rights toy store bd",
+    "gdpr rights toy customers",
+    "bangladesh data protection act toys",
+
     // Marketing & communications
-    "handicraft newsletter privacy",
-    "promotional emails privacy handicraft",
-    "handicraft offers data usage",
-    "marketing consent handicraft",
-    "email marketing opt out handicraft",
-    
-    // Batik specific
-    "batik data protection",
-    "batik purchase data security",
-    "batik preferences privacy",
-    
-    // Block print specific
-    "block print data privacy",
-    "handicraft purchase information",
-    "saree preferences privacy",
-    "block print product compatibility privacy",
-    
-    // Applique specific
-    "applique data privacy",
-    "traditional crafts preferences information",
-    "applique purchase data",
-    
-    // Saree & dress specific
-    "saree purchase data privacy",
-    "three piece preferences information",
-    "panjabi purchase privacy",
-    "kurti product compatibility data",
-    
+    "toy newsletter privacy",
+    "promotional emails privacy toys",
+    "toy offers data usage",
+    "marketing consent toys",
+    "email marketing opt out toys",
+
+    // Anime figure specific
+    "anime figure data protection",
+    "anime figure purchase data security",
+    "anime collectible preferences privacy",
+    "naruto figure privacy",
+    "one piece figure privacy",
+    "dragon ball figure privacy",
+    "demon slayer figure privacy",
+    "jujutsu kaisen figure privacy",
+
+    // Superhero & western figures
+    "marvel figure data privacy",
+    "dc figure data privacy",
+    "superhero toy purchase information",
+    "spiderman figure privacy",
+    "batman figure privacy",
+
+    // Building blocks & STEM
+    "building blocks data privacy",
+    "stem toy purchase information",
+    "lego blocks privacy",
+    "educational toy data protection",
+
+    // Dolls & soft toys
+    "doll purchase data privacy",
+    "soft toy preferences information",
+    "teddy bear purchase privacy",
+    "plush toy data protection",
+
+    // RC & vehicles
+    "rc car purchase data privacy",
+    "remote control toy preferences information",
+    "toy car purchase privacy",
+    "drone toy data protection",
+
+    // Baby & toddler toys
+    "baby toy purchase data privacy",
+    "toddler toy preferences information",
+    "infant toy purchase privacy",
+    "baby rattle data protection",
+
+    // Educational & learning
+    "educational toy purchase data privacy",
+    "learning toy preferences information",
+    "kids book purchase privacy",
+    "puzzle game data protection",
+
+    // Board games & puzzles
+    "board game purchase data privacy",
+    "puzzle purchase preferences information",
+    "chess board purchase privacy",
+    "family game data protection",
+
     // Additional
-    "nishitas creation data security",
-    "handicraft customer privacy",
-    "batik data protection bd",
-    "handicraft purchase privacy",
-    "online handicraft store privacy",
-    "traditional crafts data privacy",
-    "deshi products data protection",
-    "authentic handicraft privacy"
+    "toymart data security",
+    "toy customer privacy",
+    "anime figure data protection bd",
+    "toy purchase privacy",
+    "online toy store privacy",
+    "educational toy data privacy",
+    "anime collectible data protection",
+    "authentic toy privacy",
+    "cash on delivery data privacy",
+    "bkash payment data privacy",
   ],
   openGraph: {
-    title: "Privacy Policy - Nishita's Creation | Your Handicraft Data Protection & Privacy Rights",
-    description: "Learn how Nishita's Creation protects your personal information. We're committed to transparent data practices, secure payments, and respecting your privacy rights in Bangladesh.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com') + '/privacy',
-    siteName: "Nishita's Creation",
+    title: "Privacy Policy - ToyMart | Your Toy & Anime Figure Data Protection & Privacy Rights",
+    description: "Learn how ToyMart protects your personal information. We're committed to transparent data practices, secure payments, and respecting your privacy rights in Bangladesh.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/privacy',
+    siteName: "ToyMart",
     images: [
       {
-        url: '/privacy-og-nishitas-creation.jpg',
+        url: '/privacy-og-toymart.jpg',
         width: 1200,
         height: 630,
-        alt: "Nishita's Creation Privacy Policy - Your Handicraft Data Protection",
+        alt: "ToyMart Privacy Policy - Your Toy & Anime Figure Data Protection",
       },
     ],
     type: 'website',
@@ -139,11 +179,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@NishitasCreation',
-    creator: '@NishitasCreation',
-    title: "Privacy Policy | Nishita's Creation",
-    description: "How we collect, use, and protect your personal information. Your privacy rights and handicraft data security explained.",
-    images: ['/privacy-twitter-nishitas-creation.jpg'],
+    site: '@ToyMartBD',
+    creator: '@ToyMartBD',
+    title: "Privacy Policy | ToyMart Bangladesh",
+    description: "How we collect, use, and protect your personal information. Your privacy rights and toy data security explained.",
+    images: ['/privacy-twitter-toymart.jpg'],
   },
   alternates: {
     canonical: '/privacy',
@@ -165,114 +205,128 @@ export const metadata = {
   },
   // Privacy page specific metadata
   other: {
-    'application-name': "Nishita's Creation Privacy",
-    'msapplication-TileColor': '#29362f',
-    'theme-color': '#29362f',
+    'application-name': "ToyMart Privacy",
+    'msapplication-TileColor': '#3279B7',
+    'theme-color': '#3279B7',
     'page-type': 'privacy-policy',
     'privacy-policy-version': '2.0',
     'last-updated': '2024-01-01',
-    'data-controller': "Nishita's Creation Bangladesh",
-    'privacy-contact': 'privacy@nishitascreation.com',
+    'data-controller': "ToyMart Bangladesh",
+    'privacy-contact': 'privacy@toymart.com.bd',
     'gdpr-compliant': 'true',
     'ccpa-compliant': 'true',
     'data-retention-period': '2 years',
     'cookie-policy': 'opt-in',
-    
-    // Handicraft specific data collection
-    'data-collection-types': 'Name, Email, Phone, Address, Purchase History, Product Interests, Style Preferences, Craft Concerns',
-    'preference-data': 'Fabric Preferences, Color Preferences, Size Preferences, Craft Style Preferences (Optional)',
-    'data-usage': 'Order Processing, Product Recommendations, Craft Consultation, Marketing (with consent)',
+
+    // Toy store specific data collection
+    'data-collection-types': 'Name, Email, Phone, Address, Purchase History, Product Interests, Age Group Preferences, Anime Character Preferences',
+    'preference-data': 'Age Group Preferences, Character Preferences, Toy Category Preferences, Color Preferences (Optional)',
+    'data-usage': 'Order Processing, Product Recommendations, Toy Consultation, Marketing (with consent)',
     'third-party-sharing': 'Only with Delivery Partners and Payment Processors',
-    
+
     // Security measures
     'encryption-standard': '256-bit SSL Encryption',
     'payment-security': 'PCI DSS Compliant',
     'data-storage': 'Secure Cloud Storage',
     'access-control': 'Role-Based Access Control',
-    
+
     // User rights
     'rights-access': 'Access Personal Data',
     'rights-correction': 'Correct Inaccurate Data',
     'rights-deletion': 'Request Data Deletion',
     'rights-opt-out': 'Opt-out of Marketing',
     'rights-portability': 'Data Portability',
-    
+
     // Children's privacy
     'children-privacy': 'COPPA Compliant',
     'age-restriction': '13+ with Parental Consent',
     'parental-consent': 'Required for Under 18',
-    
+
     // Cookie policy
     'cookie-types': 'Essential, Analytics, Marketing (optional)',
     'cookie-retention': 'Session and Persistent',
     'third-party-cookies': 'Google Analytics, Social Media',
-    
-    // Handicraft marketing
+
+    // Toy marketing
     'marketing-consent': 'Explicit Opt-in Required',
     'email-marketing': 'Opt-out Available',
-    'personalized-recommendations': 'Based on Purchase History and Style Preferences',
-    'handicraft-newsletters': 'Optional Subscription',
-    
-    // Craft specific privacy
-    'preference-data-optional': 'Fabric and Style Preferences (Optional)',
-    'product-preferences': 'Handicraft Product Preferences (Optional)',
-    'color-preferences': 'Color Preferences (Optional)',
-    'size-preferences': 'Size and Fit Preferences (Optional)',
-    'fabric-preferences': 'Fabric Type Preferences (Optional)',
+    'personalized-recommendations': 'Based on Purchase History and Toy Preferences',
+    'toy-newsletters': 'Optional Subscription',
+
+    // Toy specific privacy
+    'preference-data-optional': 'Age Group and Toy Preferences (Optional)',
+    'product-preferences': 'Toy Product Preferences (Optional)',
+    'anime-preferences': 'Anime Character Preferences (Optional)',
+    'character-preferences': 'Favorite Anime Character Preferences (Optional)',
+    'age-preferences': 'Age Group Preferences (Optional)',
+    'toy-category-preferences': 'Toy Category Preferences (Optional)',
     'product-feedback': 'Product Review and Feedback Data',
-    'craft-consultation': 'Consultation History (Optional)',
-    
-    // Batik specific
-    'batik-data': 'Batik Product Preferences, Color Preferences (Optional)',
-    'craft-concerns': 'Fabric Care, Size Preferences (Optional)',
-    
-    // Block print specific
-    'block-print-data': 'Block Print Style Preferences, Color Preferences (Optional)',
-    'color-range': 'Traditional to Modern Color Palettes',
-    
-    // Applique specific
-    'applique-data': 'Applique Design Preferences, Style Categories (Optional)',
-    'design-types': 'Traditional, Modern, Contemporary (Optional)',
-    
-    // Fabric care specific
-    'fabric-data': 'Fabric Type Preferences, Care Preferences (Optional)',
-    'fabric-types': 'Cotton, Handloom Cotton, Muslin, Khadi (Optional)',
-    
+    'toy-consultation': 'Consultation History (Optional)',
+
+    // Anime figure specific
+    'anime-figure-data': 'Anime Figure Preferences, Character Preferences (Optional)',
+    'anime-series-preferences': 'Naruto, One Piece, Dragon Ball, Demon Slayer, Jujutsu Kaisen, Attack on Titan, My Hero Academia, Chainsaw Man, Spy x Family, Bleach (Optional)',
+
+    // Superhero & western figures
+    'superhero-data': 'Marvel, DC, Spider-Man, Batman, Avengers, Iron Man, Captain America Preferences (Optional)',
+    'superhero-figure-preferences': 'Superhero Figure Style Preferences (Optional)',
+
+    // Building blocks & STEM
+    'building-blocks-data': 'Building Blocks Preferences, STEM Toy Preferences (Optional)',
+    'stem-preferences': 'STEM Learning Toy Preferences (Optional)',
+
+    // Dolls & soft toys
+    'dolls-data': 'Doll Preferences, Soft Toy Preferences (Optional)',
+    'plush-preferences': 'Plush Toy Preferences (Optional)',
+
+    // RC & vehicles
+    'rc-data': 'RC Car Preferences, Remote Control Toy Preferences (Optional)',
+    'vehicle-preferences': 'Toy Vehicle Preferences (Optional)',
+
+    // Baby & toddler toys
+    'baby-toys-data': 'Baby Toy Preferences, Toddler Toy Preferences (Optional)',
+    'age-appropriate-preferences': 'Age-Appropriate Toy Preferences (Optional)',
+
+    // Educational & learning
+    'educational-data': 'Educational Toy Preferences, Learning Toy Preferences (Optional)',
+    'learning-preferences': 'Learning Style Preferences (Optional)',
+
+    // Safety & quality
+    'product-safety-data': 'Toy Safety Certification Records, Non-Toxic Material Verification',
+    'quality-control': 'Quality Assurance Data',
+    'toy-safety': 'Toy Safety and Age-Appropriate Design Data',
+    'authenticity-records': '100% Original Anime Figures & Toys Verification Records',
+
     // Legal compliance
     'compliance-standard': 'Bangladesh Data Protection Act',
     'international-compliance': 'GDPR, CCPA',
     'data-breach-notification': '72 Hours',
     'dispute-resolution': 'Customer Support + Regulatory',
-    
-    // Product safety
-    'product-safety-data': 'Safety Certification Records',
-    'quality-control': 'Quality Assurance Data',
-    'craft-safety': 'Fabric Safety and Care Data',
-    'handmade-quality': 'Handmade Quality Assurance Records',
-    
-    // Craft categories & techniques
-    'craft-techniques': 'Hand Block Print, Batik Print, Applique Work, Hand Embroidery',
-    'fabric-types': 'Cotton, Handloom Cotton, Soft Cotton, Muslin, Khadi',
-    'product-categories': 'Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, Dupatta, Deshi Collection',
-    'origin': 'Jashore, Khulna, Bangladesh',
-    
+
+    // Product categories & types
+    'product-categories': 'Anime Action Figures, Collectible Figurines, Superhero Action Figures, Dolls, Soft Toys, Building Blocks, RC Cars, Puzzles, Board Games, Baby Toys, Educational Toys, Outdoor Toys',
+    'product-types': 'Anime Action Figures, Collectible Figurines, Superhero Action Figures, Dolls, Building Blocks, RC Cars, Puzzles, Board Games, Baby Toys, Educational Toys',
+    'age-groups': '0-2 Years, 3-5 Years, 6-8 Years, 9-12 Years, 13+ Collectors',
+    'material-types': 'Non-Toxic Plastic, ABS, PVC, Soft Plush, Wood, Fabric',
+    'origin': 'Imported & Local, Bangladesh',
+
     // Ethical privacy
-    'ethical-data': 'Handmade Preferences, Artisan Support Preferences (Optional)',
-    'preference-types': 'Traditional Craft Preferences, Color Preferences (Optional)',
+    'ethical-data': 'Authentic Product Preferences, Safe Toy Preferences (Optional)',
     'eco-friendly-preferences': 'Eco-Friendly Packaging Preferences (Optional)',
+    'safe-play-preferences': 'Safe Play and Age-Appropriate Toy Preferences (Optional)',
   },
 };
 
 // Generate JSON-LD structured data for Privacy page
 export const generateJsonLd = () => {
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com';
-  
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd';
+
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     '@id': `${BASE_URL}/privacy`,
-    name: "Privacy Policy - Nishita's Creation",
-    description: "Read Nishita's Creation's privacy policy to understand how we collect, use, and protect your personal information.",
+    name: "Privacy Policy - ToyMart Bangladesh",
+    description: "Read ToyMart's privacy policy to understand how we collect, use, and protect your personal information.",
     url: `${BASE_URL}/privacy`,
     inLanguage: 'en',
     breadcrumb: {
@@ -294,25 +348,29 @@ export const generateJsonLd = () => {
     },
     mainEntity: {
       '@type': 'PrivacyPolicy',
-      name: "Nishita's Creation Privacy Policy",
-      description: "This privacy policy explains how Nishita's Creation collects, uses, and protects your personal information.",
+      name: "ToyMart Privacy Policy",
+      description: "This privacy policy explains how ToyMart collects, uses, and protects your personal information.",
       datePublished: '2024-01-01',
       dateModified: '2024-01-01',
       jurisdiction: 'Bangladesh',
       appliesTo: {
         '@type': 'Organization',
-        name: "Nishita's Creation Bangladesh",
+        name: "ToyMart Bangladesh",
+        url: BASE_URL,
+        logo: 'https://toymart.com.bd/logo.png',
+        email: 'support@toymart.com.bd',
+        telephone: '+8801747708644',
       },
       privacyPolicy: {
         '@type': 'CreativeWork',
-        name: "Nishita's Creation Privacy Policy",
-        text: "Nishita's Creation is committed to protecting your privacy. We collect personal information to process orders, provide craft consultation, and improve your shopping experience.",
+        name: "ToyMart Privacy Policy",
+        text: "ToyMart is committed to protecting your privacy. We collect personal information to process orders, provide toy consultation, ensure age-appropriate recommendations, and improve your shopping experience.",
       },
       dataCollection: {
         '@type': 'DataCollection',
-        dataType: ['Personal Information', 'Purchase History', 'Product Preferences', 'Fabric Preferences', 'Color Preferences', 'Style Preferences'],
+        dataType: ['Personal Information', 'Purchase History', 'Product Preferences', 'Age Group Preferences', 'Anime Character Preferences', 'Toy Category Preferences'],
         method: 'User Provided, Automatic Collection',
-        usage: 'Order Processing, Craft Consultation, Customer Service, Product Recommendations, Marketing (with consent)'
+        usage: 'Order Processing, Toy Consultation, Customer Service, Product Recommendations, Marketing (with consent)'
       },
       dataSecurity: {
         '@type': 'DataSecurity',
@@ -327,21 +385,24 @@ export const generateJsonLd = () => {
         '@type': 'ItemList',
         name: 'Product Categories Covered',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Batik' },
-          { '@type': 'ListItem', position: 2, name: 'Block Print' },
-          { '@type': 'ListItem', position: 3, name: 'Applique' },
-          { '@type': 'ListItem', position: 4, name: 'Saree' },
-          { '@type': 'ListItem', position: 5, name: 'Three Piece' },
-          { '@type': 'ListItem', position: 6, name: 'Panjabi' },
-          { '@type': 'ListItem', position: 7, name: 'Kurti' },
-          { '@type': 'ListItem', position: 8, name: 'Bedsheet' },
+          { '@type': 'ListItem', position: 1, name: 'Anime Action Figures' },
+          { '@type': 'ListItem', position: 2, name: 'Collectible Figurines' },
+          { '@type': 'ListItem', position: 3, name: 'Superhero Action Figures' },
+          { '@type': 'ListItem', position: 4, name: 'Dolls & Soft Toys' },
+          { '@type': 'ListItem', position: 5, name: 'Building Blocks & STEM' },
+          { '@type': 'ListItem', position: 6, name: 'RC Cars & Remote Control Toys' },
+          { '@type': 'ListItem', position: 7, name: 'Board Games & Puzzles' },
+          { '@type': 'ListItem', position: 8, name: 'Baby & Toddler Toys' },
+          { '@type': 'ListItem', position: 9, name: 'Educational & Learning Toys' },
+          { '@type': 'ListItem', position: 10, name: 'Outdoor & Sports Toys' },
         ]
       }
     },
     copyrightYear: new Date().getFullYear(),
     copyrightHolder: {
       '@type': 'Organization',
-      name: "Nishita's Creation Bangladesh",
+      name: "ToyMart Bangladesh",
+      url: BASE_URL,
     }
   };
 };
@@ -350,7 +411,7 @@ export const generateJsonLd = () => {
 export default function PrivacyPage() {
   // Generate JSON-LD
   const jsonLd = generateJsonLd();
-  
+
   return (
     <>
       {/* JSON-LD Structured Data */}

@@ -6,64 +6,94 @@ import ThankYouClient from './ThankYouClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component - Nishita's Creation themed
+// Loading fallback component - ToyMart themed
 function ThankYouLoading() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-[#f7f4ef] pt-20 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-[#29362f] border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-screen bg-[#FFFAF2] pt-20 flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-[#3279B7] border-t-transparent rounded-full animate-spin"></div>
       </div>
       <Footer />
     </>
   );
 }
 
-// Nishita's Creation - Thank You Page SEO Metadata
+// ToyMart - Thank You Page SEO Metadata
 export const metadata = {
-  title: "Thank You | Order Placed - Nishita's Creation",
-  description: "Thank you for your order at Nishita's Creation. Your authentic Batik, Block Print & Applique products are being prepared with care. We'll contact you shortly to confirm delivery.",
+  title: "Thank You | Order Placed - ToyMart Bangladesh",
+  description: "Thank you for your order at ToyMart. Your anime action figures, collectible figurines & educational toys are being prepared with care. We'll contact you shortly to confirm delivery.",
   keywords: [
     // Order confirmation
-    "thank you nishitas creation",
-    "order confirmed handicraft bd",
-    "batik order confirmation",
-    "block print order success",
-    "handicraft order placed",
-    "deshi products order confirmed",
-    
+    "thank you toy mart",
+    "order confirmed toy store bd",
+    "anime figure order confirmation",
+    "toy order success",
+    "toy order placed",
+    "anime figure order confirmed",
+    "collectible figure order confirmed",
+
     // Post-purchase
-    "order success batik bd",
-    "thank you handicraft order",
-    "order confirmation block print",
-    "handicraft purchase confirmed",
-    "deshi order success bangladesh",
-    
+    "order success anime figure bd",
+    "thank you toy order",
+    "order confirmation collectible figurine",
+    "toy purchase confirmed",
+    "anime figure order success bangladesh",
+    "toymart order confirmed",
+
     // Delivery & tracking
-    "batik order tracking bd",
-    "handicraft delivery confirmation",
-    "block print order status",
-    "deshi products delivery bd",
-    "handicraft shipment tracking",
-    
+    "anime figure order tracking bd",
+    "toy delivery confirmation",
+    "collectible figurine order status",
+    "toy products delivery bd",
+    "toy shipment tracking",
+    "track my toy order",
+    "anime figure shipment tracking",
+
     // Customer support
-    "nishitas creation support",
-    "handicraft order help",
-    "batik order inquiry",
-    "block print customer care",
-    "handicraft order assistance"
+    "toymart support",
+    "toy order help",
+    "anime figure order inquiry",
+    "toy customer care",
+    "toy order assistance",
+    "toymart order support",
+
+    // Product specific
+    "anime action figure order confirmed",
+    "doll order confirmation",
+    "building blocks order success",
+    "rc car order placed",
+    "educational toy order confirmed",
+    "baby toy order success",
+    "board game order confirmation",
+    "puzzle order success bangladesh",
+
+    // Payment & delivery methods
+    "cash on delivery order confirmed",
+    "bkash order confirmation toys",
+    "nagad toy order confirmed",
+    "cod anime figure order",
+    "free delivery toy order",
+    "nationwide toy delivery bangladesh",
+
+    // Occasion
+    "birthday gift order confirmed",
+    "eid toy order confirmed",
+    "children day gift order",
+    "anime gift order confirmation",
+    "party toy order success",
   ],
   openGraph: {
-    title: "Thank You - Order Confirmed | Nishita's Creation Bangladesh",
-    description: "Thank you for your order! Your authentic Batik, Block Print & Applique products from Nishita's Creation are being prepared with care. We'll contact you soon.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com') + '/thank-you',
-    siteName: "Nishita's Creation",
+    title: "Thank You - Order Confirmed | ToyMart Bangladesh",
+    description: "Thank you for your order! Your anime action figures, collectible figurines & educational toys from ToyMart are being prepared with care. We'll contact you soon.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/thank-you',
+    siteName: "ToyMart",
     images: [
       {
-        url: '/thank-you-og-nishitas-creation.jpg',
+        url: '/thank-you-og-toymart.jpg',
         width: 1200,
         height: 630,
-        alt: "Thank You - Order Confirmed | Nishita's Creation Handicraft Products Bangladesh",
+        alt: "Thank You - Order Confirmed | ToyMart Anime Figures & Toys Bangladesh",
       },
     ],
     type: 'website',
@@ -72,11 +102,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@NishitasCreation',
-    creator: '@NishitasCreation',
-    title: "Thank You | Order Confirmed - Nishita's Creation",
-    description: "Your order has been confirmed. Thank you for shopping authentic Batik, Block Print & Applique products from Nishita's Creation.",
-    images: ['/thank-you-twitter-nishitas-creation.jpg'],
+    site: '@ToyMartBD',
+    creator: '@ToyMartBD',
+    title: "Thank You | Order Confirmed - ToyMart Bangladesh",
+    description: "Your order has been confirmed. Thank you for shopping anime action figures, collectible figurines & educational toys from ToyMart.",
+    images: ['/thank-you-twitter-toymart.jpg'],
   },
   alternates: {
     canonical: '/thank-you',
@@ -95,12 +125,20 @@ export const metadata = {
   },
   // Additional metadata
   other: {
-    'application-name': "Nishita's Creation Thank You",
-    'msapplication-TileColor': '#29362f',
-    'theme-color': '#29362f',
+    'application-name': "ToyMart Thank You",
+    'msapplication-TileColor': '#3279B7',
+    'theme-color': '#3279B7',
     'page-type': 'order-confirmation',
     'page-purpose': 'thank-you',
     'no-index': 'true',
+    'customer-support-phone': '+8801747708644',
+    'customer-support-email': 'support@toymart.com.bd',
+    'support-hours': '10:00 AM - 10:00 PM (Everyday)',
+    'payment-methods': 'Cash on Delivery, bKash, Nagad, Rocket, Credit Card',
+    'delivery-time': '1-3 Business Days',
+    'free-delivery': 'Orders over 3000 BDT',
+    'authenticity-guarantee': '100% Original Anime Figures & Toys Guaranteed',
+    'return-policy': '7 Days Return Policy',
   },
 };
 

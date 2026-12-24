@@ -6,16 +6,16 @@ import ContactClient from './ContactClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for Contact page - Nishita's Creation themed
+// Loading fallback component for Contact page - ToyMart themed
 function ContactLoading() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-[#f7f4ef] via-[#A8B8A0]/20 to-[#29362f]/10 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFFAF2] to-[#D4EDEE] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto bg-[#29362f]/15 rounded-full animate-pulse mb-4"></div>
-          <div className="h-6 w-48 bg-[#29362f]/20 rounded mx-auto animate-pulse"></div>
-          <div className="h-4 w-64 bg-[#5a6660]/20 rounded mx-auto mt-3 animate-pulse"></div>
+          <div className="w-16 h-16 mx-auto bg-[#3279B7]/20 rounded-full animate-pulse mb-4"></div>
+          <div className="h-6 w-48 bg-[#3279B7]/20 rounded mx-auto animate-pulse"></div>
+          <div className="h-4 w-64 bg-[#3279B7]/20 rounded mx-auto mt-3 animate-pulse"></div>
         </div>
       </div>
       <Footer />
@@ -23,121 +23,139 @@ function ContactLoading() {
   );
 }
 
-// Nishita's Creation - Contact Us Page SEO Metadata
+// ToyMart - Contact Us Page SEO Metadata
 export const metadata = {
-  title: "Contact Us | Get in Touch with Nishita's Creation",
-  description: "Contact Nishita's Creation customer support for questions about Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, orders, delivery, or product authenticity. Call, email, or visit us in Jashore. We're here to help!",
+  title: "Contact Us | Get in Touch with ToyMart Bangladesh",
+  description: "Contact ToyMart customer support for questions about anime action figures, collectible figurines, dolls, building blocks, RC cars, educational toys, orders, delivery, or product authenticity. Call, email, or visit us in Dhaka. We're here to help!",
   keywords: [
     // Contact specific
-    "contact nishitas creation",
-    "batik store customer care bd",
-    "block print support bangladesh",
-    "nishitas creation helpline",
-    "customer service handicraft bd",
-    
+    "contact toy mart",
+    "toymart customer care bd",
+    "anime figure support bangladesh",
+    "toymart helpline",
+    "customer service toy store bd",
+    "toy shop contact dhaka",
+    "anime figure shop contact bangladesh",
+
     // Contact methods
-    "batik shop phone number",
-    "nishitas creation email address",
-    "handicraft store location jashore",
-    "customer care number nishitas creation",
-    "batik support bd",
-    "deshi products helpline",
-    
+    "toymart phone number",
+    "toymart email address",
+    "toy store location dhaka",
+    "customer care number toy mart",
+    "anime figure support bd",
+    "toys helpline bangladesh",
+    "toymart whatsapp number",
+
     // Support inquiries
-    "batik order help",
-    "block print delivery support bangladesh",
-    "applique return contact",
-    "product inquiry nishitas creation",
-    "quality guarantee support handicraft",
-    "traditional crafts help",
-    "saree product support bd",
-    
+    "anime figure order help",
+    "toy delivery support bangladesh",
+    "action figure return contact",
+    "product inquiry toy mart",
+    "authenticity check anime figure",
+    "toy quality guarantee support",
+    "building blocks help bangladesh",
+    "doll product support bd",
+    "rc car support bangladesh",
+    "educational toy inquiry bd",
+
     // Business inquiries
-    "handicraft business contact",
-    "batik wholesale inquiry",
-    "block print supplier bangladesh",
-    "partnership handicraft bd",
-    "brand collaboration crafts",
-    
+    "toy business contact bangladesh",
+    "anime figure wholesale inquiry",
+    "toy supplier bangladesh",
+    "partnership toy store bd",
+    "brand collaboration toys bangladesh",
+    "bulk toy order bd",
+    "anime figure distributor bangladesh",
+
     // Social media
-    "nishitas creation facebook",
-    "nishitas creation instagram",
-    "handicraft store social media",
-    "batik store youtube",
-    "deshi store tiktok",
-    "nishitas creation pinterest",
-    
+    "toymart facebook",
+    "toymart instagram",
+    "toy store social media bangladesh",
+    "anime figure store youtube",
+    "toymart tiktok",
+    "toymart pinterest",
+    "toymart twitter",
+
     // Location
-    "handicraft store jashore address",
-    "batik shop jashore",
-    "nishitas creation office location",
-    "batik store near me jashore",
-    "deshi showroom jashore",
-    
-    // Craft specific
-    "batik consultation bd",
-    "block print advice bangladesh",
-    "applique help jashore",
-    "handicraft support bd",
-    "deshi product expert inquiry",
-    "batik consultation jashore",
-    
+    "toy store dhaka address",
+    "anime figure shop dhaka",
+    "toymart office location",
+    "toy shop near me dhaka",
+    "anime store showroom dhaka",
+    "toymart bangladesh address",
+
+    // Product specific
+    "anime figure consultation bd",
+    "action figure advice bangladesh",
+    "collectible help dhaka",
+    "toy expert support bd",
+    "anime product expert inquiry",
+    "toy consultation bangladesh",
+    "building blocks consultation bd",
+    "rc car advice bangladesh",
+
     // Customer service
-    "handicraft product support",
-    "batik helpline bd",
-    "deshi customer care",
-    "nishitas creation assistance",
-    "craft expert help",
-    "handicraft support team",
-    
+    "anime figure product support",
+    "toymart helpline bd",
+    "toys customer care bangladesh",
+    "toymart assistance",
+    "toy expert help",
+    "anime figure support team",
+    "toy support bangladesh",
+
     // Quality & Authenticity
-    "authentic handicraft products bd",
-    "batik authenticity check",
-    "genuine deshi warranty bd",
-    "handicraft quality guarantee",
-    "nishitas creation authenticity support",
-    "handicraft return policy",
-    "batik product exchange",
-    
+    "authentic anime figures bangladesh",
+    "anime figure authenticity check",
+    "genuine toy warranty bd",
+    "toy quality guarantee",
+    "toymart authenticity support",
+    "toy return policy bangladesh",
+    "anime figure product exchange",
+    "100% original anime figures",
+
     // Product categories
-    "batik support bangladesh",
-    "block print service jashore",
-    "applique help bd",
-    "saree support bangladesh",
-    "three piece service",
-    "panjabi help",
-    "kurti support bd",
-    "bedsheet products inquiry",
-    
+    "anime action figure support bangladesh",
+    "collectible figurine service dhaka",
+    "superhero toy help bd",
+    "doll support bangladesh",
+    "building blocks service",
+    "rc car help bangladesh",
+    "baby toy support bd",
+    "educational toy inquiry",
+    "board game support bangladesh",
+    "puzzle help bangladesh",
+
     // Expert advice
-    "batik care advice bd",
-    "block print tips bangladesh",
-    "applique selection help",
-    "handicraft consultation jashore",
-    "fabric care support bd",
-    "craft expert guidance",
-    "handicraft recommendation",
-    
+    "anime figure care advice bd",
+    "collectible tips bangladesh",
+    "toy selection help",
+    "toy consultation dhaka",
+    "toy care support bd",
+    "toy expert guidance",
+    "anime figure recommendation",
+    "age appropriate toy advice",
+
     // Order & Delivery
-    "batik order status bd",
-    "block print delivery check",
-    "handicraft shipment tracking",
-    "deshi order support bangladesh",
-    "cod handicraft order help",
+    "anime figure order status bd",
+    "toy delivery check bangladesh",
+    "toy shipment tracking",
+    "toy order support bangladesh",
+    "cod toy order help",
     "bkash payment support bd",
-    "nagad deshi order help"
+    "nagad toy order help",
+    "cash on delivery toys bangladesh",
   ],
   openGraph: {
-    title: "Contact Nishita's Creation - We're Here to Help | Batik, Block Print & Deshi Products Bangladesh",
-    description: "Need help with your handicraft order? Have questions about Batik, Block Print, Applique, or product authenticity? Contact our friendly craft experts via phone, email, or visit our Jashore store.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com') + '/contact',
-    siteName: "Nishita's Creation",
+    title: "Contact ToyMart - We're Here to Help | Anime Action Figures, Toys & Educational Games Bangladesh",
+    description: "Need help with your toy order? Have questions about anime action figures, collectible figurines, dolls, building blocks, or product authenticity? Contact our friendly toy experts via phone, email, or visit our Dhaka store.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/contact',
+    siteName: "ToyMart",
     images: [
       {
-        url: '/contact-og-nishitas-creation.jpg',
+        url: '/contact-og-toymart.jpg',
         width: 1200,
         height: 630,
-        alt: "Contact Nishita's Creation - Customer Support for Batik, Block Print & Applique Products",
+        alt: "Contact ToyMart - Customer Support for Anime Action Figures, Toys & Educational Games",
       },
     ],
     type: 'website',
@@ -146,11 +164,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@NishitasCreation',
-    creator: '@NishitasCreation',
-    title: "Contact Nishita's Creation | Customer Support",
-    description: "Questions about Batik, Block Print, Applique, or orders? Contact our friendly craft experts. Call, email, or visit us in Jashore.",
-    images: ['/contact-twitter-nishitas-creation.jpg'],
+    site: '@ToyMartBD',
+    creator: '@ToyMartBD',
+    title: "Contact ToyMart | Customer Support",
+    description: "Questions about anime action figures, toys, or orders? Contact our friendly toy experts. Call, email, or visit us in Dhaka.",
+    images: ['/contact-twitter-toymart.jpg'],
   },
   alternates: {
     canonical: '/contact',
@@ -172,54 +190,53 @@ export const metadata = {
   },
   // Contact page specific metadata
   other: {
-    'application-name': "Nishita's Creation Contact",
-    'msapplication-TileColor': '#29362f',
-    'theme-color': '#29362f',
+    'application-name': "ToyMart Contact",
+    'msapplication-TileColor': '#3279B7',
+    'theme-color': '#3279B7',
     'page-type': 'contact-us',
-    'contact-email': 'support@nishitascreation.com',
-    'contact-phone': '+8801234567890',
-    'business-hours': 'Mon-Sat 10AM-10PM, Sun 10AM-6PM',
-    'address-locality': 'Jashore',
-    'address-region': 'Khulna',
+    'contact-email': 'support@toymart.com.bd',
+    'contact-phone': '+8801747708644',
+    'business-hours': 'Mon-Sun 10AM-10PM',
+    'address-locality': 'Dhaka',
+    'address-region': 'Dhaka',
     'address-country': 'BD',
-    'product-categories': 'Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, Dupatta, Deshi Collection',
-    'authenticity': '100% Original Handmade Products',
-    'craft-consultation': 'Available via Chat & Phone',
-    'customer-care-type': 'Craft Experts Support',
-    'quality-guarantee': '100% Original Handmade Products Guaranteed',
-    'service-available': 'Product Support, Authenticity Check, Product Exchange, Craft Consultation, Fabric Care Advice',
-    'craft-techniques': 'Hand Block Print, Batik Print, Applique Work, Hand Embroidery',
-    'fabric-types': 'Cotton, Handloom Cotton, Soft Cotton, Muslin, Khadi',
-    'origin': 'Jashore, Khulna, Bangladesh',
-    'artisan-info': 'Made by skilled local artisans in our own factory',
-    'care-instructions': 'Hand Wash Recommended, Do Not Bleach, Dry in Shade',
-    'color-options': 'Traditional, Natural, Earthy, Vibrant, Pastel Tones',
-    'occasion': 'Daily Wear, Eid, Puja, Wedding, Casual, Party, Office',
+    'product-categories': 'Anime Action Figures, Collectible Figurines, Superhero Action Figures, Dolls, Soft Toys, Building Blocks, RC Cars, Puzzles, Board Games, Baby Toys, Educational Toys, Outdoor Toys',
+    'authenticity': '100% Original Anime Figures & Toys Guaranteed',
+    'toy-consultation': 'Available via Chat & Phone',
+    'customer-care-type': 'Toy Experts Support',
+    'quality-guarantee': '100% Original Anime Figures & Toys Guaranteed',
+    'service-available': 'Product Support, Authenticity Check, Product Exchange, Toy Consultation, Age-Appropriate Toy Advice',
+    'product-types': 'Anime Action Figures, Collectible Figurines, Superhero Action Figures, Dolls, Building Blocks, RC Cars, Puzzles, Board Games, Baby Toys, Educational Toys',
+    'age-groups': '0-2 Years, 3-5 Years, 6-8 Years, 9-12 Years, 13+ Collectors',
+    'material-types': 'Non-Toxic Plastic, ABS, PVC, Soft Plush, Wood, Fabric',
+    'origin': 'Imported & Local, Bangladesh',
+    'care-instructions': 'Wipe Clean, Keep Away from Water, Adult Supervision Recommended',
+    'color-options': 'Vibrant, Pastel, Multicolor, Assorted',
+    'occasion': 'Birthday, Eid, Puja, Children\'s Day, New Year, Party, Gift',
     'return-policy': '7 Days Return Policy',
-    'free-delivery': 'Free delivery over 3000 BDT',
+    'free-delivery': 'Free Delivery over 3000 BDT',
     'payment-methods': 'Cash on Delivery, bKash, Nagad, Rocket, Credit Card',
-    'size-options': 'Free Size, Unstitched, Custom Fit Available',
-    'special-features': 'Own Factory, Skilled Artisans, Traditional Craft, Handmade, Authentic Deshi Products',
-    'craft-benefits': 'Authentic, Handmade, Traditional, Skin-Friendly, Breathable Fabrics',
+    'special-features': 'Authentic Anime Figures, Collectible Figurines, Educational Toys, Safe Materials, Kid-Friendly Design',
+    'warranty': '100% Original Anime Figures & Toys Guaranteed',
   },
 };
 
 // Generate JSON-LD structured data
 export const generateJsonLd = () => {
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://nishitascreation.com';
-  
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd';
+
   return {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     '@id': `${BASE_URL}/contact`,
-    name: "Contact Nishita's Creation - Customer Support",
-    description: "Contact Nishita's Creation customer support for questions about Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, orders, delivery, or product authenticity.",
+    name: "Contact ToyMart - Customer Support",
+    description: "Contact ToyMart customer support for questions about anime action figures, collectible figurines, dolls, building blocks, RC cars, educational toys, orders, delivery, or product authenticity.",
     url: `${BASE_URL}/contact`,
     inLanguage: 'en',
     about: {
       '@type': 'Thing',
-      name: 'Handicraft & Deshi Products Customer Support',
-      description: 'Support for Batik, Block Print, Applique, Saree, Three Piece, Panjabi, Kurti, Bedsheet, and traditional Bangladeshi crafts'
+      name: 'Anime Action Figures, Toys & Educational Products Customer Support',
+      description: 'Support for anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys, and educational toys in Bangladesh'
     },
     breadcrumb: {
       '@type': 'BreadcrumbList',
@@ -240,21 +257,22 @@ export const generateJsonLd = () => {
     },
     mainEntity: {
       '@type': 'Organization',
-      name: "Nishita's Creation Bangladesh",
+      name: "ToyMart Bangladesh",
       url: BASE_URL,
-      email: 'support@nishitascreation.com',
-      telephone: '+8801234567890',
+      logo: 'https://toymart.com.bd/logo.png',
+      email: 'support@toymart.com.bd',
+      telephone: '+8801747708644',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Jashore Sadar',
-        addressLocality: 'Jashore',
-        addressRegion: 'Khulna',
-        postalCode: '7400',
+        streetAddress: 'Dhaka',
+        addressLocality: 'Dhaka',
+        addressRegion: 'Dhaka',
+        postalCode: '1200',
         addressCountry: 'BD'
       },
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: '+8801234567890',
+        telephone: '+8801747708644',
         contactType: 'customer service',
         availableLanguage: ['English', 'Bengali'],
         hoursAvailable: {
@@ -265,14 +283,13 @@ export const generateJsonLd = () => {
         }
       },
       sameAs: [
-        'https://facebook.com/nishitascreationbd',
-        'https://instagram.com/nishitascreation.bd',
-        'https://twitter.com/NishitasCreation',
-        'https://pinterest.com/nishitascreationbd',
-        'https://youtube.com/nishitascreationbd',
-        'https://tiktok.com/@nishitascreationbd'
+        'https://facebook.com/toymartbd',
+        'https://instagram.com/toymart.bd',
+        'https://twitter.com/ToyMartBD',
+        'https://pinterest.com/toymartbd',
+        'https://youtube.com/toymartbd'
       ],
-      openingHours: ['Mo-Sa 10:00-22:00', 'Su 10:00-18:00']
+      openingHours: ['Mo-Su 10:00-22:00']
     }
   };
 };
@@ -281,7 +298,7 @@ export const generateJsonLd = () => {
 export default function ContactPage() {
   // Generate JSON-LD
   const jsonLd = generateJsonLd();
-  
+
   return (
     <>
       {/* JSON-LD Structured Data */}
