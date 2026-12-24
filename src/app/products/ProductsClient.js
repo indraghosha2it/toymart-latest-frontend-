@@ -3572,7 +3572,7 @@ const ProductGridCard = ({
 
       {/* Image section */}
       <Link href={`/product/${productSlug}`}>
-        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[#f9f6ef]">
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-sm bg-[#f9f6ef]">
           <Image
             src={getCurrentImage()}
             alt={productName}

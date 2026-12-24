@@ -1117,570 +1117,7 @@ const AddOnsSection = ({ addOns, onAddToCart }) => {
 };
 
 
-// ========== RELATED PRODUCT CARD ==========
-// const RelatedProductCard = ({ product, router, isInCart: propIsInCart, onViewInCart }) => {
-//   const [activeIndex, setActiveIndex] = useState(0);
-//   const [isHovered, setIsHovered] = useState(false);
-//   const [cartStatusLoading, setCartStatusLoading] = useState(false);
-//   const [isMobile, setIsMobile] = useState(false);
-//   const [isInCart, setIsInCart] = useState(propIsInCart || false);
-//   const [imageErrors, setImageErrors] = useState({});
-//   const [hasUserNavigated, setHasUserNavigated] = useState(false);
-//   const [isLiked, setIsLiked] = useState(false);
-//   const [likedLoading, setLikedLoading] = useState(false);
 
-//   const productId = product?._id || product?.id || 'unknown';
-//   const productName = product?.productName || product?.name || 'Product';
-//   const productSlug = product?.slug || productId;
-//   const regularPrice = Number(product?.regularPrice || product?.price || 0);
-//   const discountPrice = Number(product?.discountPrice || 0);
-//   const stockQuantity = Number(product?.stockQuantity || 0);
-
-//   let productImages = [];
-//   if (product?.images && Array.isArray(product.images)) {
-//     productImages = product.images
-//       .map((img) => {
-//         if (typeof img === 'string') return img;
-//         if (img?.url) return img.url;
-//         return null;
-//       })
-//       .filter(Boolean);
-//   }
-//   if (productImages.length === 0 && product?.image) {
-//     productImages = [
-//       typeof product.image === 'string' ? product.image : product.image?.url || '',
-//     ].filter(Boolean);
-//   }
-//   if (productImages.length === 0) {
-//     productImages = ['/placeholder-product.jpg'];
-//   }
-
-//   const hasHoverImage = productImages.length > 1;
-//   const hasMultipleImages = productImages.length > 1;
-//   const discountPercent = calculateDiscountPercentage(regularPrice, discountPrice);
-//   const currentPrice =
-//     discountPrice > 0 && discountPrice < regularPrice ? discountPrice : regularPrice;
-//   const originalPrice = regularPrice;
-
-//   const isLowStock =
-//     product?.stockAlertQuantity > 0 && stockQuantity <= product.stockAlertQuantity;
-//   const isOutOfStock = stockQuantity <= 0;
-
-//   const rating = product?.rating ? Number(product.rating) : 4.7;
-//   const reviewCount =
-//     product?.reviewStats?.totalReviews || product?.reviews?.length || 0;
-//   const fullStars = Math.floor(rating);
-//   const hasHalfStar = rating - fullStars >= 0.5;
-
-//   // Mobile detection
-//   useEffect(() => {
-//     const checkMobile = () => setIsMobile(window.innerWidth < 768);
-//     checkMobile();
-//     window.addEventListener('resize', checkMobile);
-//     return () => window.removeEventListener('resize', checkMobile);
-//   }, []);
-
-//   useEffect(() => {
-//     setIsInCart(propIsInCart || false);
-//   }, [propIsInCart]);
-
-//   useEffect(() => {
-//     if (!isHovered) {
-//       setHasUserNavigated(false);
-//       setActiveIndex(0);
-//     }
-//   }, [isHovered]);
-
-//   // Wishlist — fetch current state from API
-//   useEffect(() => {
-//     const fetchWishlistState = async () => {
-//       if (!productId || productId === 'unknown') return;
-
-//       try {
-//         const token = localStorage.getItem('token');
-//         const sessionId = localStorage.getItem('wishlistSessionId');
-
-//         if (!token && !sessionId) return;
-
-//         const headers = {};
-//         if (token) headers['Authorization'] = `Bearer ${token}`;
-//         else headers['x-session-id'] = sessionId;
-
-//         const res = await fetch(
-//           `http://localhost:5000/api/wishlist/check/${productId}`,
-//           { headers }
-//         );
-//         const data = await res.json();
-//         if (data.success) setIsLiked(data.data.inWishlist);
-//       } catch (err) {
-//         console.error('Wishlist check error:', err);
-//       }
-//     };
-
-//     fetchWishlistState();
-//   }, [productId]);
-
-//   const handleToggleLike = async (e) => {
-//     e.preventDefault();
-//     e.stopPropagation();
-
-//     if (likedLoading) return;
-//     setLikedLoading(true);
-
-//     try {
-//       const token = localStorage.getItem('token');
-//       let sessionId = localStorage.getItem('wishlistSessionId');
-
-//       if (!token && !sessionId) {
-//         sessionId = `wish_session_${Date.now()}_${Math.random()
-//           .toString(36)
-//           .substr(2, 9)}`;
-//         localStorage.setItem('wishlistSessionId', sessionId);
-//       }
-
-//       const headers = { 'Content-Type': 'application/json' };
-//       if (token) {
-//         headers['Authorization'] = `Bearer ${token}`;
-//       } else {
-//         headers['x-session-id'] = sessionId;
-//       }
-
-//       const response = await fetch('http://localhost:5000/api/wishlist', {
-//         method: 'POST',
-//         headers,
-//         body: JSON.stringify({ productId }),
-//       });
-
-//       const data = await response.json();
-
-//       if (data.success) {
-//         if (data.sessionId && !token) {
-//           localStorage.setItem('wishlistSessionId', data.sessionId);
-//         }
-
-//         const nowLiked = data.isInWishlist;
-//         setIsLiked(nowLiked);
-
-//         toast.success(nowLiked ? 'Added to wishlist' : 'Removed from wishlist');
-//         window.dispatchEvent(new Event('wishlist-update'));
-//       } else {
-//         toast.error(data.error || 'Failed to update wishlist');
-//       }
-//     } catch (error) {
-//       console.error('Wishlist toggle error:', error);
-//       toast.error('Network error. Please try again.');
-//     } finally {
-//       setLikedLoading(false);
-//     }
-//   };
-
-//   const nextImage = (e) => {
-//     if (e) {
-//       e.preventDefault();
-//       e.stopPropagation();
-//     }
-//     if (hasMultipleImages) {
-//       setActiveIndex((prev) => (prev + 1) % productImages.length);
-//       setHasUserNavigated(true);
-//     }
-//   };
-
-//   const prevImage = (e) => {
-//     if (e) {
-//       e.preventDefault();
-//       e.stopPropagation();
-//     }
-//     if (hasMultipleImages) {
-//       setActiveIndex(
-//         (prev) => (prev - 1 + productImages.length) % productImages.length
-//       );
-//       setHasUserNavigated(true);
-//     }
-//   };
-
-//   const goToImage = (e, index) => {
-//     if (e) {
-//       e.preventDefault();
-//       e.stopPropagation();
-//     }
-//     setActiveIndex(index);
-//     setHasUserNavigated(true);
-//   };
-
-//   const handleImageError = (index) => {
-//     setImageErrors((prev) => ({ ...prev, [index]: true }));
-//   };
-
-//   const getCurrentImage = () => {
-//     if (isHovered && hasHoverImage && !isMobile && !hasUserNavigated) {
-//       const hoverIndex = 1;
-//       const image = productImages[hoverIndex] || productImages[0];
-//       if (imageErrors[hoverIndex]) {
-//         return productImages[0] || '/placeholder-product.jpg';
-//       }
-//       return image;
-//     }
-
-//     const image = productImages[activeIndex] || productImages[0];
-//     if (imageErrors[activeIndex]) {
-//       return '/placeholder-product.jpg';
-//     }
-//     return image;
-//   };
-
-//   const handleMouseLeave = () => {
-//     setIsHovered(false);
-//     setHasUserNavigated(false);
-//     setActiveIndex(0);
-//   };
-
-//   const handleAddToCart = async (e) => {
-//     e.preventDefault();
-//     e.stopPropagation();
-
-//     if (isInCart) {
-//       if (onViewInCart) onViewInCart();
-//       return;
-//     }
-
-//     if (isOutOfStock) {
-//       toast.error('Product is out of stock!');
-//       return;
-//     }
-
-//     setCartStatusLoading(true);
-//     const toastId = toast.loading('Adding to cart...');
-
-//     try {
-//       const token = localStorage.getItem('token');
-//       let sessionId = localStorage.getItem('cartSessionId');
-
-//       const headers = { 'Content-Type': 'application/json' };
-
-//       if (!token && !sessionId) {
-//         sessionId = `guest_${Date.now()}_${Math.random()
-//           .toString(36)
-//           .substring(7)}`;
-//         localStorage.setItem('cartSessionId', sessionId);
-//       }
-
-//       if (token) {
-//         headers['Authorization'] = `Bearer ${token}`;
-//       } else if (sessionId) {
-//         headers['x-session-id'] = sessionId;
-//       }
-
-//       const response = await fetch('http://localhost:5000/api/cart', {
-//         method: 'POST',
-//         headers,
-//         body: JSON.stringify({ productId: productId, quantity: 1 }),
-//       });
-
-//       const data = await response.json();
-
-//       if (data.success) {
-//         if (data.sessionId && !token) {
-//           localStorage.setItem('cartSessionId', data.sessionId);
-//         }
-//         toast.success('Added to cart!', { id: toastId });
-//         setIsInCart(true);
-//         window.dispatchEvent(new Event('cart-update'));
-//       } else {
-//         toast.error(data.error || 'Failed to add to cart', { id: toastId });
-//       }
-//     } catch (error) {
-//       console.error('Add to cart error:', error);
-//       toast.error('Network error. Please try again.', { id: toastId });
-//     } finally {
-//       setCartStatusLoading(false);
-//     }
-//   };
-
-//   const handleViewDetails = (e) => {
-//     e.preventDefault();
-//     e.stopPropagation();
-//     router.push(`/product/${productSlug}`);
-//   };
-
-//   const renderStars = () => {
-//     const stars = [];
-//     for (let i = 0; i < 5; i++) {
-//       if (i < fullStars) {
-//         stars.push(
-//           <Star
-//             key={i}
-//             className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-current text-yellow-400"
-//           />
-//         );
-//       } else if (i === fullStars && hasHalfStar) {
-//         stars.push(
-//           <div key={i} className="relative h-2.5 w-2.5 sm:h-3 sm:w-3">
-//             <Star className="absolute h-2.5 w-2.5 sm:h-3 sm:w-3 text-gray-200" />
-//             <div className="absolute left-0 top-0 h-2.5 w-2.5 sm:h-3 sm:w-3 w-1/2 overflow-hidden">
-//               <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-current text-yellow-400" />
-//             </div>
-//           </div>
-//         );
-//       } else {
-//         stars.push(
-//           <Star
-//             key={i}
-//             className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-gray-300"
-//           />
-//         );
-//       }
-//     }
-//     return stars;
-//   };
-
-//   return (
-//     <motion.div
-//       initial={{ opacity: 0, y: 20 }}
-//       whileInView={{ opacity: 1, y: 0 }}
-//       viewport={{ once: true }}
-//       transition={{ duration: 0.4 }}
-//       className="group w-full h-full"
-//       onMouseEnter={() => setIsHovered(true)}
-//       onMouseLeave={handleMouseLeave}
-//     >
-//       <Link href={`/product/${productSlug}`} className="block h-full">
-//         <article
-//           className="
-//             relative flex h-full flex-col
-//             bg-white border border-gray-200 rounded-md overflow-hidden
-//             transition-all duration-300
-//             hover:border-[#3A7A80]
-//             hover:shadow-[0_8px_24px_rgba(217,47,69,0.10)]
-//           "
-//         >
-//           {/* IMAGE */}
-//           <div className="relative w-full aspect-[0.79] overflow-hidden bg-[#fafafa]">
-//             <img
-//               src={getCurrentImage()}
-//               alt={productName}
-//               className={`h-full w-full object-cover transition-transform duration-500 ease-out ${
-//                 isHovered ? 'scale-[1.03]' : 'scale-100'
-//               }`}
-//               onError={() =>
-//                 handleImageError(
-//                   isHovered && hasHoverImage && !isMobile && !hasUserNavigated
-//                     ? 1
-//                     : activeIndex
-//                 )
-//               }
-//               loading="lazy"
-//             />
-
-//             <div className="pointer-events-none absolute inset-0 bg-black/0 transition duration-300 group-hover:bg-black/[0.03]" />
-
-//             {/* Radial shade on hover / mobile */}
-//             <div
-//               className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ${
-//                 isMobile ? 'opacity-100' : isHovered ? 'opacity-100' : 'opacity-0'
-//               }`}
-//               style={{
-//                 background:
-//                   'radial-gradient(circle 130px at 100% 0%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.28) 35%, rgba(0,0,0,0.10) 65%, rgba(0,0,0,0) 100%)',
-//               }}
-//             />
-
-//             {/* Discount badge — circular */}
-//             {discountPercent > 0 && (
-//               <div className="absolute left-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#3A7A80] text-white shadow-md">
-//                 <span className="text-[10px] font-bold leading-none text-center">
-//                   {discountPercent}%<br />OFF
-//                 </span>
-//               </div>
-//             )}
-
-//             {/* Out of stock */}
-//             {isOutOfStock && (
-//               <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/55">
-//                 <span className="rounded-full bg-black px-3 py-1.5 text-xs font-medium text-white">
-//                   Out of Stock
-//                 </span>
-//               </div>
-//             )}
-
-//             {/* Low stock */}
-//             {!isOutOfStock && isLowStock && (
-//               <div className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded bg-orange-500 px-2 py-1 text-[9px] font-medium text-white shadow-md">
-//                 <AlertTriangle className="h-2.5 w-2.5" />
-//                 <span>Only {stockQuantity} left</span>
-//               </div>
-//             )}
-
-//             {/* Hover actions */}
-//             <div
-//               className={`absolute right-2.5 top-2.5 z-30 flex flex-col gap-2.5 transition-all duration-300 ease-out ${
-//                 isMobile
-//                   ? 'translate-x-0 opacity-100'
-//                   : isHovered
-//                   ? 'translate-x-0 opacity-100'
-//                   : 'translate-x-3 opacity-0'
-//               }`}
-//             >
-//               {/* Wishlist */}
-//               <button
-//                 type="button"
-//                 onClick={handleToggleLike}
-//                 disabled={likedLoading}
-//                 aria-label={isLiked ? 'Remove from wishlist' : 'Add to wishlist'}
-//                 className="group/btn flex items-center justify-center text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-125 disabled:opacity-60"
-//               >
-//                 {likedLoading ? (
-//                   <Loader2 className="h-5 w-5 animate-spin" />
-//                 ) : (
-//                   <Heart
-//                     className={`h-5 w-5 transition-all duration-200 ${
-//                       isLiked
-//                         ? 'fill-[#3A7A80] text-[#3A7A80]'
-//                         : 'fill-transparent text-white group-hover/btn:text-[#3A7A80] group-hover/btn:fill-[#3A7A80]'
-//                     }`}
-//                   />
-//                 )}
-//               </button>
-
-//               {/* Cart */}
-//               <button
-//                 type="button"
-//                 onClick={handleAddToCart}
-//                 disabled={isOutOfStock || cartStatusLoading}
-//                 aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-//                 className={`flex items-center justify-center rounded-full transition-all duration-200 hover:scale-125 disabled:cursor-not-allowed disabled:opacity-60 ${
-//                   isInCart
-//                     ? 'h-6 w-6 bg-[#3A7A80] text-white shadow-md'
-//                     : 'h-5 w-5 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)]'
-//                 }`}
-//               >
-//                 {cartStatusLoading ? (
-//                   <Loader2
-//                     className={`animate-spin ${
-//                       isInCart ? 'h-3.5 w-3.5' : 'h-5 w-5'
-//                     }`}
-//                   />
-//                 ) : (
-//                   <ShoppingBag
-//                     className={isInCart ? 'h-3.5 w-3.5' : 'h-5 w-5'}
-//                   />
-//                 )}
-//               </button>
-
-//               {/* View */}
-//               <button
-//                 type="button"
-//                 onClick={handleViewDetails}
-//                 aria-label="Quick view"
-//                 className="group/btn flex items-center justify-center text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-125"
-//               >
-//                 <Eye className="h-5 w-5 transition-colors duration-200 group-hover/btn:text-[#3A7A80]" />
-//               </button>
-//             </div>
-
-//             {/* Image navigation */}
-//             {hasMultipleImages && (
-//               <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-//                 <button
-//                   type="button"
-//                   onClick={prevImage}
-//                   className="rounded-full p-0.5"
-//                   aria-label="Previous image"
-//                 >
-//                   <ChevronLeft className="h-3.5 w-3.5 text-white drop-shadow-md" />
-//                 </button>
-//                 <div className="flex items-center gap-1.5">
-//                   {productImages.map((_, index) => (
-//                     <button
-//                       key={index}
-//                       type="button"
-//                       onClick={(e) => goToImage(e, index)}
-//                       className={`rounded-full transition-all duration-200 ${
-//                         activeIndex === index
-//                           ? 'h-1.5 w-1.5 bg-white'
-//                           : 'h-1 w-1 bg-white/50 hover:bg-white/80'
-//                       }`}
-//                       aria-label={`Go to image ${index + 1}`}
-//                     />
-//                   ))}
-//                 </div>
-//                 <button
-//                   type="button"
-//                   onClick={nextImage}
-//                   className="rounded-full p-0.5"
-//                   aria-label="Next image"
-//                 >
-//                   <ChevronRight className="h-3.5 w-3.5 text-white drop-shadow-md" />
-//                 </button>
-//               </div>
-//             )}
-//           </div>
-
-//           {/* DETAILS */}
-//           <div className="flex flex-1 flex-col px-3 pt-2 pb-3">
-//             <h3
-//               className="min-h-[42px] text-[14px] font-normal leading-[1.35] text-[#1a1a1a] sm:text-[15px] line-clamp-2"
-//               style={{ fontFamily: FONT_FAMILY_SANS }}
-//               title={productName}
-//             >
-//               {truncateText(productName, 60)}
-//             </h3>
-
-//             <div className="mt-0.5 flex items-center gap-1">
-//               <div className="flex items-center gap-0.5">{renderStars()}</div>
-//               <span
-//                 className="text-[11px] font-normal text-gray-600"
-//                 style={{ fontFamily: FONT_FAMILY_SANS }}
-//               >
-//                 {rating.toFixed(1)}
-//               </span>
-//             </div>
-
-//             <div className="mt-1 flex items-center justify-between gap-2">
-//               <p
-//                 className="text-[15px] font-semibold text-[#1a1a1a] sm:text-[16px]"
-//                 style={{ fontFamily: FONT_FAMILY_SANS }}
-//               >
-//                 Tk. {formatPrice(currentPrice)}
-//                 {discountPercent > 0 && (
-//                   <span className="ml-2 text-[11px] font-normal text-gray-400 line-through">
-//                     Tk. {formatPrice(originalPrice)}
-//                   </span>
-//                 )}
-//               </p>
-
-//               <button
-//                 type="button"
-//                 onClick={handleAddToCart}
-//                 disabled={isOutOfStock || cartStatusLoading}
-//                 aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-//                 className={`flex shrink-0 items-center justify-center transition-all duration-200 hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
-//                   isInCart
-//                     ? 'h-8 w-8 rounded-full bg-[#3A7A80] text-white shadow-md'
-//                     : isOutOfStock
-//                     ? 'h-9 w-9 text-gray-300'
-//                     : 'h-9 w-9 text-[#3A7A80] hover:text-[#b82238]'
-//                 }`}
-//               >
-//                 {cartStatusLoading ? (
-//                   <Loader2
-//                     className={`animate-spin ${
-//                       isInCart ? 'h-4 w-4' : 'h-5 w-5'
-//                     }`}
-//                   />
-//                 ) : (
-//                   <ShoppingBag
-//                     className={isInCart ? 'h-4 w-4' : 'h-5 w-5'}
-//                     strokeWidth={1.8}
-//                   />
-//                 )}
-//               </button>
-//             </div>
-//           </div>
-//         </article>
-//       </Link>
-//     </motion.div>
-//   );
-// };
 
 const RelatedProductCard = ({
   product,
@@ -1726,7 +1163,6 @@ const RelatedProductCard = ({
   const currentPrice =
     discountPrice > 0 && discountPrice < regularPrice ? discountPrice : regularPrice;
 
-  // VARIANT DETECTION + STOCK CALCULATION
   const hasVariants = detectHasVariants(product);
 
   const totalVariantStock = hasVariants
@@ -1750,18 +1186,13 @@ const RelatedProductCard = ({
     : 0;
 
   const effectiveStock = hasVariants ? totalVariantStock : stockQuantity;
-
   const isLowStock =
     product?.stockAlertQuantity > 0 && effectiveStock <= product.stockAlertQuantity;
   const isOutOfStock = effectiveStock <= 0;
   const rating = product?.rating ? Number(product.rating) : 4.7;
-  const fullStars = Math.floor(rating);
-  const hasHalfStar = rating - fullStars >= 0.5;
-  const reviewCount =
-    product?.reviewStats?.totalReviews || product?.reviews?.length || 0;
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
@@ -2009,27 +1440,14 @@ const RelatedProductCard = ({
     setHasUserNavigated(true);
   };
 
-  const renderStars = () =>
-    Array.from({ length: 5 }, (_, index) => (
-      <Star
-        key={index}
-        className={`h-3 w-3 ${
-          index < fullStars
-            ? 'fill-amber-400 text-amber-400'
-            : index === fullStars && hasHalfStar
-            ? 'fill-amber-400/50 text-amber-400'
-            : 'fill-gray-100 text-gray-200'
-        }`}
-      />
-    ));
-
+  // Small devices: always show love + view icons. Desktop: hover-reveal.
   const actionVisibility = isMobile
-    ? 'translate-y-0 opacity-100'
-    : 'translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100';
+    ? 'opacity-100'
+    : 'opacity-0 group-hover:opacity-100';
 
   return (
     <div
-      className="group h-full w-full"
+      className="group relative overflow-hidden rounded-2xl border border-[#eee8dc] bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-3"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
         setIsHovered(false);
@@ -2037,189 +1455,181 @@ const RelatedProductCard = ({
         setActiveIndex(0);
       }}
     >
-      <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#efe6d8] bg-[#FFFAF2] shadow-[0_2px_8px_rgba(120,90,40,0.04)] transition-all duration-500 ease-out hover:-translate-y-1 hover:border-[#e3d5bf] hover:shadow-[0_18px_40px_-12px_rgba(50,121,183,0.18),0_8px_20px_-8px_rgba(120,90,40,0.12)]">
-        <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#3279B7] via-[#5aa0dc] to-[#3279B7] transition-transform duration-500 ease-out group-hover:scale-x-100" />
+      {/* Discount badge */}
+      {discountPercent > 0 && (
+        <span className="absolute left-3 top-3 z-10 rounded-full bg-[#f18e83] px-2 py-1 text-[9px] font-bold text-white">
+          -{discountPercent}%
+        </span>
+      )}
 
-        {/* IMAGE */}
-        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#fbf6ee] to-[#f4ecdf]">
-          <Link href={`/product/${productSlug}`} className="absolute inset-0">
-            <Image
-              src={getCurrentImage()}
-              alt={productName}
-              fill
-              sizes="(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 20vw"
-              className="object-contain p-3 drop-shadow-[0_6px_14px_rgba(0,0,0,0.06)] transition-transform duration-700 ease-out group-hover:scale-[1.07] sm:p-4"
-              onError={() => {
-                const index =
-                  isHovered && hasMultipleImages && !isMobile && !hasUserNavigated
-                    ? 1
-                    : activeIndex;
-                setImageErrors((previous) => ({ ...previous, [index]: true }));
-              }}
-              quality={90}
+      {/* Love + View icons */}
+      <div
+        className={`absolute right-3 top-3 z-30 flex flex-col gap-1.5 transition-all duration-300 ${actionVisibility}`}
+      >
+        <button
+          type="button"
+          onClick={handleToggleLike}
+          disabled={likedLoading}
+          aria-label={isLiked ? 'Remove from wishlist' : 'Add to wishlist'}
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#789080] shadow-sm backdrop-blur-sm transition hover:scale-110 hover:text-[#e84b5d] disabled:opacity-60"
+        >
+          {likedLoading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Heart
+              size={13}
+              className={isLiked ? 'fill-[#e84b5d] text-[#e84b5d]' : ''}
             />
-          </Link>
-
-          <span className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/[0.035] via-transparent to-transparent" />
-
-          {discountPercent > 0 && (
-            <span className="absolute left-2 top-2 z-10 rounded-full bg-gradient-to-r from-[#e84b5d] to-[#d63a4d] px-2 py-0.5 text-[9px] font-bold tracking-wide text-white shadow-[0_4px_10px_rgba(232,75,93,0.35)]">
-              -{discountPercent}%
-            </span>
           )}
-          {isOutOfStock && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/70 backdrop-blur-[2px]">
-              <span className="rounded-full border border-white/40 bg-[#252525] px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-lg">
-                Out of Stock
-              </span>
-            </div>
-          )}
-          {!isOutOfStock && isLowStock && (
-            <span className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-1.5 py-0.5 text-[9px] font-semibold text-white shadow-[0_4px_10px_rgba(249,115,22,0.3)]">
-              <AlertTriangle className="h-2.5 w-2.5" /> {effectiveStock} left
-            </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleViewDetails}
+          aria-label="Quick view"
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#789080] shadow-sm backdrop-blur-sm transition hover:scale-110 hover:text-[#3279B7]"
+        >
+          <Eye size={13} />
+        </button>
+      </div>
+
+      {/* Out of stock */}
+      {isOutOfStock && (
+        <div className="absolute inset-x-2 top-[38%] z-20 flex justify-center">
+          <span className="rounded-full bg-[#252525] px-3 py-1 text-[9px] font-semibold text-white">
+            Out of Stock
+          </span>
+        </div>
+      )}
+
+      {/* Image */}
+      <Link href={`/product/${productSlug}`}>
+        <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl bg-[#f9f6ef] sm:h-40">
+          <img
+            src={getCurrentImage()}
+            alt={productName}
+            className={`absolute inset-0 h-full w-full object-contain p-2 transition-all duration-500 ${
+              isHovered && hasMultipleImages && activeIndex === 0 && !hasUserNavigated
+                ? 'opacity-0'
+                : 'opacity-100 group-hover:scale-105'
+            }`}
+          />
+
+          {/* Hover second image */}
+          {hasMultipleImages && activeIndex === 0 && !hasUserNavigated && (
+            <img
+              src={productImages[1] || productImages[0]}
+              alt={`${productName} alternate`}
+              className={`absolute inset-0 h-full w-full object-contain p-2 transition-all duration-500 ${
+                isHovered ? 'opacity-100 scale-105' : 'opacity-0'
+              }`}
+            />
           )}
 
-          <div
-            className={`absolute right-2 top-2 z-30 flex flex-col gap-1.5 transition-all duration-300 ${actionVisibility}`}
-          >
-            <button
-              type="button"
-              onClick={handleToggleLike}
-              disabled={likedLoading}
-              aria-label={isLiked ? 'Remove from wishlist' : 'Add to wishlist'}
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/70 bg-white/95 text-gray-600 shadow-[0_3px_8px_rgba(0,0,0,0.08)] backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:border-[#e84b5d]/30 hover:text-[#e84b5d] hover:shadow-[0_5px_12px_rgba(232,75,93,0.2)] disabled:opacity-60"
-            >
-              {likedLoading ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <Heart
-                  className={`h-3 w-3 transition-transform ${
-                    isLiked ? 'fill-[#e84b5d] text-[#e84b5d] scale-110' : ''
-                  }`}
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={handleViewDetails}
-              aria-label="Quick view"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/70 bg-white/95 text-gray-600 shadow-[0_3px_8px_rgba(0,0,0,0.08)] backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:border-[#3279B7]/30 hover:text-[#3279B7] hover:shadow-[0_5px_12px_rgba(50,121,183,0.2)]"
-            >
-              <Eye className="h-3 w-3" />
-            </button>
-          </div>
-
+          {/* Image arrows — always visible on all devices */}
           {hasMultipleImages && (
-            <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 opacity-0 transition-all duration-300 group-hover:opacity-100">
+            <div className="absolute inset-x-0 bottom-2 z-20 flex items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={(event) => changeImage(event, 'prev')}
                 aria-label="Previous image"
-                className="rounded-full p-0.5 transition-transform duration-200 hover:scale-125"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-[#3279B7] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] transition-transform hover:scale-125"
               >
-                <ChevronLeft className="h-4 w-4 text-[#1f1f1f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
+                <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
               </button>
               <button
                 type="button"
                 onClick={(event) => changeImage(event, 'next')}
                 aria-label="Next image"
-                className="rounded-full p-0.5 transition-transform duration-200 hover:scale-125"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-[#3279B7] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] transition-transform hover:scale-125"
               >
-                <ChevronRight className="h-4 w-4 text-[#1f1f1f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
+                <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
               </button>
             </div>
           )}
         </div>
+      </Link>
 
-        {/* DETAILS */}
-        <div className="relative flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-3">
-          <Link href={`/product/${productSlug}`} className="min-h-[34px]">
-            <h3 className="line-clamp-2 text-[12px] font-medium leading-[1.4] text-[#2b2b2b] transition-colors duration-300 group-hover:text-[#3279B7] sm:text-[13px]">
-              {productName}
-            </h3>
-          </Link>
+      {/* Details */}
+      <div className="px-1 pt-3 text-center">
+        <Link href={`/product/${productSlug}`}>
+          <h3 className="truncate text-xs font-bold text-[#354538] sm:text-sm">
+            {productName}
+          </h3>
+        </Link>
 
-          <div className="mt-1 flex items-center gap-1">
-            <div className="flex items-center gap-0.5">{renderStars()}</div>
-            <span className="text-[10px] font-medium text-gray-600">
-              {rating.toFixed(1)}
-            </span>
-            {reviewCount > 0 && (
-              <span className="text-[10px] text-gray-400">({reviewCount})</span>
-            )}
+        <div className="mt-1 flex items-center justify-center gap-1">
+          <div className="flex text-[#efbd43]">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star key={star} size={10} className="fill-current" />
+            ))}
           </div>
-
-          <div className="mt-1.5 flex w-full min-w-0 items-center justify-between gap-1 border-t border-[#efe6d8]/70 pt-2">
-            {/* PRICE */}
-            <div className="min-w-0 flex-1 overflow-hidden">
-              <p className="whitespace-nowrap text-[10px] font-bold tracking-tight text-[#1f1f1f] sm:text-[12px] lg:text-[14px]">
-                <span className="text-[9px] font-semibold text-[#8a7a63] sm:text-[10px]">Tk.</span>{' '}
-                {formatPrice(currentPrice)}
-              </p>
-
-              {discountPercent > 0 && (
-                <p className="whitespace-nowrap text-[9px] text-gray-400 line-through sm:text-[10px]">
-                  Tk. {formatPrice(regularPrice)}
-                </p>
-              )}
-            </div>
-
-            {/* BUTTONS */}
-            <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-1.5">
-              {hasVariants ? (
-                <button
-                  type="button"
-                  onClick={handleViewDetails}
-                  disabled={isOutOfStock}
-                  aria-label="Select variant"
-                  className="flex h-6 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#3279B7] px-1.5 text-[8px] font-semibold text-white shadow-[0_3px_10px_rgba(50,121,183,0.25)] transition-all duration-300 hover:bg-[#2868a0] disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:gap-1 sm:px-2 sm:text-[10px] md:h-8 md:px-2.5 md:text-[11px]"
-                >
-                  <CheckCircle className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
-                  <span>Select Variant</span>
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleBuyNow}
-                    disabled={isOutOfStock || buyNowLoading}
-                    aria-label="Buy now"
-                    className="flex h-6 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#3279B7] px-1.5 text-[8px] font-semibold text-white shadow-[0_3px_10px_rgba(50,121,183,0.25)] transition-all duration-300 hover:bg-[#2868a0] disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:gap-1 sm:px-2 sm:text-[10px] md:h-8 md:px-2.5 md:text-[11px]"
-                  >
-                    {buyNowLoading ? (
-                      <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                    ) : (
-                      <>
-                        <Zap className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
-                        <span>Buy Now</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    disabled={isOutOfStock || cartStatusLoading}
-                    aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:w-7 md:h-8 md:w-8 ${
-                      isInCart
-                        ? 'bg-[#2B7D4A] text-white'
-                        : 'border border-[#3279B7]/30 bg-white text-[#3279B7]'
-                    }`}
-                  >
-                    {cartStatusLoading ? (
-                      <Loader2 className="h-2.5 w-2.5 animate-spin sm:h-3 sm:w-3" />
-                    ) : (
-                      <ShoppingCart className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                    )}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+          <span className="text-[9px] text-gray-400">
+            ({rating.toFixed(1)})
+          </span>
         </div>
-      </article>
+
+        <div className="mt-2 flex items-center justify-center gap-2">
+          <span className="text-sm font-extrabold text-[#354538]">
+            Tk. {formatPrice(currentPrice)}
+          </span>
+          {discountPercent > 0 && (
+            <span className="text-[10px] text-gray-400 line-through">
+              Tk. {formatPrice(regularPrice)}
+            </span>
+          )}
+        </div>
+
+        {/* Action buttons */}
+        <div className="mt-3 flex items-center gap-1.5">
+          {hasVariants ? (
+            <button
+              type="button"
+              onClick={handleViewDetails}
+              disabled={isOutOfStock}
+              aria-label="Select variant"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+            >
+              <CheckCircle size={13} className="shrink-0" />
+              Select Variant
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={isOutOfStock || buyNowLoading}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#3279B7] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#2662a0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+              >
+                {buyNowLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Zap size={13} className="shrink-0" />
+                )}
+                Buy Now
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock || cartStatusLoading}
+                aria-label={isInCart ? 'View in cart' : 'Add to cart'}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  isInCart
+                    ? 'bg-[#2B7D4A] text-white'
+                    : 'border border-[#3279B7]/30 bg-white text-[#3279B7] hover:border-[#3279B7]'
+                }`}
+              >
+                {cartStatusLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <ShoppingCart size={13} />
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
 
       <BuyNowChoiceModal
         isOpen={showBuyNowChoice}
@@ -2869,6 +2279,252 @@ function ProductInfoSidebar({
   );
 }
 
+function ReviewItemCard({ review }) {
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+
+  const FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
+
+  const reviewImages = (review.images || [])
+    .map((img) => (typeof img === 'string' ? img : img?.url || null))
+    .filter(Boolean);
+
+  const reviewVideo =
+    review.video && (typeof review.video === 'string' ? review.video : review.video.url)
+      ? typeof review.video === 'string'
+        ? review.video
+        : review.video.url
+      : null;
+
+  const profilePhoto =
+    review.profilePhoto ||
+    review.user?.profilePicture ||
+    review.user?.profilePhoto ||
+    '';
+
+  const displayName = review.isAnonymous
+    ? 'Anonymous'
+    : review.userName || review.user?.contactPerson || 'User';
+
+  const relationship = review.relationship || '';
+
+  const initials = review.isAnonymous
+    ? 'A'
+    : (displayName || 'U')
+        .split(' ')
+        .map((name) => name[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+
+  return (
+    <>
+      <article className="group w-full rounded-lg border border-[#e6ecec] bg-white px-4 py-3.5 transition-all duration-300 hover:border-[#cfdedf] hover:shadow-[0_4px_14px_rgba(23,162,168,0.07)] sm:px-5 sm:py-4">
+        {/* HEADER */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {profilePhoto ? (
+              <img
+                src={profilePhoto}
+                alt={displayName}
+                className="h-8 w-8 shrink-0 rounded-full border border-[#e6ecec] object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  const fallback = e.currentTarget.nextElementSibling;
+                  if (fallback) fallback.style.display = 'flex';
+                }}
+              />
+            ) : null}
+
+            <div
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#17a2a8] text-[10px] font-semibold tracking-wide text-white"
+              style={{ display: profilePhoto ? 'none' : 'flex', fontFamily: FONT }}
+            >
+              {initials}
+            </div>
+
+            <div className="min-w-0">
+              <p
+                className="truncate text-[12.5px] font-semibold leading-tight text-[#243b4a]"
+                style={{ fontFamily: FONT }}
+              >
+                {displayName}
+                {relationship && (
+                  <span
+                    className="ml-1 font-normal italic text-[#8a9a9b]"
+                    style={{ fontFamily: FONT, fontSize: '10.5px' }}
+                  >
+                    ({relationship})
+                  </span>
+                )}
+              </p>
+              <p
+                className="mt-0.5 text-[10px] text-[#9a9a9a]"
+                style={{ fontFamily: FONT }}
+              >
+                {new Date(review.createdAt).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {review.status === 'pending' && (
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-semibold text-amber-700">
+                Pending approval
+              </span>
+            )}
+            {review.isVerifiedPurchase && (
+              <div className="hidden items-center gap-1 rounded-full bg-[#eef8f8] px-1.5 py-[2px] sm:flex">
+                <CheckCircle size={9} strokeWidth={2.2} className="text-[#17a2a8]" />
+                <span
+                  className="text-[7.5px] font-semibold uppercase tracking-[0.4px] text-[#0f7c81]"
+                  style={{ fontFamily: FONT }}
+                >
+                  Verified
+                </span>
+              </div>
+            )}
+            <div className="flex gap-[1px]">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  size={11}
+                  strokeWidth={1.6}
+                  className={
+                    star <= review.rating
+                      ? 'fill-[#ffb703] text-[#ffb703]'
+                      : 'text-[#dfe8e9]'
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* DIVIDER */}
+        <div className="my-2.5 h-px w-full bg-[#f0f4f4]" />
+
+        {/* TITLE */}
+        {review.title && (
+          <h4
+            className="mb-1 text-[12.5px] font-semibold leading-snug text-[#243b4a]"
+            style={{ fontFamily: FONT }}
+          >
+            {review.title}
+          </h4>
+        )}
+
+        {/* BODY */}
+        <p
+          className="text-[11.5px] leading-[1.65] text-[#5f6b6b]"
+          style={{ fontFamily: FONT }}
+        >
+          {review.comment}
+        </p>
+
+        {review.status === 'pending' && (
+          <p className="mt-2 text-[10px] text-amber-700">
+            Only you can see this review until it is approved.
+          </p>
+        )}
+
+        {/* MEDIA: images + video */}
+        {(reviewImages.length > 0 || reviewVideo) && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {reviewImages.slice(0, 4).map((img, i) => (
+              <button
+                key={`img-${i}`}
+                type="button"
+                onClick={() => setSelectedImage(img)}
+                aria-label={`View review image ${i + 1}`}
+                className="h-12 w-12 shrink-0 overflow-hidden rounded-sm border border-[#e6ecec] bg-[#f6f8f8] transition-transform duration-200 hover:scale-[1.05]"
+              >
+                <img
+                  src={img}
+                  alt={`Review image ${i + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+
+            {reviewVideo && (
+              <button
+                type="button"
+                onClick={() => setSelectedVideo(reviewVideo)}
+                aria-label="Play review video"
+                className="relative h-12 w-12 shrink-0 overflow-hidden rounded-sm border border-[#e6ecec] bg-black transition-transform duration-200 hover:scale-[1.05]"
+              >
+                <video
+                  src={reviewVideo}
+                  className="h-full w-full object-cover"
+                  muted
+                  preload="metadata"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-[10px] text-[#17a2a8]">
+                    ▶
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
+        )}
+      </article>
+
+      {/* IMAGE LIGHTBOX */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 p-6"
+          onClick={() => setSelectedImage(null)}
+        >
+          <button
+            type="button"
+            aria-label="Close image preview"
+            className="absolute right-6 top-4 text-3xl leading-none text-white/90 transition hover:text-white"
+            onClick={() => setSelectedImage(null)}
+          >
+            ×
+          </button>
+          <img
+            src={selectedImage}
+            alt="Review preview"
+            className="max-h-[85vh] max-w-[90%] rounded-sm object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+
+      {/* VIDEO LIGHTBOX */}
+      {selectedVideo && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-6"
+          onClick={() => setSelectedVideo(null)}
+        >
+          <button
+            type="button"
+            aria-label="Close video preview"
+            className="absolute right-6 top-4 text-3xl leading-none text-white/90 transition hover:text-white"
+            onClick={() => setSelectedVideo(null)}
+          >
+            ×
+          </button>
+          <video
+            src={selectedVideo}
+            className="max-h-[85vh] max-w-[90%] rounded-sm object-contain"
+            controls
+            autoPlay
+            playsInline
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+    </>
+  );
+}
 
 export default function ProductClient() {
   const router = useRouter();
@@ -2915,6 +2571,7 @@ export default function ProductClient() {
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [previewReviews, setPreviewReviews] = useState([]);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const [loadingPreviewReviews, setLoadingPreviewReviews] = useState(false);
   const [reviewPage, setReviewPage] = useState(1);
   const [reviewTotalPages, setReviewTotalPages] = useState(1);
@@ -3038,7 +2695,12 @@ export default function ProductClient() {
         const list = (data.data || [])
           .filter((r) => r.status === 'approved')
           .slice(0, 3);
-        setPreviewReviews(list);
+        setPreviewReviews(userReview?.status === 'pending'
+          ? [userReview, ...list.filter((review) => review._id !== userReview._id)]
+          : list);
+        // The endpoint stats cover all approved reviews, while data is paginated.
+        // Use them for the product summary instead of stale product metadata.
+        if (data.stats) setReviewStats(data.stats);
       } else {
         setPreviewReviews([]);
       }
@@ -3059,8 +2721,12 @@ export default function ProductClient() {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
-      if (data.success && data.data.length > 0) setUserReview(data.data[0]);
-      else setUserReview(null);
+      const ownReview = data.success && data.data.length > 0 ? data.data[0] : null;
+      setUserReview(ownReview);
+      setPreviewReviews((current) => {
+        const approved = current.filter((review) => review.status === 'approved' && review._id !== ownReview?._id);
+        return ownReview?.status === 'pending' ? [ownReview, ...approved] : approved;
+      });
     } catch (error) {
       console.error('Error checking user review:', error);
     } finally {
@@ -3873,8 +3539,12 @@ export default function ProductClient() {
   const stockToShow = activeVariantStock !== null ? activeVariantStock : displayedStock;
   const stockAvailable = stockToShow > 0;
 
-  const productRating = Number(product.rating || reviewStats?.averageRating || 0);
-  const productReviewCount = Number(product.totalReviews || product.reviewCount || reviewStats?.totalReviews || 0);
+  const productRating = Number(
+    reviewStats?.averageRating ?? product.reviewStats?.averageRating ?? product.rating ?? 0
+  );
+  const productReviewCount = Number(
+    reviewStats?.totalReviews ?? product.reviewStats?.totalReviews ?? product.totalReviews ?? product.reviewCount ?? 0
+  );
 
   const totalMedia = mediaItems.length;
   const goPrevImage = () => { setActiveImageIndex((prev) => (prev - 1 + totalMedia) % totalMedia); setIsZoomed(false); };
@@ -4604,12 +4274,12 @@ export default function ProductClient() {
               )}
 
               {/* PRODUCT META */}
-              <div className="mt-5 space-y-2 border-t border-gray-200 pt-4 text-[11px]">
+              {/* <div className="mt-5 space-y-2 border-t border-gray-200 pt-4 text-[11px]">
                 {product.skuCode && <div><span className="text-gray-400">SKU :</span> <span className="text-gray-600">{product.skuCode}</span></div>}
                 {product.brand && <div><span className="text-gray-400">Brand :</span> <span className="text-gray-600">{product.brand}</span></div>}
                 {product.material && <div><span className="text-gray-400">Material :</span> <span className="text-gray-600">{product.material}</span></div>}
                 {categoryHierarchy.length > 0 && <div><span className="text-gray-400">Category :</span> <span className="text-gray-600">{categoryHierarchy.join(', ')}</span></div>}
-              </div>
+              </div> */}
 
 
               {/* ADD-ONS */}
@@ -4718,7 +4388,7 @@ export default function ProductClient() {
           </section>
 
           {/* PRODUCT REVIEWS */}
-          <div className="mt-12 rounded-2xl border border-[#e8f0f1] bg-white p-4 sm:p-6">
+          {/* <div className="mt-12 rounded-2xl border border-[#e8f0f1] bg-white p-4 sm:p-6">
             <h2 className="mb-5 text-lg font-bold text-[#243b4a]" style={{ fontFamily: FONT_FAMILY_SERIF }}>Customer Reviews</h2>
                 <section ref={reviewSectionRef} id="product-reviews" className="w-full scroll-mt-24">
                   <div className="mb-6 flex w-full flex-col justify-between gap-5 border-b border-[#ececec] pb-5 md:flex-row md:items-center">
@@ -4826,7 +4496,156 @@ export default function ProductClient() {
                     </div>
                   )}
                 </section>
+          </div> */}
+
+      <div className="mt-12 rounded-2xl border border-[#e8f0f1] bg-white p-4 sm:p-6">
+  <h2
+    className="mb-5 text-lg font-bold text-[#243b4a]"
+    style={{ fontFamily: FONT_FAMILY_SERIF }}
+  >
+    Customer Reviews
+  </h2>
+
+  <section ref={reviewSectionRef} id="product-reviews" className="w-full scroll-mt-24">
+    {/* SUMMARY HEADER */}
+    <div className="mb-6 flex w-full flex-col justify-between gap-5 border-b border-[#ececec] pb-5 md:flex-row md:items-center">
+      <div className="flex items-center gap-5">
+        <div className="text-center">
+          <div className="text-[34px] font-medium leading-none tracking-[-0.5px] text-[#243b4a]">
+            {productRating.toFixed(1)}
           </div>
+          <div className="mt-1.5 flex justify-center gap-[2px]">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star
+                key={star}
+                size={12}
+                strokeWidth={1.6}
+                className={
+                  star <= Math.round(productRating)
+                    ? 'fill-[#ffb703] text-[#ffb703]'
+                    : 'text-[#dcdcdc]'
+                }
+              />
+            ))}
+          </div>
+        </div>
+        <div className="h-10 w-px bg-[#ececec]" />
+        <div>
+          <h3
+            className="text-[13px] font-medium tracking-[-0.1px] text-[#243b4a]"
+            style={{ fontFamily: FONT_FAMILY_SANS }}
+          >
+            Customer Reviews
+          </h3>
+          <p
+            className="mt-0.5 text-[11px] text-[#888]"
+            style={{ fontFamily: FONT_FAMILY_SANS }}
+          >
+            {productReviewCount > 0
+              ? `${productReviewCount} review${productReviewCount !== 1 ? 's' : ''}`
+              : 'No reviews yet'}
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={() => setIsReviewModalOpen(true)}
+        disabled={!!userReview}
+        className={`self-start rounded-full px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.8px] transition-all duration-300 md:self-auto ${
+          userReview
+            ? 'cursor-not-allowed bg-[#f5f5f5] text-[#aaa]'
+            : 'border-2 border-[#17a2a8] bg-transparent text-[#17a2a8] hover:bg-[#17a2a8] hover:text-white'
+        }`}
+        style={{ fontFamily: FONT_FAMILY_SANS }}
+      >
+        {userReview ? 'Already Reviewed' : 'Write a Review'}
+      </button>
+    </div>
+
+    {/* CONTENT */}
+    {loadingPreviewReviews ? (
+      <div className="flex flex-col gap-4">
+        {[1, 2].map((i) => (
+          <div
+            key={i}
+            className="w-full animate-pulse rounded-2xl border border-[#e8f7f8] bg-[#f5fbfc] p-5"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-full bg-[#e0eff0]" />
+              <div className="flex-1">
+                <div className="mb-2 h-2.5 w-24 rounded bg-[#e0eff0]" />
+                <div className="h-2 w-16 rounded bg-[#e0eff0]" />
+              </div>
+            </div>
+            <div className="mt-4 h-2.5 w-20 rounded bg-[#e0eff0]" />
+            <div className="mt-3 space-y-2">
+              <div className="h-2 w-full rounded bg-[#e0eff0]" />
+              <div className="h-2 w-full rounded bg-[#e0eff0]" />
+              <div className="h-2 w-2/3 rounded bg-[#e0eff0]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : previewReviews.length === 0 ? (
+      <div className="flex min-h-[190px] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#cfe8ea] bg-[#f5fbfc] text-center">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white">
+          <MessageSquare size={18} strokeWidth={1.5} className="text-[#17a2a8]" />
+        </div>
+        <h3
+          className="text-[13px] font-semibold text-[#243b4a]"
+          style={{ fontFamily: FONT_FAMILY_SANS }}
+        >
+          {productReviewCount > 0 ? 'Reviews are temporarily unavailable' : 'No reviews yet'}
+        </h3>
+        <p
+          className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-[#999]"
+          style={{ fontFamily: FONT_FAMILY_SANS }}
+        >
+          {productReviewCount > 0
+            ? `${productReviewCount} customer review${productReviewCount !== 1 ? 's are' : ' is'} recorded for this product.`
+            : 'Be the first to share your experience with this toy!'}
+        </p>
+      </div>
+    ) : (
+      <>
+        {/* ONE FULL-WIDTH CARD PER ROW — 2 initially, all after View All */}
+        <div className="flex w-full flex-col gap-4">
+          {(showAllReviews ? previewReviews : previewReviews.slice(0, 2)).map((review) => (
+            <ReviewItemCard key={review._id} review={review} />
+          ))}
+        </div>
+
+        {/* VIEW ALL / SHOW LESS */}
+        {previewReviews.length > 2 && (
+          <div className="mt-6 flex justify-center">
+            <button
+              onClick={() => {
+                if (!showAllReviews) {
+                  setShowAllReviews(true);
+                  setTimeout(() => {
+                    reviewSectionRef.current?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }, 50);
+                } else {
+                  setShowAllReviews(false);
+                }
+              }}
+              className="group flex items-center gap-2 border-b-2 border-[#17a2a8] pb-1 text-[10px] font-semibold uppercase tracking-[1px] text-[#17a2a8] transition-all duration-300 hover:text-[#0f7c81]"
+              style={{ fontFamily: FONT_FAMILY_SANS }}
+            >
+              {showAllReviews ? 'Show Less' : 'View All Reviews'}
+              <span className="transition-transform duration-300 group-hover:translate-x-1">
+                {showAllReviews ? '↑' : '→'}
+              </span>
+            </button>
+          </div>
+        )}
+      </>
+    )}
+  </section>
+</div>
 
           {/* RELATED PRODUCTS */}
           {relatedProducts.length > 0 && (
