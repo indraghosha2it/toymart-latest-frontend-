@@ -60,20 +60,21 @@
 // import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 // // ============================================================
-// // 🎨 NISHAT'S COLLECTION — SAME PALETTE AS TRACK PAGE
+// // TOY MART — PLAYFUL WARM PALETTE (shared with the order tracking page)
 // // ============================================================
-// const BRAND = '#CC1D34';
-// const BRAND_DARK = '#8A2530';
-// const SAGE = '#8B9D83';
-// const SAGE_DARK = '#6b7d63';
-// const CREAM = '#f7f4ef';
-// const CREAM_SOFT = '#fbf9f5';
-// const BORDER = '#e8e2d6';
-// const TEXT = '#29362f';
-// const MUTED = '#687169';
+// const BRAND = '#3279B7';
+// const BRAND_DARK = '#245B8A';
+// const ACCENT = '#F4C64E';
+// const SAGE = '#7FA88B';
+// const SAGE_DARK = '#5E8469';
+// const CREAM = '#FFFAF2';
+// const CREAM_SOFT = '#FFFDF9';
+// const BORDER = '#EFE6D8';
+// const TEXT = '#2B2B2B';
+// const MUTED = '#6B7280';
 
-// const FONT_HEADING = "'Fraunces', serif";
-// const FONT_BODY = "'Plus Jakarta Sans', 'Inter', sans-serif";
+// const FONT_HEADING = "'Baloo 2', 'Fredoka', 'Nunito', sans-serif";
+// const FONT_BODY = "'Nunito', 'Inter', sans-serif";
 
 // // ============================================================
 // // HELPER: Get color name
@@ -151,6 +152,7 @@
 //   const orderId = searchParams.get('orderId');
 //   const sessionIdFromUrl = searchParams.get('sessionId');
 //   const [order, setOrder] = useState(null);
+//   const [isLoggedIn, setIsLoggedIn] = useState(false);
 //   const [loading, setLoading] = useState(true);
 //   const [error, setError] = useState(null);
 //   const [pdfLoading, setPdfLoading] = useState(false);
@@ -163,8 +165,12 @@
 //   const [footerData, setFooterData] = useState(null);
 //   const [isFooterLoading, setIsFooterLoading] = useState(true);
 
+//   useEffect(() => {
+//     setIsLoggedIn(Boolean(localStorage.getItem('token')));
+//   }, []);
+
 //   // ============================================================
-//   // FETCH FOOTER DATA
+//   // FETCH FOOTER DATA — no hardcoded fallback, uses backend only
 //   // ============================================================
 //   useEffect(() => {
 //     const fetchFooterData = async () => {
@@ -172,35 +178,21 @@
 //         setIsFooterLoading(true);
 //         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 //         const response = await fetch(`${apiUrl}/api/footer`);
-        
+
 //         if (!response.ok) {
 //           throw new Error('Failed to fetch footer data');
 //         }
-        
+
 //         const data = await response.json();
-        
+
 //         if (data.success && data.data) {
 //           setFooterData(data.data);
 //         } else {
-//           throw new Error('Invalid footer data');
+//           setFooterData(null);
 //         }
 //       } catch (err) {
 //         console.error('Error fetching footer data:', err);
-//         setFooterData({
-//           company: {
-//             phone: '+880 1871 733305',
-//             email: 'info@smartgadget.com',
-//           },
-//           columns: [
-//             {
-//               type: 'contact',
-//               items: [
-//                 { type: 'phone', value: '+880 1871 733305' },
-//                 { type: 'email', value: 'info@smartgadget.com' },
-//               ]
-//             }
-//           ]
-//         });
+//         setFooterData(null);
 //       } finally {
 //         setIsFooterLoading(false);
 //       }
@@ -210,113 +202,60 @@
 //   }, []);
 
 //   // ============================================================
-//   // GET CONTACT ITEMS
+//   // GET CONTACT ITEMS — reads ONLY from backend footer
 //   // ============================================================
 //   const getContactItems = () => {
 //     if (!footerData) return [];
-    
+
+//     const contacts = [];
+//     const company = footerData.company || {};
 //     const contactColumn = footerData.columns?.find(col => col.type === 'contact');
 //     const items = contactColumn?.items || [];
-//     const company = footerData.company || {};
-    
-//     const contacts = [];
-    
+
+//     // --- Phone (from contact column item, or company.phone) ---
 //     const phoneItem = items.find(item => item.type === 'phone');
-//     if (phoneItem) {
-//       const cleanPhone = phoneItem.value.replace(/[^0-9+]/g, '');
+//     const phoneValue = phoneItem?.value || company.phone;
+//     if (phoneValue) {
+//       const cleanPhone = phoneValue.replace(/[^0-9+]/g, '');
 //       contacts.push({
 //         icon: 'FaPhone',
 //         label: 'Phone',
-//         value: phoneItem.value,
+//         value: phoneValue,
 //         link: `tel:${cleanPhone}`,
 //         cleanValue: cleanPhone,
-//         color: 'text-[#CC1D34]'
-//       });
-//     } else if (company.phone) {
-//       const cleanPhone = company.phone.replace(/[^0-9+]/g, '');
-//       contacts.push({
-//         icon: 'FaPhone',
-//         label: 'Phone',
-//         value: company.phone,
-//         link: `tel:${cleanPhone}`,
-//         cleanValue: cleanPhone,
-//         color: 'text-[#CC1D34]'
+//         color: 'text-[#3279B7]'
 //       });
 //     }
-    
+
+//     // --- Email (from contact column item, or company.email) ---
 //     const emailItem = items.find(item => item.type === 'email');
-//     if (emailItem) {
+//     const emailValue = emailItem?.value || company.email;
+//     if (emailValue) {
 //       contacts.push({
 //         icon: 'FaEnvelope',
 //         label: 'Email',
-//         value: emailItem.value,
-//         link: `mailto:${emailItem.value}`,
-//         cleanValue: emailItem.value,
-//         color: 'text-[#CC1D34]'
-//       });
-//     } else if (company.email) {
-//       contacts.push({
-//         icon: 'FaEnvelope',
-//         label: 'Email',
-//         value: company.email,
-//         link: `mailto:${company.email}`,
-//         cleanValue: company.email,
-//         color: 'text-[#CC1D34]'
+//         value: emailValue,
+//         link: `mailto:${emailValue}`,
+//         cleanValue: emailValue,
+//         color: 'text-[#3279B7]'
 //       });
 //     }
-    
+
+//     // --- WhatsApp (optional, only if present in footer) ---
 //     const whatsappItem = items.find(item => item.type === 'whatsapp');
-//     if (whatsappItem) {
-//       const cleanPhone = whatsappItem.value.replace(/[^0-9+]/g, '');
+//     const whatsappValue = whatsappItem?.value || company.whatsapp;
+//     if (whatsappValue) {
+//       const cleanPhone = whatsappValue.replace(/[^0-9+]/g, '');
 //       contacts.push({
 //         icon: 'FaWhatsapp',
 //         label: 'WhatsApp',
-//         value: whatsappItem.value,
+//         value: whatsappValue,
 //         link: `https://wa.me/${cleanPhone}`,
 //         cleanValue: cleanPhone,
-//         color: 'text-[#6b7d63]'
-//       });
-//     } else if (company.whatsapp) {
-//       const cleanPhone = company.whatsapp.replace(/[^0-9+]/g, '');
-//       contacts.push({
-//         icon: 'FaWhatsapp',
-//         label: 'WhatsApp',
-//         value: company.whatsapp,
-//         link: `https://wa.me/${cleanPhone}`,
-//         cleanValue: cleanPhone,
-//         color: 'text-[#6b7d63]'
+//         color: 'text-[#5E8469]'
 //       });
 //     }
-    
-//     if (contacts.length === 0) {
-//       contacts.push(
-//         {
-//           icon: 'FaPhone',
-//           label: 'Phone',
-//           value: '+880 1871 733305',
-//           link: 'tel:+8801871733305',
-//           cleanValue: '+8801871733305',
-//           color: 'text-[#CC1D34]'
-//         },
-//         {
-//           icon: 'FaEnvelope',
-//           label: 'Email',
-//           value: 'info@smartgadget.com',
-//           link: 'mailto:info@smartgadget.com',
-//           cleanValue: 'info@smartgadget.com',
-//           color: 'text-[#CC1D34]'
-//         },
-//         {
-//           icon: 'FaWhatsapp',
-//           label: 'WhatsApp',
-//           value: '+880 1871 733305',
-//           link: 'https://wa.me/8801871733305',
-//           cleanValue: '+8801871733305',
-//           color: 'text-[#6b7d63]'
-//         }
-//       );
-//     }
-    
+
 //     return contacts;
 //   };
 
@@ -908,26 +847,26 @@
 //   // ============================================================
 //   const getStatusColor = (status) => {
 //     const colors = {
-//       'placed': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-//       'follow_up': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-//       'accepted': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-//       'approved': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
+//       'placed': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
+//       'follow_up': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
+//       'accepted': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
+//       'approved': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
 //       'hold': 'text-amber-700 bg-amber-50 border-amber-200',
-//       'ready_to_ship': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-//       'courier_assigned': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
+//       'ready_to_ship': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
+//       'courier_assigned': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
 //       'rejected': 'text-red-700 bg-red-50 border-red-200',
 //       'cancelled': 'text-red-700 bg-red-50 border-red-200',
 //       'reminder': 'text-amber-700 bg-amber-50 border-amber-200',
-//       'processing': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-//       'shipped': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
+//       'processing': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
+//       'shipped': 'text-[#7FA88B] bg-[#E7F8EE] border-[#7FA88B]/25',
 //       'out_for_delivery': 'text-orange-700 bg-orange-50 border-orange-200',
-//       'delivered': 'text-[#6b7d63] bg-[#f0f5ed] border-[#6b7d63]/25',
+//       'delivered': 'text-[#5E8469] bg-[#E7F8EE] border-[#5E8469]/25',
 //       'refunded': 'text-amber-700 bg-amber-50 border-amber-200',
 //       'failed': 'text-red-700 bg-red-50 border-red-200',
 //       'returned': 'text-purple-700 bg-purple-50 border-purple-200',
 //       'partial_delivery': 'text-amber-700 bg-amber-50 border-amber-200'
 //     };
-//     return colors[status] || 'text-[#687169] bg-[#f7f4ef] border-[#e8e2d6]';
+//     return colors[status] || 'text-[#6B7280] bg-[#FFFAF2] border-[#EFE6D8]';
 //   };
 
 //   // ============================================================
@@ -949,13 +888,13 @@
 //   // ============================================================
 //   const getIconColor = (iconName) => {
 //     const colors = {
-//       'FaPhone': 'text-[#CC1D34]',
-//       'FaEnvelope': 'text-[#CC1D34]',
-//       'FaWhatsapp': 'text-[#6b7d63]',
-//       'FaMapMarkerAlt': 'text-[#CC1D34]',
-//       'FaHeadset': 'text-[#CC1D34]'
+//       'FaPhone': 'text-[#3279B7]',
+//       'FaEnvelope': 'text-[#3279B7]',
+//       'FaWhatsapp': 'text-[#5E8469]',
+//       'FaMapMarkerAlt': 'text-[#3279B7]',
+//       'FaHeadset': 'text-[#3279B7]'
 //     };
-//     return colors[iconName] || 'text-[#CC1D34]';
+//     return colors[iconName] || 'text-[#3279B7]';
 //   };
 
 //   // ============================================================
@@ -1033,7 +972,7 @@
 //                   style={{
 //                     background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
 //                     fontFamily: FONT_BODY,
-//                     boxShadow: '0 8px 24px -8px rgba(204,29,52,0.5)',
+//                     boxShadow: '0 8px 24px -8px rgba(50,121,183,0.38)',
 //                   }}
 //                 >
 //                   <FaHome className="w-4 h-4" />
@@ -1154,11 +1093,11 @@
 //         {/* Soft background shapes — matches track page */}
 //         <div
 //           className="pointer-events-none absolute w-[500px] h-[500px] rounded-full blur-[120px] opacity-30"
-//           style={{ background: '#d7dfd2', top: '-200px', left: '-160px' }}
+//           style={{ background: '#DDF2FF', top: '-200px', left: '-160px' }}
 //         />
 //         <div
 //           className="pointer-events-none absolute w-[450px] h-[450px] rounded-full blur-[120px] opacity-25"
-//           style={{ background: '#e7d9d0', top: '120px', right: '-140px' }}
+//           style={{ background: '#FFD95A', top: '120px', right: '-140px' }}
 //         />
 
 //         <div className="relative z-10 container mx-auto px-3 sm:px-4 max-w-4xl -mt-14">
@@ -1198,6 +1137,110 @@
 //             </p>
 //           </motion.div>
 
+       
+//           {isLoggedIn && Number(order.rewardPointsEarned) > 0 && (
+//   <motion.div
+//     initial="hidden"
+//     animate="visible"
+//     variants={fadeUp}
+//     className="relative mb-4 overflow-hidden rounded-2xl border px-4 py-4 shadow-md sm:mb-6 sm:px-5 sm:py-5"
+//     style={{
+//       background:
+//         'linear-gradient(135deg, #FFF8E5 0%, #FFEFC2 45%, #FFE6A7 100%)',
+//       borderColor: '#F4C64E80',
+//     }}
+//   >
+//     {/* Decorative floating sparkles */}
+//     <span
+//       aria-hidden="true"
+//       className="pointer-events-none absolute -right-3 -top-3 text-4xl opacity-30 sm:text-5xl"
+//       style={{ animation: 'floatSlow 4.5s ease-in-out infinite' }}
+//     >
+//       ✨
+//     </span>
+//     <span
+//       aria-hidden="true"
+//       className="pointer-events-none absolute -bottom-4 -left-2 text-3xl opacity-20 sm:text-4xl"
+//       style={{ animation: 'floatSlow 5.2s ease-in-out infinite' }}
+//     >
+//       🎁
+//     </span>
+//     <span
+//       aria-hidden="true"
+//       className="pointer-events-none absolute right-10 bottom-2 text-lg opacity-25 sm:text-xl"
+//       style={{ animation: 'floatSlow 6s ease-in-out infinite' }}
+//     >
+//       ⭐
+//     </span>
+
+//     {/* Soft glow blob */}
+//     <div
+//       aria-hidden="true"
+//       className="pointer-events-none absolute -left-10 -top-10 h-28 w-28 rounded-full blur-2xl"
+//       style={{ backgroundColor: '#FFD97A', opacity: 0.45 }}
+//     />
+
+//     <div className="relative flex items-start gap-3 sm:gap-4">
+//       {/* Reward badge */}
+//       <div
+//         className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full shadow-md sm:h-14 sm:w-14"
+//         style={{
+//           background:
+//             'linear-gradient(135deg, #F4C64E 0%, #E0A82E 100%)',
+//           border: '3px solid #FFFFFF',
+//         }}
+//       >
+//         <span className="text-xl sm:text-2xl" aria-hidden="true">
+//           🏆
+//         </span>
+//       </div>
+
+//       {/* Text content */}
+//       <div className="min-w-0 flex-1">
+//         <div className="flex flex-wrap items-center gap-2">
+//           <p
+//             className="text-sm font-extrabold leading-tight sm:text-base"
+//             style={{ fontFamily: FONT_HEADING, color: TEXT }}
+//           >
+//             Congratulations! You&apos;ve earned
+//           </p>
+//           <span
+//             className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold shadow-sm sm:text-sm"
+//             style={{
+//               background: '#FFFFFF',
+//               color: '#B8860B',
+//               border: '1px solid #F4C64E80',
+//               fontFamily: FONT_HEADING,
+//             }}
+//           >
+//             🪙 {Number(order.rewardPointsEarned).toLocaleString()}
+//             <span className="hidden sm:inline">&nbsp;pts</span>
+//           </span>
+//         </div>
+
+//         <p
+//           className="mt-1.5 text-xs leading-relaxed sm:text-sm"
+//           style={{ fontFamily: FONT_BODY, color: MUTED }}
+//         >
+//           Points will be added to your account after successful delivery and can
+//           be redeemed on future purchases.
+//         </p>
+//       </div>
+//     </div>
+
+//     {/* Subtle bottom shine line */}
+//     <div
+//       aria-hidden="true"
+//       className="pointer-events-none absolute inset-x-0 bottom-0 h-1"
+//       style={{
+//         background:
+//           'linear-gradient(90deg, transparent, #F4C64E, transparent)',
+//         opacity: 0.6,
+//       }}
+//     />
+//   </motion.div>
+// )}
+
 //           {/* ============================================================
 //               ORDER REFERENCE
 //           ============================================================ */}
@@ -1205,13 +1248,13 @@
 //             initial="hidden"
 //             animate="visible"
 //             variants={fadeUp}
-//             className="relative bg-white rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-[0_20px_60px_-24px_rgba(41,54,47,0.18)] border"
+//             className="relative bg-white rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-[0_20px_60px_-24px_rgba(50,121,183,0.16)] border"
 //             style={{ borderColor: BORDER }}
 //           >
 //             <div
 //               className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl"
 //               style={{
-//                 background: `linear-gradient(90deg, ${BRAND} 0%, ${BRAND_DARK} 60%, ${SAGE} 100%)`,
+//                 background: `linear-gradient(90deg, ${BRAND} 0%, ${ACCENT} 58%, ${SAGE} 100%)`,
 //               }}
 //             />
 
@@ -1246,7 +1289,7 @@
 //                   disabled={pdfLoading}
 //                   className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition-all border text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90"
 //                   style={{
-//                     background: '#f0f5ed',
+//                     background: '#E7F8EE',
 //                     borderColor: `${SAGE}40`,
 //                     color: TEXT,
 //                     fontFamily: FONT_BODY,
@@ -1308,7 +1351,7 @@
 //                 style={{
 //                   background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
 //                   fontFamily: FONT_BODY,
-//                   boxShadow: '0 8px 24px -8px rgba(204,29,52,0.5)',
+//                   boxShadow: '0 8px 24px -8px rgba(50,121,183,0.38)',
 //                 }}
 //               >
 //                 <FaSearch className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -1420,7 +1463,7 @@
 //                                 ? `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`
 //                                 : CREAM,
 //                               color: isCompleted ? '#fff' : MUTED,
-//                               boxShadow: isCompleted ? `0 4px 12px -2px rgba(204,29,52,0.35)` : 'none',
+//                               boxShadow: isCompleted ? `0 4px 12px -2px rgba(50,121,183,0.28)` : 'none',
 //                               ringColor: `${BRAND}33`,
 //                             }}
 //                           >
@@ -1457,7 +1500,7 @@
 //             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4">
 //               <div
 //                 className="p-3 sm:p-4 rounded-xl border"
-//                 style={{ background: '#f0f5ed', borderColor: BORDER }}
+//                 style={{ background: '#E7F8EE', borderColor: BORDER }}
 //               >
 //                 <p className="text-[10px] sm:text-xs uppercase tracking-wider font-semibold mb-2 sm:mb-3" style={{ fontFamily: FONT_BODY, color: MUTED }}>
 //                   Customer Information
@@ -1486,7 +1529,7 @@
 
 //               <div
 //                 className="p-3 sm:p-4 rounded-xl border"
-//                 style={{ background: '#f0f5ed', borderColor: BORDER }}
+//                 style={{ background: '#E7F8EE', borderColor: BORDER }}
 //               >
 //                 <p className="text-[10px] sm:text-xs uppercase tracking-wider font-semibold mb-2 sm:mb-3" style={{ fontFamily: FONT_BODY, color: MUTED }}>
 //                   Delivery Address
@@ -1523,7 +1566,7 @@
 //             {/* Order Summary */}
 //             <div
 //               className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 p-2 sm:p-3 rounded-lg border"
-//               style={{ background: '#f0f5ed', borderColor: BORDER }}
+//               style={{ background: '#E7F8EE', borderColor: BORDER }}
 //             >
 //               <div>
 //                 <p className="text-[8px] sm:text-[10px] uppercase tracking-wider" style={{ fontFamily: FONT_BODY, color: MUTED }}>Order ID</p>
@@ -1600,7 +1643,7 @@
 //                             badgeDisplay = (
 //                               <span
 //                                 className={`text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded ml-1 ${
-//                                   row.badge === 'Product' ? 'bg-[#f7f4ef] text-[#687169]' :
+//                                   row.badge === 'Product' ? 'bg-[#FFFAF2] text-[#6B7280]' :
 //                                   row.badge === 'Variant' ? 'bg-purple-50 text-purple-700' :
 //                                   row.badge === 'Sub' ? 'bg-blue-50 text-blue-700' : ''
 //                                 }`}
@@ -1616,7 +1659,7 @@
 //                             discountDisplay = (
 //                               <span
 //                                 className="text-[8px] sm:text-[9px] px-1 py-0.5 rounded"
-//                                 style={{ background: '#f0f5ed', color: SAGE_DARK, fontFamily: FONT_BODY }}
+//                                 style={{ background: '#E7F8EE', color: SAGE_DARK, fontFamily: FONT_BODY }}
 //                               >
 //                                 Save {Math.round(((row.originalPrice - row.price) / row.originalPrice) * 100)}%
 //                               </span>
@@ -1645,9 +1688,9 @@
 //                           return (
 //                             <tr 
 //                               key={`${groupIndex}-${rowIndex}`} 
-//                               className={`border-b transition-colors hover:bg-[#f7f4ef]/60 ${
+//                               className={`border-b transition-colors hover:bg-[#FFFAF2]/60 ${
 //                                 rowIndex === 0 ? 'border-t' : ''
-//                               } ${isHeaderRow ? 'bg-[#f7f4ef]/40' : ''}`}
+//                               } ${isHeaderRow ? 'bg-[#FFFAF2]/40' : ''}`}
 //                               style={{ borderColor: BORDER }}
 //                             >
 //                               <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: MUTED }}>
@@ -1926,7 +1969,7 @@
 //                         <tr
 //                           className="border-t"
 //                           style={{
-//                             background: '#f0f5ed',
+//                             background: '#E7F8EE',
 //                             borderColor: `${SAGE_DARK}4D`,
 //                           }}
 //                         >
@@ -1967,7 +2010,7 @@
 //             {order.customerInfo.note && (
 //               <div
 //                 className="mt-3 p-2 sm:p-3 rounded-xl border"
-//                 style={{ background: '#f0f5ed', borderColor: BORDER }}
+//                 style={{ background: '#E7F8EE', borderColor: BORDER }}
 //               >
 //                 <p className="text-[10px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Order Note</p>
 //                 <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.note}</p>
@@ -1984,13 +2027,28 @@
 //             variants={fadeUp}
 //             className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"
 //           >
+//             {isLoggedIn && (
+//               <Link
+//                 href="/customer/dashboard"
+//                 className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all font-semibold uppercase tracking-[0.12em] shadow-md hover:shadow-lg hover:opacity-90 text-sm border"
+//                 style={{
+//                   background: CREAM_SOFT,
+//                   color: BRAND_DARK,
+//                   borderColor: BORDER,
+//                   fontFamily: FONT_BODY,
+//                 }}
+//               >
+//                 <FaUser className="w-4 h-4 sm:w-5 sm:h-5" />
+//                 Go to Dashboard
+//               </Link>
+//             )}
 //             <Link 
 //               href="/products" 
 //               className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-white rounded-xl transition-all font-semibold uppercase tracking-[0.12em] shadow-md hover:shadow-lg hover:opacity-90 text-sm"
 //               style={{
 //                 background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
 //                 fontFamily: FONT_BODY,
-//                 boxShadow: '0 8px 24px -8px rgba(204,29,52,0.5)',
+//                 boxShadow: '0 8px 24px -8px rgba(50,121,183,0.38)',
 //               }}
 //             >
 //               <FaShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1999,43 +2057,45 @@
 //           </motion.div>
 
 //           {/* ============================================================
-//               SUPPORT INFO
+//               SUPPORT INFO — shows ONLY if footer has contacts
 //           ============================================================ */}
-//           <motion.div
-//             initial="hidden"
-//             animate="visible"
-//             variants={fadeUp}
-//             className="mt-6 text-center"
-//           >
-//             <div className="flex items-center justify-center gap-2 mb-2">
-//               <FaLeaf className="w-3 h-3" style={{ color: SAGE }} />
-//               <p
-//                 className="text-[10px] uppercase tracking-[0.2em] font-semibold"
-//                 style={{ fontFamily: FONT_BODY, color: MUTED }}
-//               >
-//                 Need help? Contact support
-//               </p>
-//               <FaLeaf className="w-3 h-3" style={{ color: SAGE }} />
-//             </div>
-//             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-2">
-//               {contactItems.map((contact, index) => (
-//                 <button
-//                   key={index}
-//                   onClick={() => handleContactClick(contact)}
-//                   className={`flex items-center gap-1 hover:opacity-80 text-xs sm:text-sm transition-colors ${getIconColor(contact.icon)}`}
-//                   style={{ fontFamily: FONT_BODY }}
+//           {contactItems.length > 0 && (
+//             <motion.div
+//               initial="hidden"
+//               animate="visible"
+//               variants={fadeUp}
+//               className="mt-6 text-center"
+//             >
+//               <div className="flex items-center justify-center gap-2 mb-2">
+//                 <FaLeaf className="w-3 h-3" style={{ color: SAGE }} />
+//                 <p
+//                   className="text-[10px] uppercase tracking-[0.2em] font-semibold"
+//                   style={{ fontFamily: FONT_BODY, color: MUTED }}
 //                 >
-//                   {getIconComponent(contact.icon, "w-3 h-3 sm:w-4 sm:h-4")}
-//                   <span className="hidden xs:inline">{contact.label}</span>
-//                   <span className="xs:hidden">
-//                     {contact.label === 'Phone' ? 'Call' : 
-//                      contact.label === 'Email' ? 'Email' : 
-//                      contact.label === 'WhatsApp' ? 'WhatsApp' : contact.label}
-//                   </span>
-//                 </button>
-//               ))}
-//             </div>
-//           </motion.div>
+//                   Need help? Contact support
+//                 </p>
+//                 <FaLeaf className="w-3 h-3" style={{ color: SAGE }} />
+//               </div>
+//               <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-2">
+//                 {contactItems.map((contact, index) => (
+//                   <button
+//                     key={index}
+//                     onClick={() => handleContactClick(contact)}
+//                     className={`flex items-center gap-1 hover:opacity-80 text-xs sm:text-sm transition-colors ${getIconColor(contact.icon)}`}
+//                     style={{ fontFamily: FONT_BODY }}
+//                   >
+//                     {getIconComponent(contact.icon, "w-3 h-3 sm:w-4 sm:h-4")}
+//                     <span className="hidden xs:inline">{contact.label}</span>
+//                     <span className="xs:hidden">
+//                       {contact.label === 'Phone' ? 'Call' : 
+//                        contact.label === 'Email' ? 'Email' : 
+//                        contact.label === 'WhatsApp' ? 'WhatsApp' : contact.label}
+//                     </span>
+//                   </button>
+//                 ))}
+//               </div>
+//             </motion.div>
+//           )}
 
 //           {/* ============================================================
 //               BRAND FOOTER
@@ -2051,7 +2111,7 @@
 //               style={{ fontFamily: FONT_BODY, color: TEXT }}
 //             >
 //               <FaHeart className="text-[10px] sm:text-xs" style={{ color: BRAND }} />
-//               <span>Beauty • Care • Confidence</span>
+//               <span>Play • Learn • Imagine</span>
 //               <FaHeart className="text-[10px] sm:text-xs" style={{ color: BRAND }} />
 //             </div>
 //           </motion.div>
@@ -2063,6 +2123,7 @@
 //     </>
 //   );
 // }
+
 
 
 
@@ -2126,20 +2187,28 @@ import { generateInvoicePDF } from '@/utils/invoicePDF';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 // ============================================================
-// 🎨 NISHAT'S COLLECTION — SAME PALETTE AS TRACK PAGE
+// TOYMART BRAND TOKENS  (mirrors components/contact/ContactClient.jsx)
 // ============================================================
-const BRAND = '#CC1D34';
-const BRAND_DARK = '#8A2530';
-const SAGE = '#8B9D83';
-const SAGE_DARK = '#6b7d63';
-const CREAM = '#f7f4ef';
-const CREAM_SOFT = '#fbf9f5';
-const BORDER = '#e8e2d6';
-const TEXT = '#29362f';
-const MUTED = '#687169';
+const BRAND = '#2f686e';           // Primary teal
+const BRAND_DARK = '#25565b';      // Deep teal
+const BRAND_LIGHT = '#D4EDEE';     // Soft teal
+const BRAND_SOFT_BG = '#F8FBFB';   // Page-soft background
+const PEACH_GLOW = '#FFEEE1';      // Peach accent
+const MINT_GLOW = '#D0FAE7';       // Mint accent
+const SUNNY_GLOW = '#FFF1BA';      // Sunny accent
+const SKY_GLOW = '#E6F4FA';        // Sky light
+const SKY_DEEP = '#D4EFF7';        // Sky deep
+const SKY_FORM = '#EFF8FC';        // Form surface
+const TEXT_PRIMARY = '#1f2937';    // Ink
+const TEXT_MUTED = '#6b7280';      // Muted gray
+const TEXT_SOFT = '#9ca3af';       // Soft gray
+const BORDER = '#e5e7eb';          // Hairline
+const SUCCESS = '#406657';         // Green for success
+const DANGER = '#BA1A1A';          // Red for errors
+const STAR = '#DCBF00';            // Gold star
 
-const FONT_HEADING = "'Fraunces', serif";
-const FONT_BODY = "'Plus Jakarta Sans', 'Inter', sans-serif";
+const FONT_HEADING = "'Poppins', 'Inter', 'Segoe UI', Arial, sans-serif";
+const FONT_BODY = "'Inter', -apple-system, 'Segoe UI', Arial, sans-serif";
 
 // ============================================================
 // HELPER: Get color name
@@ -2217,6 +2286,7 @@ export default function ThankYouClient() {
   const orderId = searchParams.get('orderId');
   const sessionIdFromUrl = searchParams.get('sessionId');
   const [order, setOrder] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -2225,9 +2295,13 @@ export default function ThankYouClient() {
     items: true,
     details: false
   });
-  
+
   const [footerData, setFooterData] = useState(null);
   const [isFooterLoading, setIsFooterLoading] = useState(true);
+
+  useEffect(() => {
+    setIsLoggedIn(Boolean(localStorage.getItem('token')));
+  }, []);
 
   // ============================================================
   // FETCH FOOTER DATA — no hardcoded fallback, uses backend only
@@ -2283,7 +2357,7 @@ export default function ThankYouClient() {
         value: phoneValue,
         link: `tel:${cleanPhone}`,
         cleanValue: cleanPhone,
-        color: 'text-[#CC1D34]'
+        color: `text-[${BRAND}]`
       });
     }
 
@@ -2297,7 +2371,7 @@ export default function ThankYouClient() {
         value: emailValue,
         link: `mailto:${emailValue}`,
         cleanValue: emailValue,
-        color: 'text-[#CC1D34]'
+        color: `text-[${BRAND}]`
       });
     }
 
@@ -2312,7 +2386,7 @@ export default function ThankYouClient() {
         value: whatsappValue,
         link: `https://wa.me/${cleanPhone}`,
         cleanValue: cleanPhone,
-        color: 'text-[#6b7d63]'
+        color: `text-[${SUCCESS}]`
       });
     }
 
@@ -2369,36 +2443,36 @@ export default function ThankYouClient() {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
       const sessionId = sessionIdFromUrl || localStorage.getItem('cartSessionId');
       const token = localStorage.getItem('token');
-      
+
       const headers = {};
-      
+
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
-      
+
       if (sessionId) {
         headers['x-session-id'] = sessionId;
       }
-      
+
       const response = await fetch(`${apiUrl}/api/orders/${orderId}`, {
         headers
       });
-      
+
       const data = await response.json();
-      
+
       if (data.success) {
         setOrder(data.data);
       } else {
         if (data.error === 'Unauthorized to view this order' && !token) {
           const retryResponse = await fetch(`${apiUrl}/api/orders/${orderId}`);
           const retryData = await retryResponse.json();
-          
+
           if (retryData.success) {
             setOrder(retryData.data);
             return;
           }
         }
-        
+
         setError(data.error || 'Failed to load order details');
       }
     } catch (error) {
@@ -2432,13 +2506,13 @@ export default function ThankYouClient() {
   // ============================================================
   const getColorDisplay = (item) => {
     if (item.colors && Array.isArray(item.colors) && item.colors.length > 0) {
-      const hasValidColors = item.colors.some(c => 
-        c.color && 
-        c.color !== 'null' && 
-        c.color !== '' && 
+      const hasValidColors = item.colors.some(c =>
+        c.color &&
+        c.color !== 'null' &&
+        c.color !== '' &&
         c.color !== 'undefined'
       );
-      
+
       if (hasValidColors) {
         return item.colors
           .filter(c => c.color && c.color !== 'null' && c.color !== '' && c.color !== 'undefined')
@@ -2449,10 +2523,10 @@ export default function ThankYouClient() {
           }));
       }
     }
-    
-    if (item.selectedColor && 
-        item.selectedColor !== 'null' && 
-        item.selectedColor !== '' && 
+
+    if (item.selectedColor &&
+        item.selectedColor !== 'null' &&
+        item.selectedColor !== '' &&
         item.selectedColor !== 'undefined') {
       return [{
         color: item.selectedColor,
@@ -2460,7 +2534,7 @@ export default function ThankYouClient() {
         price: item.discountPrice || item.regularPrice
       }];
     }
-    
+
     return [];
   };
 
@@ -2469,12 +2543,12 @@ export default function ThankYouClient() {
   // ============================================================
   const groupItemsForDisplay = (items) => {
     if (!items || items.length === 0) return [];
-    
+
     const productGroups = {};
-    
+
     items.forEach(item => {
       const productId = item.productId?.toString() || 'unknown';
-      
+
       if (!productGroups[productId]) {
         productGroups[productId] = {
           productId: productId,
@@ -2491,17 +2565,17 @@ export default function ThankYouClient() {
           variantDetails: item.variantDetails || []
         };
       }
-      
+
       productGroups[productId].items.push(item);
-      
+
       if (item.isVariant || item.isSubVariant || (item.variantDetails && item.variantDetails.length > 0)) {
         productGroups[productId].hasVariants = true;
       }
-      
+
       if (item.isSubVariant) {
         productGroups[productId].hasSubVariants = true;
       }
-      
+
       if (item.variantDetails && item.variantDetails.length > 0) {
         item.variantDetails.forEach(variant => {
           if (variant.subVariants && variant.subVariants.length > 0) {
@@ -2510,68 +2584,68 @@ export default function ThankYouClient() {
         });
       }
     });
-    
+
     const result = [];
-    
+
     Object.values(productGroups).forEach(group => {
-      const baseItems = group.items.filter(item => 
-        !item.isVariant && 
-        !item.isSubVariant && 
+      const baseItems = group.items.filter(item =>
+        !item.isVariant &&
+        !item.isSubVariant &&
         item.isBaseProduct !== false
       );
-      
-      const variantItems = group.items.filter(item => 
-        item.isVariant === true && 
+
+      const variantItems = group.items.filter(item =>
+        item.isVariant === true &&
         !item.isSubVariant
       );
-      
-      const subVariantItems = group.items.filter(item => 
+
+      const subVariantItems = group.items.filter(item =>
         item.isSubVariant === true
       );
-      
+
       const hasNestedVariants = group.variantDetails && group.variantDetails.length > 0;
-      
+
       const rows = [];
       const hasAnyVariants = variantItems.length > 0 || subVariantItems.length > 0 || hasNestedVariants;
-      
+
       // Base product row
       if (baseItems.length > 0) {
         let totalBaseQuantity = 0;
         let totalBasePrice = 0;
         let baseColor = null;
         let hasBaseColor = false;
-        
+
         baseItems.forEach(item => {
           const colorData = getColorDisplay(item);
           const price = item.discountPrice || item.regularPrice || 0;
           totalBaseQuantity += item.quantity || 0;
           totalBasePrice += price * (item.quantity || 0);
-          
+
           if (colorData.length > 0 && !hasBaseColor) {
             baseColor = colorData[0].color;
             hasBaseColor = true;
           }
         });
-        
+
         let variantTotalQuantity = 0;
         let variantTotalPrice = 0;
-        
+
         variantItems.forEach(v => {
-          const price = v.variantDiscountPrice > 0 ? v.variantDiscountPrice : 
+          const price = v.variantDiscountPrice > 0 ? v.variantDiscountPrice :
                        v.variantRegularPrice > 0 ? v.variantRegularPrice :
                        v.discountPrice || v.regularPrice || 0;
           variantTotalQuantity += v.quantity || 0;
           variantTotalPrice += price * (v.quantity || 0);
         });
-        
+
         subVariantItems.forEach(s => {
-          const price = s.variantDiscountPrice > 0 ? s.variantDiscountPrice : 
+          const price = s.variantDiscountPrice > 0 ? s.variantDiscountPrice :
                        s.variantRegularPrice > 0 ? s.variantRegularPrice :
                        s.discountPrice || s.regularPrice || 0;
           variantTotalQuantity += s.quantity || 0;
           variantTotalPrice += price * (s.quantity || 0);
         });
-        
+
         if (hasNestedVariants) {
           group.variantDetails.forEach(v => {
             if (v.subVariants && v.subVariants.length > 0) {
@@ -2590,10 +2664,10 @@ export default function ThankYouClient() {
             }
           });
         }
-        
+
         const finalQuantity = hasAnyVariants ? variantTotalQuantity : totalBaseQuantity;
         const finalTotal = hasAnyVariants ? variantTotalPrice : totalBasePrice;
-        
+
         rows.push({
           type: 'base',
           id: 'base',
@@ -2622,19 +2696,19 @@ export default function ThankYouClient() {
           showPrice: !hasAnyVariants
         });
       }
-      
+
       // Variant rows
       variantItems.forEach(item => {
         const colorData = getColorDisplay(item);
         const hasColor = colorData.length > 0;
-        const price = item.variantDiscountPrice > 0 ? item.variantDiscountPrice : 
+        const price = item.variantDiscountPrice > 0 ? item.variantDiscountPrice :
                      item.variantRegularPrice > 0 ? item.variantRegularPrice :
                      item.discountPrice || item.regularPrice || 0;
         const quantity = item.quantity || 0;
         const total = price * quantity;
         const originalPrice = item.variantRegularPrice > 0 && item.variantDiscountPrice > 0 ? item.variantRegularPrice : null;
         const hasDiscount = originalPrice && originalPrice > price;
-        
+
         rows.push({
           type: 'variant',
           id: item.variantId || `variant-${rows.length}`,
@@ -2663,25 +2737,25 @@ export default function ThankYouClient() {
           showPrice: true
         });
       });
-      
+
       // Sub-variant rows
       subVariantItems.forEach(item => {
         const colorData = getColorDisplay(item);
         const hasColor = colorData.length > 0;
-        const price = item.variantDiscountPrice > 0 ? item.variantDiscountPrice : 
+        const price = item.variantDiscountPrice > 0 ? item.variantDiscountPrice :
                      item.variantRegularPrice > 0 ? item.variantRegularPrice :
                      item.discountPrice || item.regularPrice || 0;
         const quantity = item.quantity || 0;
         const total = price * quantity;
         const originalPrice = item.variantRegularPrice > 0 && item.variantDiscountPrice > 0 ? item.variantRegularPrice : null;
         const hasDiscount = originalPrice && originalPrice > price;
-        
+
         let parentVariantName = item.variantName || 'Variant';
         const parentVariant = variantItems.find(v => v.variantId === item.variantId);
         if (parentVariant) {
           parentVariantName = parentVariant.variantName || 'Variant';
         }
-        
+
         rows.push({
           type: 'subVariant',
           id: item.subVariantId || `sub-${rows.length}`,
@@ -2710,12 +2784,12 @@ export default function ThankYouClient() {
           showPrice: true
         });
       });
-      
+
       // Process nested variantDetails
       if (hasNestedVariants && rows.filter(r => r.isVariant || r.isSubVariant).length === 0) {
         group.variantDetails.forEach(variant => {
           const hasSubVariants = variant.subVariants && variant.subVariants.length > 0;
-          
+
           if (hasSubVariants) {
             rows.push({
               type: 'variant',
@@ -2745,7 +2819,7 @@ export default function ThankYouClient() {
               isHeader: true,
               showPrice: false
             });
-            
+
             variant.subVariants.forEach(sub => {
               const subPrice = sub.subVariantDiscountPrice > 0 ? sub.subVariantDiscountPrice :
                               sub.subVariantRegularPrice > 0 ? sub.subVariantRegularPrice :
@@ -2754,7 +2828,7 @@ export default function ThankYouClient() {
               const subTotal = subPrice * subQuantity;
               const subOriginalPrice = sub.subVariantRegularPrice > 0 && sub.subVariantDiscountPrice > 0 ? sub.subVariantRegularPrice : null;
               const subHasDiscount = subOriginalPrice && subOriginalPrice > subPrice;
-              
+
               rows.push({
                 type: 'subVariant',
                 id: sub.subVariantId || `sub-${rows.length}`,
@@ -2790,7 +2864,7 @@ export default function ThankYouClient() {
             const total = price * quantity;
             const originalPrice = variant.variantRegularPrice > 0 && variant.variantDiscountPrice > 0 ? variant.variantRegularPrice : null;
             const hasDiscount = originalPrice && originalPrice > price;
-            
+
             rows.push({
               type: 'variant',
               id: variant.variantId || `variant-${rows.length}`,
@@ -2821,7 +2895,7 @@ export default function ThankYouClient() {
           }
         });
       }
-      
+
       // Fallback
       if (rows.length === 0 && group.items.length > 0) {
         const firstItem = group.items[0];
@@ -2830,7 +2904,7 @@ export default function ThankYouClient() {
         const price = firstItem.discountPrice || firstItem.regularPrice || 0;
         const quantity = firstItem.quantity || 0;
         const total = price * quantity;
-        
+
         rows.push({
           type: 'base',
           id: 'base',
@@ -2859,7 +2933,7 @@ export default function ThankYouClient() {
           showPrice: true
         });
       }
-      
+
       result.push({
         productId: group.productId,
         productName: group.productName,
@@ -2871,7 +2945,7 @@ export default function ThankYouClient() {
         subtotal: rows.reduce((sum, row) => sum + row.total, 0)
       });
     });
-    
+
     return result;
   };
 
@@ -2903,30 +2977,30 @@ export default function ThankYouClient() {
   };
 
   // ============================================================
-  // ✅ GET STATUS COLOR — matches track page palette
+  // GET STATUS COLOR — ToyMart palette
   // ============================================================
   const getStatusColor = (status) => {
     const colors = {
-      'placed': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-      'follow_up': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-      'accepted': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-      'approved': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
+      'placed': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
+      'follow_up': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
+      'accepted': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
+      'approved': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
       'hold': 'text-amber-700 bg-amber-50 border-amber-200',
-      'ready_to_ship': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-      'courier_assigned': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
+      'ready_to_ship': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
+      'courier_assigned': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
       'rejected': 'text-red-700 bg-red-50 border-red-200',
       'cancelled': 'text-red-700 bg-red-50 border-red-200',
       'reminder': 'text-amber-700 bg-amber-50 border-amber-200',
-      'processing': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
-      'shipped': 'text-[#8B9D83] bg-[#f0f5ed] border-[#8B9D83]/25',
+      'processing': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
+      'shipped': `text-[${BRAND}] bg-[${SKY_FORM}] border-[${BRAND}]/25`,
       'out_for_delivery': 'text-orange-700 bg-orange-50 border-orange-200',
-      'delivered': 'text-[#6b7d63] bg-[#f0f5ed] border-[#6b7d63]/25',
+      'delivered': `text-[${SUCCESS}] bg-[${MINT_GLOW}] border-[${SUCCESS}]/25`,
       'refunded': 'text-amber-700 bg-amber-50 border-amber-200',
       'failed': 'text-red-700 bg-red-50 border-red-200',
       'returned': 'text-purple-700 bg-purple-50 border-purple-200',
       'partial_delivery': 'text-amber-700 bg-amber-50 border-amber-200'
     };
-    return colors[status] || 'text-[#687169] bg-[#f7f4ef] border-[#e8e2d6]';
+    return colors[status] || `text-[${TEXT_MUTED}] bg-[${BRAND_SOFT_BG}] border-[${BORDER}]`;
   };
 
   // ============================================================
@@ -2948,13 +3022,13 @@ export default function ThankYouClient() {
   // ============================================================
   const getIconColor = (iconName) => {
     const colors = {
-      'FaPhone': 'text-[#CC1D34]',
-      'FaEnvelope': 'text-[#CC1D34]',
-      'FaWhatsapp': 'text-[#6b7d63]',
-      'FaMapMarkerAlt': 'text-[#CC1D34]',
-      'FaHeadset': 'text-[#CC1D34]'
+      'FaPhone': `text-[${BRAND}]`,
+      'FaEnvelope': `text-[${BRAND}]`,
+      'FaWhatsapp': `text-[${SUCCESS}]`,
+      'FaMapMarkerAlt': `text-[${BRAND}]`,
+      'FaHeadset': `text-[${BRAND}]`
     };
-    return colors[iconName] || 'text-[#CC1D34]';
+    return colors[iconName] || `text-[${BRAND}]`;
   };
 
   // ============================================================
@@ -2993,10 +3067,10 @@ export default function ThankYouClient() {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen pt-20 flex items-center justify-center" style={{ background: CREAM }}>
+        <div className="min-h-screen pt-20 flex items-center justify-center" style={{ background: SKY_GLOW }}>
           <div className="text-center">
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-[3px] border-t-transparent" style={{ borderColor: BRAND, borderTopColor: 'transparent' }} />
-            <p className="mt-4 text-xs tracking-wide" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+            <p className="mt-4 text-xs tracking-wide" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>
               Loading your order...
             </p>
           </div>
@@ -3013,35 +3087,34 @@ export default function ThankYouClient() {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen pt-20" style={{ background: CREAM }}>
+        <div className="min-h-screen pt-20" style={{ background: SKY_GLOW }}>
           <div className="container mx-auto px-4 max-w-3xl text-center py-16">
             <div className="bg-white rounded-2xl p-8 sm:p-12 shadow-sm border" style={{ borderColor: BORDER }}>
               <div className="w-20 h-20 mx-auto mb-4 bg-red-50 rounded-full flex items-center justify-center border border-red-200">
                 <FaExclamationTriangle className="w-10 h-10 text-red-500" />
               </div>
-              <h2 className="text-2xl font-light mb-2" style={{ fontFamily: FONT_HEADING, color: TEXT }}>
+              <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}>
                 Order Not Found
               </h2>
-              <p className="text-sm mb-6" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+              <p className="text-sm mb-6" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>
                 {error || 'Unable to load order details'}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link 
-                  href="/" 
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-white rounded-xl transition-all font-medium shadow-md hover:shadow-lg hover:opacity-90 text-sm uppercase tracking-[0.12em]"
+                <Link
+                  href="/"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-white rounded-full transition-all font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm uppercase tracking-[0.12em]"
                   style={{
-                    background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
+                    background: BRAND,
                     fontFamily: FONT_BODY,
-                    boxShadow: '0 8px 24px -8px rgba(204,29,52,0.5)',
                   }}
                 >
                   <FaHome className="w-4 h-4" />
                   Return Home
                 </Link>
-                <Link 
-                  href="/track" 
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 border rounded-xl transition-colors font-medium text-sm"
-                  style={{ borderColor: BORDER, color: TEXT, fontFamily: FONT_BODY }}
+                <Link
+                  href="/track"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 rounded-full transition-colors font-semibold text-sm"
+                  style={{ borderColor: `${BRAND}4D`, color: BRAND, fontFamily: FONT_BODY }}
                 >
                   <FaSearch className="w-4 h-4" />
                   Track Order
@@ -3062,8 +3135,8 @@ export default function ThankYouClient() {
   const isRejected = order.orderStatus === 'rejected';
   const isPartialDelivery = order.orderStatus === 'partial_delivery';
   const isReturnedOrder = order.orderStatus === 'returned';
-  
-  // ✅ Returned items for the new table
+
+  // Returned items for the new table
   const returnedItems = (order.deliveryItems || []).filter(
     (di) => (di.returnedQuantity || 0) > 0
   );
@@ -3078,7 +3151,7 @@ export default function ThankYouClient() {
     : Math.max(0, (order.total || 0) - returnedValue);
 
   const showReturnedSection = returnedItems.length > 0 && (isPartialDelivery || isReturnedOrder);
-  
+
   const getStatusTimeline = () => {
     if (!order.statusHistory || order.statusHistory.length === 0) {
       return [
@@ -3092,10 +3165,10 @@ export default function ThankYouClient() {
         }
       ];
     }
-    
+
     const uniqueStatuses = [];
     const seen = new Set();
-    
+
     order.statusHistory.forEach(entry => {
       if (!seen.has(entry.status)) {
         seen.add(entry.status);
@@ -3107,7 +3180,7 @@ export default function ThankYouClient() {
         });
       }
     });
-    
+
     const hasCurrentStatus = uniqueStatuses.some(s => s.status === order.orderStatus);
     if (!hasCurrentStatus) {
       uniqueStatuses.push({
@@ -3117,19 +3190,19 @@ export default function ThankYouClient() {
         color: getStatusColor(order.orderStatus)
       });
     }
-    
+
     if (uniqueStatuses.length > 0) {
       uniqueStatuses[uniqueStatuses.length - 1].isCurrent = true;
       uniqueStatuses[uniqueStatuses.length - 1].isCompleted = true;
     }
-    
+
     uniqueStatuses.forEach((s, index) => {
       s.isCompleted = true;
       if (index === uniqueStatuses.length - 1) {
         s.isCurrent = true;
       }
     });
-    
+
     return uniqueStatuses;
   };
 
@@ -3148,20 +3221,24 @@ export default function ThankYouClient() {
   return (
     <>
       <Navbar />
-      
-      <main className="relative min-h-screen pt-16 pb-8 overflow-hidden" style={{ background: CREAM }}>
-        {/* Soft background shapes — matches track page */}
+
+      <main className="relative min-h-screen pt-16 pb-8 overflow-hidden" style={{ background: SKY_GLOW }}>
+        {/* Soft background shapes */}
         <div
           className="pointer-events-none absolute w-[500px] h-[500px] rounded-full blur-[120px] opacity-30"
-          style={{ background: '#d7dfd2', top: '-200px', left: '-160px' }}
+          style={{ background: PEACH_GLOW, top: '-200px', left: '-160px' }}
         />
         <div
           className="pointer-events-none absolute w-[450px] h-[450px] rounded-full blur-[120px] opacity-25"
-          style={{ background: '#e7d9d0', top: '120px', right: '-140px' }}
+          style={{ background: SUNNY_GLOW, top: '120px', right: '-140px' }}
+        />
+        <div
+          className="pointer-events-none absolute w-[400px] h-[400px] rounded-full blur-[120px] opacity-20"
+          style={{ background: MINT_GLOW, bottom: '80px', left: '30%' }}
         />
 
         <div className="relative z-10 container mx-auto px-3 sm:px-4 max-w-4xl -mt-14">
-          
+
           {/* ============================================================
               SUCCESS HEADER
           ============================================================ */}
@@ -3171,31 +3248,133 @@ export default function ThankYouClient() {
             variants={fadeUp}
             className="text-center mb-6 sm:mb-8"
           >
-           <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-2 sm:mb-3">
-  <DotLottieReact
-    src="/animations/check mark.lottie"
-    loop={false}
-    autoplay
-    className="w-full h-full"
-  />
-</div>
-          
-           
+            <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-2 sm:mb-3">
+              <DotLottieReact
+                src="/animations/check mark.lottie"
+                loop={false}
+                autoplay
+                className="w-full h-full"
+              />
+            </div>
 
-            <h1 
-              className="text-2xl sm:text-3xl font-light"
-              style={{ fontFamily: FONT_HEADING, color: TEXT }}
+
+            <h1
+              className="text-2xl sm:text-3xl font-bold leading-tight"
+              style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
             >
-              Thank You for Your Order! ✨
+              Thank You for Your Order!{' '}
+              <span
+                className="inline-block rounded-md px-2 py-0.5 -rotate-1 shadow-sm"
+                style={{ backgroundColor: SUNNY_GLOW, color: '#5B4E00' }}
+              >
+                ✨
+              </span>
             </h1>
-            
-            <p 
+
+            <p
               className="text-xs sm:text-sm mt-2 max-w-md mx-auto"
-              style={{ fontFamily: FONT_BODY, color: MUTED }}
+              style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}
             >
-              Your order has been placed successfully. We'll notify you when it ships.
+              Your order has been placed successfully. We&apos;ll notify you when it ships.
             </p>
           </motion.div>
+
+          {/* ============================================================
+              REWARD POINTS BANNER
+          ============================================================ */}
+          {isLoggedIn && Number(order.rewardPointsEarned) > 0 && (
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="relative mb-4 overflow-hidden rounded-2xl border px-4 py-4 shadow-md sm:mb-6 sm:px-5 sm:py-5"
+              style={{
+                background:
+                  'linear-gradient(135deg, #FFF8E5 0%, #FFEFC2 45%, #FFE6A7 100%)',
+                borderColor: '#F4C64E80',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-3 -top-3 text-4xl opacity-30 sm:text-5xl"
+                style={{ animation: 'floatSlow 4.5s ease-in-out infinite' }}
+              >
+                ✨
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-4 -left-2 text-3xl opacity-20 sm:text-4xl"
+                style={{ animation: 'floatSlow 5.2s ease-in-out infinite' }}
+              >
+                🎁
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-10 bottom-2 text-lg opacity-25 sm:text-xl"
+                style={{ animation: 'floatSlow 6s ease-in-out infinite' }}
+              >
+                ⭐
+              </span>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-10 -top-10 h-28 w-28 rounded-full blur-2xl"
+                style={{ backgroundColor: '#FFD97A', opacity: 0.45 }}
+              />
+
+              <div className="relative flex items-start gap-3 sm:gap-4">
+                <div
+                  className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full shadow-md sm:h-14 sm:w-14"
+                  style={{
+                    background: 'linear-gradient(135deg, #F4C64E 0%, #E0A82E 100%)',
+                    border: '3px solid #FFFFFF',
+                  }}
+                >
+                  <span className="text-xl sm:text-2xl" aria-hidden="true">🏆</span>
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p
+                      className="text-sm font-extrabold leading-tight sm:text-base"
+                      style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
+                    >
+                      Congratulations! You&apos;ve earned
+                    </p>
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold shadow-sm sm:text-sm"
+                      style={{
+                        background: '#FFFFFF',
+                        color: '#B8860B',
+                        border: '1px solid #F4C64E80',
+                        fontFamily: FONT_HEADING,
+                      }}
+                    >
+                      🪙 {Number(order.rewardPointsEarned).toLocaleString()}
+                      <span className="hidden sm:inline">&nbsp;pts</span>
+                    </span>
+                  </div>
+
+                  <p
+                    className="mt-1.5 text-xs leading-relaxed sm:text-sm"
+                    style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}
+                  >
+                    Points will be added to your account after successful delivery and can
+                    be redeemed on future purchases.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1"
+                style={{
+                  background: 'linear-gradient(90deg, transparent, #F4C64E, transparent)',
+                  opacity: 0.6,
+                }}
+              />
+            </motion.div>
+          )}
 
           {/* ============================================================
               ORDER REFERENCE
@@ -3204,30 +3383,30 @@ export default function ThankYouClient() {
             initial="hidden"
             animate="visible"
             variants={fadeUp}
-            className="relative bg-white rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-[0_20px_60px_-24px_rgba(41,54,47,0.18)] border"
+            className="relative bg-white rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-[0_20px_60px_-24px_rgba(47,104,110,0.16)] border"
             style={{ borderColor: BORDER }}
           >
             <div
               className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl"
               style={{
-                background: `linear-gradient(90deg, ${BRAND} 0%, ${BRAND_DARK} 60%, ${SAGE} 100%)`,
+                background: `linear-gradient(90deg, ${BRAND} 0%, ${SUNNY_GLOW} 58%, ${SUCCESS} 100%)`,
               }}
             />
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 mt-1">
               <div className="text-center sm:text-left">
-                <p className="text-[10px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider font-semibold" style={{ fontFamily: FONT_BODY, color: TEXT_SOFT }}>
                   Order Reference
                 </p>
-                <p 
-                  className="text-base sm:text-lg font-medium" 
-                  style={{ fontFamily: FONT_HEADING, color: TEXT }}
+                <p
+                  className="text-base sm:text-lg font-bold"
+                  style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
                 >
                   #{order.orderNumber || order._id.slice(-8).toUpperCase()}
                 </p>
-                <p 
-                  className="text-[9px] sm:text-xs" 
-                  style={{ fontFamily: FONT_BODY, color: MUTED }}
+                <p
+                  className="text-[9px] sm:text-xs"
+                  style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}
                 >
                   Placed on {new Date(order.createdAt).toLocaleDateString('en-BD', {
                     day: '2-digit',
@@ -3238,16 +3417,16 @@ export default function ThankYouClient() {
                   })}
                 </p>
               </div>
-              
+
               <div className="flex gap-2 flex-wrap justify-center">
                 <button
                   onClick={downloadPDF}
                   disabled={pdfLoading}
-                  className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition-all border text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90"
+                  className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition-all border-2 text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5"
                   style={{
-                    background: '#f0f5ed',
-                    borderColor: `${SAGE}40`,
-                    color: TEXT,
+                    background: MINT_GLOW,
+                    borderColor: `${SUCCESS}4D`,
+                    color: SUCCESS,
                     fontFamily: FONT_BODY,
                   }}
                 >
@@ -3258,7 +3437,7 @@ export default function ThankYouClient() {
                     </>
                   ) : (
                     <>
-                      <FaDownload className="w-3 h-3 sm:w-4 h-4" style={{ color: BRAND }} />
+                      <FaDownload className="w-3 h-3 sm:w-4 h-4" style={{ color: SUCCESS }} />
                       <span className="hidden sm:inline">Download Invoice</span>
                       <span className="sm:hidden">Invoice</span>
                     </>
@@ -3281,33 +3460,30 @@ export default function ThankYouClient() {
             <div className="flex items-center gap-3">
               <div
                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{
-                  background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
-                }}
+                style={{ background: BRAND }}
               >
                 <FaTruck className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 
-                  className="text-xs sm:text-sm font-medium"
-                  style={{ fontFamily: FONT_HEADING, color: TEXT }}
+                <h2
+                  className="text-xs sm:text-sm font-bold"
+                  style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
                 >
                   Track Your Order
                 </h2>
-                <p 
+                <p
                   className="text-[9px] sm:text-xs truncate"
-                  style={{ fontFamily: FONT_BODY, color: MUTED }}
+                  style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}
                 >
                   Track your order status using your phone number
                 </p>
               </div>
               <Link
                 href="/track"
-                className="flex-shrink-0 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-white rounded-xl transition-all text-[10px] sm:text-sm whitespace-nowrap font-semibold uppercase tracking-[0.08em] hover:opacity-90"
+                className="flex-shrink-0 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-white rounded-full transition-all text-[10px] sm:text-sm whitespace-nowrap font-semibold uppercase tracking-[0.08em] hover:-translate-y-0.5 shadow-md"
                 style={{
-                  background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
+                  background: BRAND,
                   fontFamily: FONT_BODY,
-                  boxShadow: '0 8px 24px -8px rgba(204,29,52,0.5)',
                 }}
               >
                 <FaSearch className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -3330,9 +3506,9 @@ export default function ThankYouClient() {
           >
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h2 
-                className="text-base sm:text-lg font-medium flex items-center gap-2" 
-                style={{ fontFamily: FONT_HEADING, color: TEXT }}
+              <h2
+                className="text-base sm:text-lg font-bold flex items-center gap-2"
+                style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
               >
                 <FaFileInvoice className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: BRAND }} />
                 Order Details
@@ -3356,7 +3532,7 @@ export default function ThankYouClient() {
               >
                 <div className="flex items-center gap-2 text-sm" style={{ color: '#b45309', fontFamily: FONT_BODY }}>
                   <FaTruck className="w-4 h-4" />
-                  <span className="font-medium">Partial Delivery</span>
+                  <span className="font-semibold">Partial Delivery</span>
                 </div>
                 <p className="text-xs mt-1" style={{ color: '#92400e', fontFamily: FONT_BODY }}>
                   Some items from this order were delivered and some were returned. See the Returned Items table below for details.
@@ -3375,7 +3551,7 @@ export default function ThankYouClient() {
               >
                 <div className="flex items-center gap-2 text-sm" style={{ color: '#7e22ce', fontFamily: FONT_BODY }}>
                   <FaUndo className="w-4 h-4" />
-                  <span className="font-medium">Order Returned</span>
+                  <span className="font-semibold">Order Returned</span>
                 </div>
                 <p className="text-xs mt-1" style={{ color: '#6b21a8', fontFamily: FONT_BODY }}>
                   All items from this order were returned.
@@ -3398,7 +3574,7 @@ export default function ThankYouClient() {
                         hour: '2-digit',
                         minute: '2-digit'
                       }) : '';
-                      
+
                       return (
                         <div key={step.status} className="flex flex-col items-center flex-1 min-w-[70px] sm:min-w-[80px] relative">
                           {!isLast && (
@@ -3411,35 +3587,33 @@ export default function ThankYouClient() {
                               }}
                             />
                           )}
-                          
+
                           <div
                             className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[8px] sm:text-xs font-bold z-10 ${isCurrent ? 'ring-2 sm:ring-4' : ''}`}
                             style={{
-                              background: isCompleted
-                                ? `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`
-                                : CREAM,
-                              color: isCompleted ? '#fff' : MUTED,
-                              boxShadow: isCompleted ? `0 4px 12px -2px rgba(204,29,52,0.35)` : 'none',
+                              background: isCompleted ? BRAND : SKY_FORM,
+                              color: isCompleted ? '#fff' : TEXT_MUTED,
+                              boxShadow: isCompleted ? `0 4px 12px -2px rgba(47,104,110,0.28)` : 'none',
                               ringColor: `${BRAND}33`,
                             }}
                           >
                             {isCompleted ? <FaCheck className="w-3 h-3 sm:w-4 sm:h-4" /> : index + 1}
                           </div>
-                          
+
                           <span
-                            className="text-[7px] sm:text-[9px] mt-1 sm:mt-1.5 text-center font-medium leading-tight"
+                            className="text-[7px] sm:text-[9px] mt-1 sm:mt-1.5 text-center font-semibold leading-tight"
                             style={{
                               fontFamily: FONT_BODY,
-                              color: isCompleted ? TEXT : `${MUTED}66`,
+                              color: isCompleted ? TEXT_PRIMARY : `${TEXT_MUTED}66`,
                             }}
                           >
                             {step.label}
                           </span>
-                          
+
                           {step.timestamp && (
                             <span
                               className="text-[6px] sm:text-[7px] mt-0.5 text-center max-w-[65px] sm:max-w-[90px] leading-tight"
-                              style={{ fontFamily: FONT_BODY, color: MUTED, opacity: 0.7 }}
+                              style={{ fontFamily: FONT_BODY, color: TEXT_MUTED, opacity: 0.7 }}
                             >
                               {formattedTime}
                             </span>
@@ -3456,63 +3630,63 @@ export default function ThankYouClient() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4">
               <div
                 className="p-3 sm:p-4 rounded-xl border"
-                style={{ background: '#f0f5ed', borderColor: BORDER }}
+                style={{ background: SKY_FORM, borderColor: `${BRAND}1A` }}
               >
-                <p className="text-[10px] sm:text-xs uppercase tracking-wider font-semibold mb-2 sm:mb-3" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider font-bold mb-2 sm:mb-3" style={{ fontFamily: FONT_BODY, color: BRAND }}>
                   Customer Information
                 </p>
                 <div className="space-y-1.5 sm:space-y-2">
                   <div>
-                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Full Name</p>
-                    <p className="text-xs sm:text-sm font-medium break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.fullName}</p>
+                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Full Name</p>
+                    <p className="text-xs sm:text-sm font-semibold break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.fullName}</p>
                   </div>
                   {order.customerInfo.email && (
                     <div>
-                      <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Email</p>
-                      <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.email}</p>
+                      <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Email</p>
+                      <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.email}</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Phone</p>
-                    <p className="text-xs sm:text-sm" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.phone}</p>
+                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Phone</p>
+                    <p className="text-xs sm:text-sm" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.phone}</p>
                   </div>
                   <div>
-                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Full Address</p>
-                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.address}</p>
+                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Full Address</p>
+                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.address}</p>
                   </div>
                 </div>
               </div>
 
               <div
                 className="p-3 sm:p-4 rounded-xl border"
-                style={{ background: '#f0f5ed', borderColor: BORDER }}
+                style={{ background: SKY_FORM, borderColor: `${BRAND}1A` }}
               >
-                <p className="text-[10px] sm:text-xs uppercase tracking-wider font-semibold mb-2 sm:mb-3" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider font-bold mb-2 sm:mb-3" style={{ fontFamily: FONT_BODY, color: BRAND }}>
                   Delivery Address
                 </p>
                 <div className="space-y-1.5 sm:space-y-2">
                   {order.customerInfo.area && (
                     <div>
-                      <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Area/Union</p>
-                      <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.area}</p>
+                      <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Area/Union</p>
+                      <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.area}</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Upazila/Thana</p>
-                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.zone}</p>
+                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Upazila/Thana</p>
+                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.zone}</p>
                   </div>
                   <div>
-                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>District/City</p>
-                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.city}</p>
+                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>District/City</p>
+                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.city}</p>
                   </div>
                   <div>
-                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Division</p>
-                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.division}</p>
+                    <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Division</p>
+                    <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.division}</p>
                   </div>
                   {order.customerInfo.zipCode && (
                     <div>
-                      <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Zip Code</p>
-                      <p className="text-xs sm:text-sm" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.zipCode}</p>
+                      <p className="text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Zip Code</p>
+                      <p className="text-xs sm:text-sm" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.zipCode}</p>
                     </div>
                   )}
                 </div>
@@ -3522,27 +3696,27 @@ export default function ThankYouClient() {
             {/* Order Summary */}
             <div
               className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 p-2 sm:p-3 rounded-lg border"
-              style={{ background: '#f0f5ed', borderColor: BORDER }}
+              style={{ background: SKY_FORM, borderColor: `${BRAND}1A` }}
             >
               <div>
-                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider" style={{ fontFamily: FONT_BODY, color: MUTED }}>Order ID</p>
-                <p className="text-[10px] sm:text-sm font-mono font-medium break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>
+                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider font-semibold" style={{ fontFamily: FONT_BODY, color: TEXT_SOFT }}>Order ID</p>
+                <p className="text-[10px] sm:text-sm font-mono font-semibold break-words" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>
                   {order.orderNumber || order._id.slice(-8).toUpperCase()}
                 </p>
               </div>
               <div>
-                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider" style={{ fontFamily: FONT_BODY, color: MUTED }}>Date</p>
-                <p className="text-[10px] sm:text-sm font-medium" style={{ fontFamily: FONT_BODY, color: TEXT }}>
+                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider font-semibold" style={{ fontFamily: FONT_BODY, color: TEXT_SOFT }}>Date</p>
+                <p className="text-[10px] sm:text-sm font-semibold" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>
                   {new Date(order.createdAt).toLocaleDateString('en-BD')}
                 </p>
               </div>
               <div>
-                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider" style={{ fontFamily: FONT_BODY, color: MUTED }}>Payment</p>
-                <p className="text-[10px] sm:text-sm font-medium capitalize" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.paymentMethod}</p>
+                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider font-semibold" style={{ fontFamily: FONT_BODY, color: TEXT_SOFT }}>Payment</p>
+                <p className="text-[10px] sm:text-sm font-semibold capitalize" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.paymentMethod}</p>
               </div>
               <div>
-                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider" style={{ fontFamily: FONT_BODY, color: MUTED }}>Status</p>
-                <p className="text-[10px] sm:text-sm font-medium capitalize" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.orderStatus}</p>
+                <p className="text-[8px] sm:text-[10px] uppercase tracking-wider font-semibold" style={{ fontFamily: FONT_BODY, color: TEXT_SOFT }}>Status</p>
+                <p className="text-[10px] sm:text-sm font-semibold capitalize" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.orderStatus}</p>
               </div>
             </div>
 
@@ -3555,51 +3729,51 @@ export default function ThankYouClient() {
                 className="flex items-center justify-between w-full py-2 text-left border-b"
                 style={{ borderColor: BORDER }}
               >
-                <span className="text-sm font-medium flex items-center gap-2" style={{ fontFamily: FONT_HEADING, color: TEXT }}>
+                <span className="text-sm font-bold flex items-center gap-2" style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}>
                   <FaShoppingBag className="w-4 h-4" style={{ color: BRAND }} />
                   Order Items ({groupedItems.reduce((acc, g) => acc + g.rows.length, 0)} items)
                 </span>
                 {expandedSections.items ? (
-                  <FaChevronUp className="w-4 h-4" style={{ color: MUTED }} />
+                  <FaChevronUp className="w-4 h-4" style={{ color: BRAND }} />
                 ) : (
-                  <FaChevronDown className="w-4 h-4" style={{ color: MUTED }} />
+                  <FaChevronDown className="w-4 h-4" style={{ color: BRAND }} />
                 )}
               </button>
-              
+
               {expandedSections.items && (
                 <div className="overflow-x-auto mt-3">
                   <table className="w-full text-[10px] sm:text-sm">
                     <thead>
-                      <tr className="border-b" style={{ borderColor: BORDER }}>
-                        <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: TEXT }}>#</th>
-                        <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: TEXT }}>Product / Variant</th>
-                        <th className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: TEXT }}>Qty</th>
-                        <th className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium hidden sm:table-cell" style={{ fontFamily: FONT_BODY, color: TEXT }}>Unit</th>
-                        <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium hidden sm:table-cell" style={{ fontFamily: FONT_BODY, color: TEXT }}>Price</th>
-                        <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: TEXT }}>Total</th>
+                      <tr className="border-b" style={{ borderColor: BORDER, background: BRAND_SOFT_BG }}>
+                        <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: BRAND }}>#</th>
+                        <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: BRAND }}>Product / Variant</th>
+                        <th className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: BRAND }}>Qty</th>
+                        <th className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold hidden sm:table-cell" style={{ fontFamily: FONT_BODY, color: BRAND }}>Unit</th>
+                        <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold hidden sm:table-cell" style={{ fontFamily: FONT_BODY, color: BRAND }}>Price</th>
+                        <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: BRAND }}>Total</th>
                       </tr>
                     </thead>
                     <tbody>
                       {groupedItems.map((productGroup, groupIndex) => {
                         const rows = productGroup.rows || [];
                         const hasVariants = productGroup.hasVariants;
-                        
+
                         if (rows.length === 0) return null;
-                        
+
                         let rowNumber = groupIndex + 1;
-                        
+
                         return rows.map((row, rowIndex) => {
                           const indent = row.indent || 0;
                           const paddingLeft = indent === 0 ? 'pl-1' : indent === 1 ? 'pl-4 sm:pl-5' : 'pl-7 sm:pl-9';
-                          
+
                           const showRowNumber = row.isBase ? rowNumber : '';
-                          
+
                           let badgeDisplay = null;
                           if (row.badge) {
                             badgeDisplay = (
                               <span
-                                className={`text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded ml-1 ${
-                                  row.badge === 'Product' ? 'bg-[#f7f4ef] text-[#687169]' :
+                                className={`text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded ml-1 font-semibold ${
+                                  row.badge === 'Product' ? 'bg-[#FFFAF2] text-[#6B7280]' :
                                   row.badge === 'Variant' ? 'bg-purple-50 text-purple-700' :
                                   row.badge === 'Sub' ? 'bg-blue-50 text-blue-700' : ''
                                 }`}
@@ -3609,81 +3783,81 @@ export default function ThankYouClient() {
                               </span>
                             );
                           }
-                          
+
                           let discountDisplay = null;
                           if (row.hasDiscount && row.originalPrice && row.originalPrice > row.price && row.showPrice !== false && !row.isHeader) {
                             discountDisplay = (
                               <span
-                                className="text-[8px] sm:text-[9px] px-1 py-0.5 rounded"
-                                style={{ background: '#f0f5ed', color: SAGE_DARK, fontFamily: FONT_BODY }}
+                                className="text-[8px] sm:text-[9px] px-1 py-0.5 rounded font-semibold"
+                                style={{ background: MINT_GLOW, color: SUCCESS, fontFamily: FONT_BODY }}
                               >
                                 Save {Math.round(((row.originalPrice - row.price) / row.originalPrice) * 100)}%
                               </span>
                             );
                           }
-                          
+
                           const hasColor = row.hasColor && row.color;
-                          
+
                           const showPrice = row.showPrice !== false && !row.isHeader && !(row.isBase && hasVariants);
                           const price = row.price || 0;
                           const originalPrice = row.originalPrice || null;
                           const hasDiscount = row.hasDiscount || (originalPrice && originalPrice > price);
                           const quantity = row.quantity || 0;
                           const total = row.total || (price * quantity);
-                          
+
                           let displayName = row.displayName || row.name || 'Product';
                           let fullDisplay = displayName;
-                          
+
                           const isHeaderRow = row.isHeader === true;
                           const isBaseRow = row.isBase === true;
                           const isVariantRow = row.isVariant === true && !row.isHeader;
                           const isSubVariantRow = row.isSubVariant === true;
-                          
+
                           const rowImage = row.image || null;
-                          
+
                           return (
-                            <tr 
-                              key={`${groupIndex}-${rowIndex}`} 
-                              className={`border-b transition-colors hover:bg-[#f7f4ef]/60 ${
+                            <tr
+                              key={`${groupIndex}-${rowIndex}`}
+                              className={`border-b transition-colors hover:bg-[#F8FBFB] ${
                                 rowIndex === 0 ? 'border-t' : ''
-                              } ${isHeaderRow ? 'bg-[#f7f4ef]/40' : ''}`}
+                              } ${isHeaderRow ? 'bg-[#F8FBFB]' : ''}`}
                               style={{ borderColor: BORDER }}
                             >
-                              <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                              <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>
                                 {showRowNumber}
                               </td>
                               <td className={`py-1.5 sm:py-2 px-1.5 sm:px-2 ${paddingLeft} align-middle`}>
                                 <div className="flex items-center gap-1.5 sm:gap-2">
                                   {rowImage ? (
-                                    <img 
-                                      src={rowImage} 
+                                    <img
+                                      src={rowImage}
                                       alt={displayName}
-                                      className={`rounded object-cover border flex-shrink-0 ${
-                                        indent === 0 ? 'w-6 h-6 sm:w-8 sm:h-8' : 
-                                        indent === 1 ? 'w-5 h-5 sm:w-6 sm:h-6' : 
+                                      className={`rounded-lg object-cover border flex-shrink-0 ${
+                                        indent === 0 ? 'w-6 h-6 sm:w-8 sm:h-8' :
+                                        indent === 1 ? 'w-5 h-5 sm:w-6 sm:h-6' :
                                         'w-4 h-4 sm:w-5 sm:h-5'
                                       }`}
                                       style={{ borderColor: BORDER }}
-                                      onError={(e) => { 
-                                        e.target.src = 'https://via.placeholder.com/32?text=No+Image'; 
+                                      onError={(e) => {
+                                        e.target.src = 'https://via.placeholder.com/32?text=No+Image';
                                       }}
                                     />
                                   ) : (
                                     indent > 0 && (
-                                      <span className="text-[10px] sm:text-xs flex-shrink-0" style={{ color: `${MUTED}80` }}>▸</span>
+                                      <span className="text-[10px] sm:text-xs flex-shrink-0" style={{ color: `${TEXT_MUTED}80` }}>▸</span>
                                     )
                                   )}
                                   <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
                                     <span
                                       className={`break-words ${
                                         isHeaderRow ? 'font-bold' :
-                                        isBaseRow ? 'font-semibold' : 
-                                        isVariantRow ? 'font-medium' : 
+                                        isBaseRow ? 'font-bold' :
+                                        isVariantRow ? 'font-semibold' :
                                         ''
                                       } ${isHeaderRow ? 'text-xs sm:text-sm' : 'text-[9px] sm:text-xs'}`}
                                       style={{
                                         fontFamily: FONT_BODY,
-                                        color: isHeaderRow ? BRAND_DARK : indent === 1 ? BRAND : TEXT,
+                                        color: isHeaderRow ? BRAND_DARK : indent === 1 ? BRAND : TEXT_PRIMARY,
                                       }}
                                     >
                                       {fullDisplay}
@@ -3691,33 +3865,33 @@ export default function ThankYouClient() {
                                     {badgeDisplay}
                                     {discountDisplay}
                                     {isHeaderRow && row.quantity === 0 && (
-                                      <span className="text-[8px] ml-1" style={{ fontFamily: FONT_BODY, color: `${MUTED}80` }}>(See sub variants below)</span>
+                                      <span className="text-[8px] ml-1" style={{ fontFamily: FONT_BODY, color: `${TEXT_MUTED}80` }}>(See sub variants below)</span>
                                     )}
                                     {isBaseRow && hasVariants && (
-                                      <span className="text-[8px] ml-1" style={{ fontFamily: FONT_BODY, color: `${MUTED}80` }}>(See variants below)</span>
+                                      <span className="text-[8px] ml-1" style={{ fontFamily: FONT_BODY, color: `${TEXT_MUTED}80` }}>(See variants below)</span>
                                     )}
                                   </div>
                                 </div>
                               </td>
-                              <td className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 text-[9px] sm:text-xs font-medium align-middle" style={{ fontFamily: FONT_BODY, color: TEXT }}>
+                              <td className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 text-[9px] sm:text-xs font-semibold align-middle" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>
                                 {isHeaderRow ? '-' : quantity}
                               </td>
-                              <td className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs hidden sm:table-cell align-middle" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                              <td className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs hidden sm:table-cell align-middle" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>
                                 {row.unit || 'pcs'}
                               </td>
-                              <td className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs hidden sm:table-cell align-middle" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                              <td className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs hidden sm:table-cell align-middle" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>
                                 {isHeaderRow || !showPrice ? '-' : (
                                   hasDiscount ? (
                                     <>
-                                      <span className="font-medium" style={{ color: SAGE_DARK }}>৳{price.toFixed(2)}</span>
-                                      <span className="line-through ml-1 text-[7px] sm:text-[8px]" style={{ color: `${MUTED}99` }}>৳{originalPrice.toFixed(2)}</span>
+                                      <span className="font-semibold" style={{ color: SUCCESS }}>৳{price.toFixed(2)}</span>
+                                      <span className="line-through ml-1 text-[7px] sm:text-[8px]" style={{ color: `${TEXT_MUTED}99` }}>৳{originalPrice.toFixed(2)}</span>
                                     </>
                                   ) : (
                                     <>৳{price.toFixed(2)}</>
                                   )
                                 )}
                               </td>
-                              <td className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-semibold text-[9px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: BRAND }}>
+                              <td className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold text-[9px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: BRAND }}>
                                 {isHeaderRow ? '-' : `৳${total.toFixed(2)}`}
                               </td>
                             </tr>
@@ -3728,28 +3902,27 @@ export default function ThankYouClient() {
                     <tfoot>
                       <tr className="border-t" style={{ borderColor: BORDER }}>
                         <td colSpan="5" className="py-1.5 sm:py-2 px-1.5 sm:px-2 hidden sm:table-cell"></td>
-                        <td colSpan="2" className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Subtotal:</td>
-                        <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT }}>৳{order.subtotal.toFixed(2)}</td>
+                        <td colSpan="2" className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Subtotal:</td>
+                        <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right text-[9px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>৳{order.subtotal.toFixed(2)}</td>
                       </tr>
                       <tr>
                         <td colSpan="5" className="py-0.5 sm:py-1 px-1.5 sm:px-2 hidden sm:table-cell"></td>
-                        <td colSpan="2" className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Shipping:</td>
-                        <td className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT }}>৳{order.shippingCost.toFixed(2)}</td>
+                        <td colSpan="2" className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Shipping:</td>
+                        <td className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>৳{order.shippingCost.toFixed(2)}</td>
                       </tr>
                       {order.discount > 0 && (
                         <tr>
                           <td colSpan="5" className="py-0.5 sm:py-1 px-1.5 sm:px-2 hidden sm:table-cell"></td>
-                          <td colSpan="2" className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: SAGE_DARK }}>Discount:</td>
-                          <td className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: SAGE_DARK }}>-৳{order.discount.toFixed(2)}</td>
+                          <td colSpan="2" className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: SUCCESS }}>Discount:</td>
+                          <td className="py-0.5 sm:py-1 px-1.5 sm:px-2 text-right text-[8px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: SUCCESS }}>-৳{order.discount.toFixed(2)}</td>
                         </tr>
                       )}
                       <tr className="border-t-2" style={{ borderColor: BRAND }}>
                         <td colSpan="5" className="py-1.5 sm:py-2 px-1.5 sm:px-2 hidden sm:table-cell"></td>
-                        <td colSpan="2" className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[9px] sm:text-sm" style={{ fontFamily: FONT_HEADING, color: TEXT }}>Total:</td>
+                        <td colSpan="2" className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[9px] sm:text-sm" style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}>Total:</td>
                         <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[10px] sm:text-lg" style={{ fontFamily: FONT_HEADING, color: BRAND }}>৳{order.total.toFixed(2)}</td>
                       </tr>
 
-                      {/* ✅ Returned value + Net Paid rows — only when returns exist */}
                       {showReturnedSection && (
                         <>
                           <tr>
@@ -3761,12 +3934,12 @@ export default function ThankYouClient() {
                               -৳{returnedValue.toFixed(2)}
                             </td>
                           </tr>
-                          <tr className="border-t-2 border-double" style={{ borderColor: SAGE_DARK }}>
+                          <tr className="border-t-2 border-double" style={{ borderColor: SUCCESS }}>
                             <td colSpan="5" className="py-1.5 sm:py-2 px-1.5 sm:px-2 hidden sm:table-cell"></td>
-                            <td colSpan="2" className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[9px] sm:text-sm" style={{ fontFamily: FONT_HEADING, color: SAGE_DARK }}>
+                            <td colSpan="2" className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[9px] sm:text-sm" style={{ fontFamily: FONT_HEADING, color: SUCCESS }}>
                               Net Paid:
                             </td>
-                            <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[10px] sm:text-lg" style={{ fontFamily: FONT_HEADING, color: SAGE_DARK }}>
+                            <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-right font-bold text-[10px] sm:text-lg" style={{ fontFamily: FONT_HEADING, color: SUCCESS }}>
                               ৳{netPaidAmount.toFixed(2)}
                             </td>
                           </tr>
@@ -3779,12 +3952,12 @@ export default function ThankYouClient() {
             </div>
 
             {/* ============================================================
-                ✅ RETURNED ITEMS TABLE (partial delivery / returned)
+                RETURNED ITEMS TABLE
             ============================================================ */}
             {showReturnedSection && (
               <div className="mt-6">
                 <div className="flex items-center justify-between mb-2 border-b pb-2" style={{ borderColor: BORDER }}>
-                  <span className="text-sm font-medium flex items-center gap-2" style={{ fontFamily: FONT_HEADING, color: '#7e22ce' }}>
+                  <span className="text-sm font-bold flex items-center gap-2" style={{ fontFamily: FONT_HEADING, color: '#7e22ce' }}>
                     <FaUndo className="w-4 h-4" />
                     Returned Items ({returnedItems.length})
                   </span>
@@ -3810,11 +3983,11 @@ export default function ThankYouClient() {
                             borderColor: 'rgba(147,51,234,0.2)',
                           }}
                         >
-                          <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>#</th>
-                          <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Product / Variant</th>
-                          <th className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Returned</th>
-                          <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium hidden sm:table-cell" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Price</th>
-                          <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-medium" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Total</th>
+                          <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>#</th>
+                          <th className="text-left py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Product / Variant</th>
+                          <th className="text-center py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Returned</th>
+                          <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold hidden sm:table-cell" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Price</th>
+                          <th className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 font-bold" style={{ fontFamily: FONT_BODY, color: '#7e22ce' }}>Total</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -3832,7 +4005,7 @@ export default function ThankYouClient() {
                               className="border-b last:border-0"
                               style={{ borderColor: 'rgba(147,51,234,0.12)' }}
                             >
-                              <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: MUTED }}>
+                              <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs align-middle" style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>
                                 {idx + 1}
                               </td>
                               <td className="py-1.5 sm:py-2 px-1.5 sm:px-2 align-middle">
@@ -3857,8 +4030,8 @@ export default function ThankYouClient() {
                                   )}
                                   <div className="flex flex-wrap items-center gap-1 min-w-0">
                                     <span
-                                      className="text-[9px] sm:text-xs font-medium break-words"
-                                      style={{ fontFamily: FONT_BODY, color: TEXT }}
+                                      className="text-[9px] sm:text-xs font-semibold break-words"
+                                      style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}
                                     >
                                       {label}
                                     </span>
@@ -3893,7 +4066,7 @@ export default function ThankYouClient() {
                               </td>
                               <td
                                 className="text-right py-1.5 sm:py-2 px-1.5 sm:px-2 text-[8px] sm:text-xs hidden sm:table-cell align-middle"
-                                style={{ fontFamily: FONT_BODY, color: MUTED }}
+                                style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}
                               >
                                 ৳{unitPrice.toFixed(2)}
                               </td>
@@ -3925,14 +4098,14 @@ export default function ThankYouClient() {
                         <tr
                           className="border-t"
                           style={{
-                            background: '#f0f5ed',
-                            borderColor: `${SAGE_DARK}4D`,
+                            background: MINT_GLOW,
+                            borderColor: `${SUCCESS}4D`,
                           }}
                         >
-                          <td colSpan="3" className="py-2 px-1.5 sm:px-2 text-right text-[9px] sm:text-xs font-semibold" style={{ fontFamily: FONT_BODY, color: SAGE_DARK }}>
+                          <td colSpan="3" className="py-2 px-1.5 sm:px-2 text-right text-[9px] sm:text-xs font-semibold" style={{ fontFamily: FONT_BODY, color: SUCCESS }}>
                             Net Paid:
                           </td>
-                          <td colSpan="2" className="py-2 px-1.5 sm:px-2 text-right font-bold text-[10px] sm:text-lg" style={{ fontFamily: FONT_HEADING, color: SAGE_DARK }}>
+                          <td colSpan="2" className="py-2 px-1.5 sm:px-2 text-right font-bold text-[10px] sm:text-lg" style={{ fontFamily: FONT_HEADING, color: SUCCESS }}>
                             ৳{netPaidAmount.toFixed(2)}
                           </td>
                         </tr>
@@ -3946,16 +4119,16 @@ export default function ThankYouClient() {
             {/* Payment Info */}
             <div className="mt-3 pt-3 border-t flex flex-col sm:flex-row justify-between text-[10px] sm:text-sm gap-1 sm:gap-0" style={{ borderColor: BORDER }}>
               <div>
-                <span style={{ fontFamily: FONT_BODY, color: MUTED }}>Payment Method: </span>
-                <span className="font-medium capitalize" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.paymentMethod}</span>
+                <span style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Payment Method: </span>
+                <span className="font-semibold capitalize" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.paymentMethod}</span>
               </div>
               <div>
-                <span style={{ fontFamily: FONT_BODY, color: MUTED }}>Payment Status: </span>
+                <span style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}>Payment Status: </span>
                 <span
-                  className="font-semibold"
+                  className="font-bold"
                   style={{
                     fontFamily: FONT_BODY,
-                    color: order.paymentStatus === 'paid' ? SAGE_DARK : BRAND,
+                    color: order.paymentStatus === 'paid' ? SUCCESS : BRAND,
                   }}
                 >
                   {order.paymentStatus.toUpperCase()}
@@ -3966,10 +4139,10 @@ export default function ThankYouClient() {
             {order.customerInfo.note && (
               <div
                 className="mt-3 p-2 sm:p-3 rounded-xl border"
-                style={{ background: '#f0f5ed', borderColor: BORDER }}
+                style={{ background: PEACH_GLOW, borderColor: `${BRAND}1A` }}
               >
-                <p className="text-[10px] sm:text-xs" style={{ fontFamily: FONT_BODY, color: MUTED }}>Order Note</p>
-                <p className="text-xs sm:text-sm break-words" style={{ fontFamily: FONT_BODY, color: TEXT }}>{order.customerInfo.note}</p>
+                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider" style={{ fontFamily: FONT_BODY, color: BRAND }}>Order Note</p>
+                <p className="text-xs sm:text-sm break-words mt-1" style={{ fontFamily: FONT_BODY, color: TEXT_PRIMARY }}>{order.customerInfo.note}</p>
               </div>
             )}
           </motion.div>
@@ -3983,13 +4156,27 @@ export default function ThankYouClient() {
             variants={fadeUp}
             className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"
           >
-            <Link 
-              href="/products" 
-              className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-white rounded-xl transition-all font-semibold uppercase tracking-[0.12em] shadow-md hover:shadow-lg hover:opacity-90 text-sm"
+            {isLoggedIn && (
+              <Link
+                href="/customer/dashboard"
+                className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full transition-all font-semibold uppercase tracking-[0.12em] shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm border-2"
+                style={{
+                  background: '#FFFFFF',
+                  color: BRAND,
+                  borderColor: `${BRAND}4D`,
+                  fontFamily: FONT_BODY,
+                }}
+              >
+                <FaUser className="w-4 h-4 sm:w-5 sm:h-5" />
+                Go to Dashboard
+              </Link>
+            )}
+            <Link
+              href="/products"
+              className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-white rounded-full transition-all font-semibold uppercase tracking-[0.12em] shadow-md hover:shadow-lg hover:-translate-y-0.5 text-sm"
               style={{
-                background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_DARK} 100%)`,
+                background: BRAND,
                 fontFamily: FONT_BODY,
-                boxShadow: '0 8px 24px -8px rgba(204,29,52,0.5)',
               }}
             >
               <FaShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -3998,7 +4185,7 @@ export default function ThankYouClient() {
           </motion.div>
 
           {/* ============================================================
-              SUPPORT INFO — shows ONLY if footer has contacts
+              SUPPORT INFO
           ============================================================ */}
           {contactItems.length > 0 && (
             <motion.div
@@ -4008,28 +4195,28 @@ export default function ThankYouClient() {
               className="mt-6 text-center"
             >
               <div className="flex items-center justify-center gap-2 mb-2">
-                <FaLeaf className="w-3 h-3" style={{ color: SAGE }} />
+                <FaLeaf className="w-3 h-3" style={{ color: SUCCESS }} />
                 <p
                   className="text-[10px] uppercase tracking-[0.2em] font-semibold"
-                  style={{ fontFamily: FONT_BODY, color: MUTED }}
+                  style={{ fontFamily: FONT_BODY, color: TEXT_MUTED }}
                 >
                   Need help? Contact support
                 </p>
-                <FaLeaf className="w-3 h-3" style={{ color: SAGE }} />
+                <FaLeaf className="w-3 h-3" style={{ color: SUCCESS }} />
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-2">
                 {contactItems.map((contact, index) => (
                   <button
                     key={index}
                     onClick={() => handleContactClick(contact)}
-                    className={`flex items-center gap-1 hover:opacity-80 text-xs sm:text-sm transition-colors ${getIconColor(contact.icon)}`}
+                    className={`flex items-center gap-1 hover:opacity-80 text-xs sm:text-sm transition-colors font-semibold ${getIconColor(contact.icon)}`}
                     style={{ fontFamily: FONT_BODY }}
                   >
                     {getIconComponent(contact.icon, "w-3 h-3 sm:w-4 sm:h-4")}
                     <span className="hidden xs:inline">{contact.label}</span>
                     <span className="xs:hidden">
-                      {contact.label === 'Phone' ? 'Call' : 
-                       contact.label === 'Email' ? 'Email' : 
+                      {contact.label === 'Phone' ? 'Call' :
+                       contact.label === 'Email' ? 'Email' :
                        contact.label === 'WhatsApp' ? 'WhatsApp' : contact.label}
                     </span>
                   </button>
@@ -4048,11 +4235,11 @@ export default function ThankYouClient() {
             className="mt-8 text-center"
           >
             <div
-              className="flex items-center justify-center gap-2 text-[8px] sm:text-[10px] uppercase tracking-[0.2em]"
-              style={{ fontFamily: FONT_BODY, color: TEXT }}
+              className="flex items-center justify-center gap-2 text-[8px] sm:text-[10px] uppercase tracking-[0.2em] font-semibold"
+              style={{ fontFamily: FONT_BODY, color: BRAND }}
             >
               <FaHeart className="text-[10px] sm:text-xs" style={{ color: BRAND }} />
-              <span>Beauty • Care • Confidence</span>
+              <span>Play • Learn • Imagine</span>
               <FaHeart className="text-[10px] sm:text-xs" style={{ color: BRAND }} />
             </div>
           </motion.div>

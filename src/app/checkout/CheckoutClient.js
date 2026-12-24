@@ -2569,13 +2569,9 @@ export default function CheckoutClient() {
         window.dispatchEvent(new Event('cart-update'));
         setCart({ items: [], totalItems: 0, subtotal: 0 });
 
-        if (isLoggedIn) {
-          toast.success('Order placed successfully!');
-          window.location.href = '/customer/orders';
-        } else {
-          const sessionIdFromResponse = data.sessionId || sessionId;
-          window.location.href = `/thank-you?orderId=${orderId}&sessionId=${sessionIdFromResponse}`;
-        }
+        toast.success('Order placed successfully!');
+        const sessionIdFromResponse = data.sessionId || sessionId;
+        window.location.href = `/thank-you?orderId=${orderId}&sessionId=${sessionIdFromResponse}`;
       } else {
         toast.error(data.error || 'Failed to place order');
         setNavigating(false);
