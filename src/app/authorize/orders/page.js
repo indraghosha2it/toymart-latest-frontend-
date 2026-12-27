@@ -5136,14 +5136,43 @@ export default function AdminOrdersPage() {
       return () => { cancelled = true; };
     }
 
+    const cacheKey = 'pathaoCustomerRatings';
+    const cacheTtlMs = 60 * 60 * 1000;
+    const now = Date.now();
+    let cachedRatings = {};
+    try {
+      cachedRatings = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+      if (!cachedRatings || typeof cachedRatings !== 'object' || Array.isArray(cachedRatings)) cachedRatings = {};
+    } catch {
+      cachedRatings = {};
+    }
+
+    const validCachedRatings = {};
+    const phonesToFetch = [];
+    for (const phone of phones) {
+      const cached = cachedRatings[phone];
+      if (cached && Number.isFinite(cached.cachedAt) && now - cached.cachedAt < cacheTtlMs) {
+        validCachedRatings[phone] = cached.rating ?? null;
+      } else {
+        phonesToFetch.push(phone);
+      }
+    }
+    setPathaoRatingsByPhone(validCachedRatings);
+
     const fetchPathaoRating = async (phone) => {
       try {
         const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
         const response = await fetch(`${API_URL}/api/courier-lifetime/pathao?phone=${encodeURIComponent(phone)}`);
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'Pathao lookup failed');
-        const rating = result.data?.courier?.rating;
-        if (!cancelled) setPathaoRatingsByPhone(previous => ({ ...previous, [phone]: rating || null }));
+        const rating = result.data?.courier?.rating || null;
+        cachedRatings[phone] = { rating, cachedAt: Date.now() };
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(cachedRatings));
+        } catch (error) {
+          console.warn('Unable to cache Pathao customer rating:', error);
+        }
+        if (!cancelled) setPathaoRatingsByPhone(previous => ({ ...previous, [phone]: rating }));
       } catch (error) {
         if (!cancelled) setPathaoRatingsByPhone(previous => ({ ...previous, [phone]: null }));
       }
@@ -5151,13 +5180,12 @@ export default function AdminOrdersPage() {
 
     let nextIndex = 0;
     const worker = async () => {
-      while (!cancelled && nextIndex < phones.length) {
-        const phone = phones[nextIndex++];
+      while (!cancelled && nextIndex < phonesToFetch.length) {
+        const phone = phonesToFetch[nextIndex++];
         await fetchPathaoRating(phone);
       }
     };
-    setPathaoRatingsByPhone({});
-    Promise.all(Array.from({ length: Math.min(3, phones.length) }, worker));
+    Promise.all(Array.from({ length: Math.min(3, phonesToFetch.length) }, worker));
     return () => { cancelled = true; };
   }, [orders]);
 

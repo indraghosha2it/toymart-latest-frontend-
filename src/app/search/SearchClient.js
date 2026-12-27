@@ -437,30 +437,30 @@ const ProductGridCard = ({
             </span>
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#efe6d8]/70 pt-2.5">
-            <div className="min-w-0 shrink">
-              <p className="text-[14px] font-bold tracking-tight text-[#1f1f1f] sm:text-[15px]">
-                <span className="text-[10px] font-semibold text-[#8a7a63]">Tk.</span>{' '}
+          <div className="mt-2 flex w-full min-w-0 items-center justify-between gap-1 border-t border-[#efe6d8]/70 pt-2.5 sm:gap-2">
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <p className="whitespace-nowrap text-[11px] font-bold tracking-tight text-[#1f1f1f] sm:text-[14px] sm:whitespace-normal sm:text-[15px]">
+                <span className="text-[9px] font-semibold text-[#8a7a63] sm:text-[10px]">Tk.</span>{' '}
                 {formatPrice(currentPrice)}
               </p>
               {discountPercent > 0 && (
-                <p className="text-[10px] text-gray-400 line-through">
+                <p className="whitespace-nowrap text-[9px] text-gray-400 line-through sm:text-[10px]">
                   Tk. {formatPrice(regularPrice)}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               {hasVariants ? (
                 <button
                   type="button"
                   onClick={navigateToProduct}
                   disabled={isOutOfStock}
                   aria-label="Select variant"
-                  className="group/select relative flex h-9 min-w-[120px] items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#3279B7] px-4 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(50,121,183,0.25)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#2868a0] hover:shadow-[0_6px_18px_rgba(50,121,183,0.45)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="group/select relative flex h-7 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap overflow-hidden rounded-full bg-[#3279B7] px-2 text-[9px] font-semibold text-white shadow-[0_4px_12px_rgba(50,121,183,0.25)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#2868a0] hover:shadow-[0_6px_18px_rgba(50,121,183,0.45)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:gap-1 sm:px-2.5 sm:text-[11px] lg:h-9 lg:px-3 lg:text-[12px]"
                 >
                   <span className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover/select:opacity-100" />
-                  <CheckCircle className="relative h-4 w-4" />
+                  <CheckCircle className="relative h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" />
                   <span className="relative">Select Variant</span>
                 </button>
               ) : (
@@ -470,10 +470,10 @@ const ProductGridCard = ({
                     onClick={navigateToProduct}
                     disabled={isOutOfStock}
                     aria-label="Buy now"
-                    className="group/buy relative flex h-9 min-w-[92px] items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#3279B7] px-4 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(50,121,183,0.25)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#2868a0] hover:shadow-[0_6px_18px_rgba(50,121,183,0.45)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group/buy relative flex h-7 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap overflow-hidden rounded-full bg-[#3279B7] px-2 text-[9px] font-semibold text-white shadow-[0_4px_12px_rgba(50,121,183,0.25)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#2868a0] hover:shadow-[0_6px_18px_rgba(50,121,183,0.45)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:gap-1 sm:px-2.5 sm:text-[11px] lg:h-9 lg:px-3 lg:text-[12px]"
                   >
                     <span className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover/buy:opacity-100" />
-                    <Zap className="relative h-4 w-4" />
+                    <Zap className="relative h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" />
                     <span className="relative">Buy Now</span>
                   </button>
 
@@ -482,7 +482,7 @@ const ProductGridCard = ({
                     onClick={handleAddToCart}
                     disabled={isOutOfStock || cartStatusLoading}
                     aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-                    className={`group/cart relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full transition-all duration-300 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    className={`group/cart relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full transition-all duration-300 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:w-8 lg:h-9 lg:w-9 ${
                       isInCart
                         ? 'bg-[#2B7D4A] text-white shadow-[0_4px_12px_rgba(43,125,74,0.35)] hover:shadow-[0_6px_18px_rgba(43,125,74,0.5)]'
                         : 'border border-[#3279B7]/30 bg-white text-[#3279B7] shadow-[0_4px_12px_rgba(50,121,183,0.12)] hover:border-[#3279B7] hover:shadow-[0_6px_18px_rgba(50,121,183,0.25)]'
@@ -496,9 +496,9 @@ const ProductGridCard = ({
                       } group-hover/cart:opacity-100`}
                     />
                     {cartStatusLoading ? (
-                      <Loader2 className="relative h-4 w-4 animate-spin" />
+                      <Loader2 className="relative h-3 w-3 animate-spin sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" />
                     ) : (
-                      <ShoppingCart className="relative h-4 w-4" />
+                      <ShoppingCart className="relative h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" />
                     )}
                   </button>
                 </>

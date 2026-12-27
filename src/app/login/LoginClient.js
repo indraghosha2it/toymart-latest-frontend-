@@ -1357,7 +1357,7 @@ export default function AuthClient() {
         {/* ==================================================
             OTP VERIFICATION MODAL
         ================================================== */}
-        <AnimatePresence>
+        {/* <AnimatePresence>
           {showOtpModal && (
             <motion.div
               initial={{ opacity: 0 }}
@@ -1489,7 +1489,209 @@ export default function AuthClient() {
               </motion.div>
             </motion.div>
           )}
-        </AnimatePresence>
+        </AnimatePresence> */}
+
+        <AnimatePresence>
+  {showOtpModal && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{
+        background: 'rgba(27, 64, 69, 0.6)',
+        backdropFilter: 'blur(8px)',
+      }}
+      onClick={() => !isVerifying && setShowOtpModal(false)}
+    >
+      <motion.div
+        initial={{ scale: 0.95, opacity: 0, y: 16 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.95, opacity: 0, y: 16 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
+        className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-20px_rgba(50,121,183,0.35),0_12px_30px_-12px_rgba(0,0,0,0.15)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* ============================================================
+            HEADER — blue → teal gradient band
+            ============================================================ */}
+        <div
+          className="relative overflow-hidden px-5 pb-4 pt-4"
+          style={{
+            background: 'linear-gradient(135deg, #3279B7 0%, #2F686E 65%, #1b4045 100%)',
+          }}
+        >
+          {/* Soft blobs */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-30"
+            style={{ background: '#D0FAE7', filter: 'blur(24px)' }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-10 -left-10 h-24 w-24 rounded-full opacity-25"
+            style={{ background: '#FFF1BA', filter: 'blur(24px)' }}
+          />
+
+          <div className="relative flex items-center justify-between">
+            <div
+              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em]"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.14)',
+                borderColor: 'rgba(255,255,255,0.28)',
+                color: '#fff',
+              }}
+            >
+              <span style={{ color: '#FFF1BA' }}>★</span>
+              <span>ToyMart Account</span>
+            </div>
+          </div>
+
+          <div className="relative mt-3 flex items-center gap-2.5">
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm"
+            >
+              <Mail className="h-4 w-4 text-white" />
+            </div>
+            <div className="min-w-0">
+              <h3
+                className="text-base font-black leading-tight text-white sm:text-lg"
+                style={{ fontFamily: FONT_DISPLAY }}
+              >
+                Verify Your Email
+              </h3>
+              <p
+                className="mt-0.5 truncate text-[11px]"
+                style={{ color: 'rgba(255,255,255,0.85)' }}
+              >
+                Code sent to <span className="font-semibold">{otpEmail}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================
+            BODY — soft blue surface with corner glow
+            ============================================================ */}
+        <div
+          className="relative px-5 py-4"
+          style={{
+            backgroundColor: '#EFF6FC',
+            backgroundImage:
+              'radial-gradient(circle at 100% 0%, #D6E8F7 0%, transparent 55%), radial-gradient(circle at 0% 100%, #E6F4F4 0%, transparent 55%)',
+          }}
+        >
+          {/* Label */}
+          <label
+            className="mb-1.5 block text-center text-[10px] font-bold uppercase tracking-[0.12em] text-gray-600"
+            style={{ fontFamily: FONT_FUN }}
+          >
+            Enter 6-Digit Code
+          </label>
+
+          {/* OTP input */}
+          <input
+            type="text"
+            maxLength="6"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+            placeholder="000000"
+            className="w-full rounded-xl border-2 px-4 py-2.5 text-center text-xl font-mono tracking-[0.4em] transition-all outline-none placeholder-gray-300"
+            style={{
+              backgroundColor: '#ffffff',
+              borderColor: '#e5e7eb',
+              color: '#1f2937',
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = '#3279B7';
+              e.currentTarget.style.boxShadow = '0 0 0 3px #3279B726';
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = '#e5e7eb';
+              e.currentTarget.style.boxShadow = 'none';
+            }}
+            autoFocus
+            disabled={isVerifying}
+          />
+
+          {/* Verify button */}
+          <button
+            onClick={handleVerifyOTP}
+            disabled={isVerifying || otp.length !== 6}
+            className="group mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold text-white transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50"
+            style={{
+              background: 'linear-gradient(135deg, #3279B7 0%, #2F686E 100%)',
+              fontFamily: FONT_DISPLAY,
+              letterSpacing: '0.02em',
+              boxShadow: '0 6px 18px -6px rgba(50,121,183,0.4)',
+            }}
+            onMouseEnter={(e) => {
+              if (!isVerifying && otp.length === 6) {
+                e.currentTarget.style.boxShadow =
+                  '0 10px 24px -8px rgba(50,121,183,0.6)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.boxShadow =
+                '0 6px 18px -6px rgba(50,121,183,0.4)';
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            {isVerifying ? (
+              <>
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                Verifying...
+              </>
+            ) : (
+              <>
+                <CheckCircle className="h-4 w-4" />
+                Verify &amp; Continue
+              </>
+            )}
+          </button>
+
+          {/* Resend */}
+          <div className="mt-3 text-center">
+            <button
+              onClick={handleResendOTP}
+              disabled={resendDisabled}
+              className="text-[11px] font-semibold transition-colors disabled:opacity-50"
+              style={{
+                fontFamily: FONT_FUN,
+                color: resendDisabled ? '#9ca3af' : '#3279B7',
+              }}
+            >
+              {resendDisabled
+                ? `Resend in ${formatTime(countdown)}`
+                : 'Resend OTP'}
+            </button>
+          </div>
+        </div>
+
+        {/* ============================================================
+            FOOTER — cancel button on white
+            ============================================================ */}
+        <div className="border-t border-gray-200 bg-white px-5 py-2.5">
+          <button
+            onClick={() => {
+              if (timerRef.current) {
+                clearInterval(timerRef.current);
+                timerRef.current = null;
+              }
+              setShowOtpModal(false);
+            }}
+            disabled={isVerifying}
+            className="w-full text-center text-[11px] font-medium text-gray-500 transition-colors hover:text-[#3279B7]"
+            style={{ fontFamily: FONT_FUN }}
+          >
+            Cancel
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
+  )}
+</AnimatePresence>
         {/* ==================================================
             FORGOT PASSWORD MODAL
         ================================================== */}
