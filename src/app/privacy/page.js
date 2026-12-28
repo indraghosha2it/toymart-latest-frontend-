@@ -6,7 +6,7 @@ import PrivacyClient from './PrivacyClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for Privacy page - ToyMart themed
+// Loading fallback component for Privacy page - Anime Kido themed
 function PrivacyLoading() {
   return (
     <>
@@ -22,16 +22,17 @@ function PrivacyLoading() {
   );
 }
 
-// ToyMart Privacy Policy Page SEO Metadata
+// Anime Kido Privacy Policy Page SEO Metadata
 export const metadata = {
-  title: "Privacy Policy | Protecting Your Personal & Order Information - ToyMart Bangladesh",
-  description: "Read ToyMart's privacy policy to understand how we collect, use, and protect your personal information. Learn about data security, cookies, payment safety, and your privacy rights in Bangladesh.",
+  title: "Privacy Policy | Protecting Your Personal & Order Information - Anime Kido Bangladesh",
+  description: "Read Anime Kido's privacy policy to understand how we collect, use, and protect your personal information. Learn about data security, cookies, payment safety, and your privacy rights in Bangladesh.",
   keywords: [
     // Privacy policy specific
-    "privacy policy toy mart",
+    "privacy policy anime kido",
+    "anime kido bangladesh",
     "toy store privacy policy bd",
     "anime figure data protection",
-    "toymart privacy practices",
+    "anime kido privacy practices",
     "online toy store privacy bangladesh",
     "toy shop privacy policy dhaka",
 
@@ -41,20 +42,20 @@ export const metadata = {
     "anime figure purchase privacy",
     "shopping data security toys",
     "toy store data collection",
-    "toymart customer data",
+    "anime kido customer data",
 
     // Security measures
     "ssl encryption toys bd",
     "secure payment anime figure bd",
     "data security toy store",
-    "toymart security policy",
+    "anime kido security policy",
     "encryption standards bd toys",
     "safe payment toys bangladesh",
 
     // User rights
     "data access rights toys",
-    "delete my data toy mart",
-    "opt out marketing toy mart",
+    "delete my data anime kido",
+    "opt out marketing anime kido",
     "gdpr compliance toy store bd",
     "ccpa rights bangladesh toys",
     "customer rights toy store",
@@ -64,7 +65,7 @@ export const metadata = {
     "website tracking toys",
     "analytics privacy toys",
     "user tracking consent bd toys",
-    "toymart cookie policy",
+    "anime kido cookie policy",
 
     // Toy & anime specific privacy
     "product preferences data toys",
@@ -149,7 +150,7 @@ export const metadata = {
     "family game data protection",
 
     // Additional
-    "toymart data security",
+    "anime kido data security",
     "toy customer privacy",
     "anime figure data protection bd",
     "toy purchase privacy",
@@ -161,16 +162,16 @@ export const metadata = {
     "bkash payment data privacy",
   ],
   openGraph: {
-    title: "Privacy Policy - ToyMart | Your Toy & Anime Figure Data Protection & Privacy Rights",
-    description: "Learn how ToyMart protects your personal information. We're committed to transparent data practices, secure payments, and respecting your privacy rights in Bangladesh.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/privacy',
-    siteName: "ToyMart",
+    title: "Privacy Policy - Anime Kido | Your Toy & Anime Figure Data Protection & Privacy Rights",
+    description: "Learn how Anime Kido protects your personal information. We're committed to transparent data practices, secure payments, and respecting your privacy rights in Bangladesh.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/privacy',
+    siteName: "Anime Kido",
     images: [
       {
-        url: '/privacy-og-toymart.jpg',
+        url: '/privacy-og-animekido.jpg',
         width: 1200,
         height: 630,
-        alt: "ToyMart Privacy Policy - Your Toy & Anime Figure Data Protection",
+        alt: "Anime Kido Privacy Policy - Your Toy & Anime Figure Data Protection",
       },
     ],
     type: 'website',
@@ -179,11 +180,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "Privacy Policy | ToyMart Bangladesh",
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Privacy Policy | Anime Kido Bangladesh",
     description: "How we collect, use, and protect your personal information. Your privacy rights and toy data security explained.",
-    images: ['/privacy-twitter-toymart.jpg'],
+    images: ['/privacy-twitter-animekido.jpg'],
   },
   alternates: {
     canonical: '/privacy',
@@ -205,14 +206,14 @@ export const metadata = {
   },
   // Privacy page specific metadata
   other: {
-    'application-name': "ToyMart Privacy",
+    'application-name': "Anime Kido Privacy",
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'privacy-policy',
     'privacy-policy-version': '2.0',
     'last-updated': '2024-01-01',
-    'data-controller': "ToyMart Bangladesh",
-    'privacy-contact': 'privacy@toymart.com.bd',
+    'data-controller': "Anime Kido Bangladesh",
+    'privacy-contact': 'privacy@animekido.com',
     'gdpr-compliant': 'true',
     'ccpa-compliant': 'true',
     'data-retention-period': '2 years',
@@ -319,14 +320,14 @@ export const metadata = {
 
 // Generate JSON-LD structured data for Privacy page
 export const generateJsonLd = () => {
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd';
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     '@id': `${BASE_URL}/privacy`,
-    name: "Privacy Policy - ToyMart Bangladesh",
-    description: "Read ToyMart's privacy policy to understand how we collect, use, and protect your personal information.",
+    name: "Privacy Policy - Anime Kido Bangladesh",
+    description: "Read Anime Kido's privacy policy to understand how we collect, use, and protect your personal information.",
     url: `${BASE_URL}/privacy`,
     inLanguage: 'en',
     breadcrumb: {
@@ -348,23 +349,23 @@ export const generateJsonLd = () => {
     },
     mainEntity: {
       '@type': 'PrivacyPolicy',
-      name: "ToyMart Privacy Policy",
-      description: "This privacy policy explains how ToyMart collects, uses, and protects your personal information.",
+      name: "Anime Kido Privacy Policy",
+      description: "This privacy policy explains how Anime Kido collects, uses, and protects your personal information.",
       datePublished: '2024-01-01',
       dateModified: '2024-01-01',
       jurisdiction: 'Bangladesh',
       appliesTo: {
         '@type': 'Organization',
-        name: "ToyMart Bangladesh",
+        name: "Anime Kido Bangladesh",
         url: BASE_URL,
-        logo: 'https://toymart.com.bd/logo.png',
-        email: 'support@toymart.com.bd',
+        logo: 'https://animekido.com/logo.png',
+        email: 'support@animekido.com',
         telephone: '+8801747708644',
       },
       privacyPolicy: {
         '@type': 'CreativeWork',
-        name: "ToyMart Privacy Policy",
-        text: "ToyMart is committed to protecting your privacy. We collect personal information to process orders, provide toy consultation, ensure age-appropriate recommendations, and improve your shopping experience.",
+        name: "Anime Kido Privacy Policy",
+        text: "Anime Kido is committed to protecting your privacy. We collect personal information to process orders, provide toy consultation, ensure age-appropriate recommendations, and improve your shopping experience.",
       },
       dataCollection: {
         '@type': 'DataCollection',
@@ -401,7 +402,7 @@ export const generateJsonLd = () => {
     copyrightYear: new Date().getFullYear(),
     copyrightHolder: {
       '@type': 'Organization',
-      name: "ToyMart Bangladesh",
+      name: "Anime Kido Bangladesh",
       url: BASE_URL,
     }
   };

@@ -1,43 +1,47 @@
-
-
 // app/reviews/page.jsx
 import ReviewsClient from './ReviewsClient';
 
 // Metadata for Reviews page
 export const metadata = {
-  title: "Reviews - what our customers say ",
-  description: "Read authentic reviews from our B2B customers worldwide. See why businesses trust Asian Clothify for wholesale clothing orders. 4.8+ rating from 500+ verified buyers.",
+  title: "Reviews - What Our Customers Say | Anime Kido Bangladesh",
+  description: "Read authentic reviews from Anime Kido customers across Bangladesh. See why parents and anime fans trust us for anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys. 4.9★ rating from 500+ verified buyers.",
   keywords: [
-    "clothing supplier reviews",
-    "wholesale clothing reviews",
-    "Asian Clothify reviews",
-    "B2B clothing reviews",
-    "Bangladesh clothing manufacturer reviews",
-    "customer testimonials",
-    "verified reviews"
+    "anime kido reviews",
+    "anime kido bangladesh",
+    "customer reviews toys bangladesh",
+    "anime figure reviews bd",
+    "toy store reviews bangladesh",
+    "verified toy reviews",
+    "customer testimonials toys",
+    "collectible figurine reviews bangladesh",
+    "anime action figure reviews bd",
+    "trusted toy store bangladesh",
+    "best anime figure shop bd",
+    "toy shop reviews dhaka"
   ],
   openGraph: {
-    title: "Customer Reviews - what our customers say ",
-    description: "See what our customers say about Asian Clothify. Real reviews from verified buyers worldwide. Quality products, fast shipping, excellent service.",
-    url: "https://asianclothify.com/reviews",
-    siteName: "Asian Clothify",
+    title: "Customer Reviews - What Our Customers Say | Anime Kido",
+    description: "See what our customers say about Anime Kido. Real reviews from verified buyers across Bangladesh. 100% original anime figures & toys, fast delivery, excellent service.",
+    url: "https://animekido.com/reviews",
+    siteName: "Anime Kido",
     images: [
       {
         url: "/reviews-og.jpg",
         width: 1200,
         height: 630,
-        alt: "Asian Clothify Customer Reviews - Trusted Wholesale Clothing Supplier"
+        alt: "Anime Kido Customer Reviews - Trusted Anime Action Figures & Toys Store Bangladesh"
       }
     ],
-    locale: "en_US",
+    locale: "en_BD",
+    alternateLocale: ["bn_BD"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Customer Reviews | Asian Clothify",
-    description: "Read real reviews from our B2B clothing customers. 4.8+ rating from verified buyers worldwide.",
+    title: "Customer Reviews | Anime Kido Bangladesh",
+    description: "Read real reviews from anime figure & toy buyers across Bangladesh. 4.9★ rating from verified customers.",
     images: ["/reviews-og.jpg"],
-    site: "@asianclothify",
+    site: "@AnimeKidoBD",
   },
   alternates: {
     canonical: "/reviews"

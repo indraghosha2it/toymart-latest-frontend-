@@ -1,4 +1,5 @@
 
+
 // 'use client';
 
 // import { useState, useEffect, useCallback, useRef } from 'react';
@@ -11,14 +12,16 @@
 //   Loader2,
 //   Heart,
 //   Eye,
-//   ShoppingBag,
+//   ShoppingCart,
 //   Star,
 //   Sparkles,
 //   ShieldCheck,
 //   Truck,
 //   RotateCcw,
 //   ChevronLeft,
-//   ChevronRight
+//   ChevronRight,
+//   Zap,
+//   CheckCircle
 // } from 'lucide-react';
 // import { toast } from 'sonner';
 // import Navbar from '../components/layout/Navbar';
@@ -26,21 +29,40 @@
 // import WhatsAppButton from '../components/layout/WhatsAppButton';
 
 // /* =========================================================
-//    DESIGN TOKENS
+//    TOYMART DESIGN TOKENS
 // ========================================================= */
-// const BRAND = '#d92f45';
-// const INK = '#1a1a1a';
-// const INK_SOFT = '#6b6b6b';
-// const INK_MUTED = '#9a9a9a';
+// const BRAND = '#2f686e';
+// const BRAND_LIGHT = '#D4EDEE';
+// const BRAND_SOFT_BG = '#F8FBFB';
+// const PEACH_GLOW = '#FFEEE1';
+// const MINT_GLOW = '#D0FAE7';
+// const SUNNY_GLOW = '#FFF1BA';
+// const SKY_GLOW = '#E6F4FA';
+// const SKY_DEEP = '#D4EFF7';
+// const TEXT_PRIMARY = '#1f2937';
+// const TEXT_MUTED = '#6b7280';
+// const BORDER = '#e5e7eb';
 
-// const FONT_HEADING = "'Fraunces', 'Playfair Display', Georgia, serif";
-// const FONT_BODY = "'Raleway', 'Inter', sans-serif";
+// const FONT_HEADING = "'Poppins', 'Inter', system-ui, sans-serif";
+// const FONT_BODY = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+// const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
+// /* Floating toy decorations */
+// const FLOATING_TOYS = [
+//   { icon: '🎈', left: '4%',  top: '14%', delay: 0,   duration: 9  },
+//   { icon: '🧸', left: '94%', top: '22%', delay: 1.2, duration: 11 },
+//   { icon: '⭐', left: '8%',  top: '72%', delay: 0.6, duration: 10 },
+//   { icon: '🎨', left: '92%', top: '68%', delay: 2,   duration: 12 },
+//   { icon: '🚀', left: '12%', top: '44%', delay: 1.5, duration: 8  },
+//   { icon: '🎁', left: '88%', top: '42%', delay: 0.9, duration: 10 },
+// ];
 
 // /* =========================================================
 //    HELPERS
 // ========================================================= */
 // const formatPrice = (price) =>
-//   Number(price || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+//   Number(price || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 });
 
 // const calculateDiscountPercentage = (regularPrice, discountPrice) => {
 //   if (regularPrice && discountPrice && discountPrice < regularPrice) {
@@ -56,7 +78,7 @@
 // };
 
 // /* =========================================================
-//    WISHLIST CARD — matches ProductGridSection design
+//    WISHLIST CARD — matches DiscountedProductCard layout
 // ========================================================= */
 // const WishlistCard = ({
 //   item,
@@ -64,7 +86,7 @@
 //   onRemove,
 //   isInCart,
 //   onAddToCart,
-//   onViewCart,
+//   onViewCart
 // }) => {
 //   const [activeIndex, setActiveIndex] = useState(0);
 //   const [isHovered, setIsHovered] = useState(false);
@@ -74,6 +96,9 @@
 //   const [imageErrors, setImageErrors] = useState({});
 //   const [hasUserNavigated, setHasUserNavigated] = useState(false);
 
+//   const productId = item.productId;
+//   const productName = item.productName || 'Product';
+//   const productSlug = item.productSlug || productId;
 //   const regularPrice = Number(item.regularPrice || 0);
 //   const discountPrice = Number(item.discountPrice || 0);
 //   const stockQuantity = Number(item.stockQuantity || 0);
@@ -82,40 +107,30 @@
 //     discountPrice > 0 && discountPrice < regularPrice
 //       ? discountPrice
 //       : regularPrice;
-//   const originalPrice = regularPrice;
-//   const discountPercent = calculateDiscountPercentage(
-//     regularPrice,
-//     discountPrice
-//   );
+//   const discountPercent = calculateDiscountPercentage(regularPrice, discountPrice);
 
 //   let productImages = [];
-//   if (item.images && Array.isArray(item.images) && item.images.length > 0) {
+//   if (Array.isArray(item.images) && item.images.length > 0) {
 //     productImages = item.images
-//       .map((img) => {
-//         if (typeof img === 'string') return img;
-//         if (img?.url) return img.url;
-//         return null;
-//       })
+//       .map((img) => (typeof img === 'string' ? img : img?.url || null))
 //       .filter(Boolean);
 //   }
-//   if (productImages.length === 0 && item.image) {
+//   if (!productImages.length && item.image) {
 //     productImages = [
-//       typeof item.image === 'string' ? item.image : item.image?.url || '',
+//       typeof item.image === 'string' ? item.image : item.image?.url || ''
 //     ].filter(Boolean);
 //   }
-//   if (productImages.length === 0) {
-//     productImages = ['/placeholder-product.jpg'];
-//   }
+//   if (!productImages.length) productImages = ['/placeholder-product.jpg'];
 
 //   const hasMultipleImages = productImages.length > 1;
-//   const hasHoverImage = productImages.length > 1;
 //   const isOutOfStock = stockQuantity <= 0;
 //   const isLowStock =
-//     item?.stockAlertQuantity > 0 &&
-//     stockQuantity <= item.stockAlertQuantity;
+//     item?.stockAlertQuantity > 0 && stockQuantity <= item.stockAlertQuantity;
 //   const rating = item.rating ? Number(item.rating) : 4.7;
 //   const fullStars = Math.floor(rating);
 //   const hasHalfStar = rating - fullStars >= 0.5;
+
+//   const hasVariants = Boolean(item?.hasVariants);
 
 //   useEffect(() => {
 //     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -131,57 +146,35 @@
 //     }
 //   }, [isHovered]);
 
-//   const nextImage = (e) => {
-//     if (e) {
-//       e.preventDefault();
-//       e.stopPropagation();
-//     }
-//     if (hasMultipleImages) {
-//       setActiveIndex((prev) => (prev + 1) % productImages.length);
-//       setHasUserNavigated(true);
-//     }
-//   };
+//   // ============================================================
+//   // IMAGE DISPLAY LOGIC — clean crossfade, no blank gaps
+//   // ============================================================
+//   // Default: show activeIndex image.
+//   // On hover (desktop, no manual nav yet): show image[1] if available,
+//   // otherwise just keep image[0]. This avoids the blank-flash bug from
+//   // the previous version where both images briefly went opacity-0.
+//   const displayIndex =
+//     isHovered && hasMultipleImages && !isMobile && !hasUserNavigated
+//       ? 1
+//       : activeIndex;
 
-//   const prevImage = (e) => {
-//     if (e) {
-//       e.preventDefault();
-//       e.stopPropagation();
-//     }
-//     if (hasMultipleImages) {
-//       setActiveIndex(
-//         (prev) => (prev - 1 + productImages.length) % productImages.length
-//       );
-//       setHasUserNavigated(true);
-//     }
-//   };
+//   const currentImage =
+//     imageErrors[displayIndex]
+//       ? '/placeholder-product.jpg'
+//       : productImages[displayIndex] || productImages[0];
 
-//   const goToImage = (e, index) => {
+//   const changeImage = (e, direction) => {
 //     if (e) {
 //       e.preventDefault();
 //       e.stopPropagation();
 //     }
-//     setActiveIndex(index);
+//     if (!hasMultipleImages) return;
+//     setActiveIndex((prev) =>
+//       direction === 'next'
+//         ? (prev + 1) % productImages.length
+//         : (prev - 1 + productImages.length) % productImages.length
+//     );
 //     setHasUserNavigated(true);
-//   };
-
-//   const handleImageError = (index) => {
-//     setImageErrors((prev) => ({ ...prev, [index]: true }));
-//   };
-
-//   const getCurrentImage = () => {
-//     if (isHovered && hasHoverImage && !isMobile && !hasUserNavigated) {
-//       const hoverIndex = 1;
-//       const image = productImages[hoverIndex] || productImages[0];
-//       if (imageErrors[hoverIndex]) {
-//         return productImages[0] || '/placeholder-product.jpg';
-//       }
-//       return image;
-//     }
-//     const image = productImages[activeIndex] || productImages[0];
-//     if (imageErrors[activeIndex]) {
-//       return '/placeholder-product.jpg';
-//     }
-//     return image;
 //   };
 
 //   const handleRemove = async (e) => {
@@ -199,53 +192,42 @@
 //       onViewCart(e);
 //       return;
 //     }
+//     if (isOutOfStock) {
+//       toast.error('Product is out of stock!');
+//       return;
+//     }
 //     setCartStatusLoading(true);
-//     await onAddToCart(item.productId);
+//     await onAddToCart(productId);
 //     setCartStatusLoading(false);
 //   };
 
 //   const handleViewDetails = (e) => {
 //     e.preventDefault();
 //     e.stopPropagation();
-//     router.push(`/product/${item.productSlug || item.productId}`);
+//     router.push(
+//       hasVariants
+//         ? `/product/${productSlug}#variants`
+//         : `/product/${productSlug}`
+//     );
 //   };
 
-//   const renderStars = () => {
-//     const stars = [];
-//     for (let i = 0; i < 5; i++) {
-//       if (i < fullStars) {
-//         stars.push(
-//           <Star
-//             key={i}
-//             className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-current text-yellow-400"
-//           />
-//         );
-//       } else if (i === fullStars && hasHalfStar) {
-//         stars.push(
-//           <div key={i} className="relative h-2.5 w-2.5 sm:h-3 sm:w-3">
-//             <Star className="absolute h-2.5 w-2.5 sm:h-3 sm:w-3 text-gray-200" />
-//             <div className="absolute left-0 top-0 h-2.5 w-2.5 sm:h-3 sm:w-3 w-1/2 overflow-hidden">
-//               <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-current text-yellow-400" />
-//             </div>
-//           </div>
-//         );
-//       } else {
-//         stars.push(
-//           <Star
-//             key={i}
-//             className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-gray-300"
-//           />
-//         );
-//       }
-//     }
-//     return stars;
-//   };
+//   const renderStars = () =>
+//     Array.from({ length: 5 }, (_, index) => (
+//       <Star
+//         key={index}
+//         className={`h-3 w-3 ${
+//           index < fullStars
+//             ? 'fill-amber-400 text-amber-400'
+//             : index === fullStars && hasHalfStar
+//             ? 'fill-amber-400/50 text-amber-400'
+//             : 'fill-gray-100 text-gray-200'
+//         }`}
+//       />
+//     ));
 
-//   const handleMouseLeave = () => {
-//     setIsHovered(false);
-//     setHasUserNavigated(false);
-//     setActiveIndex(0);
-//   };
+//   const actionVisibility = isMobile
+//     ? 'translate-y-0 opacity-100'
+//     : 'translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100';
 
 //   return (
 //     <motion.div
@@ -254,277 +236,189 @@
 //       animate={{ opacity: 1, y: 0 }}
 //       exit={{ opacity: 0, scale: 0.95 }}
 //       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-//       className="group w-full h-full"
+//       className="group h-full w-full"
 //       onMouseEnter={() => setIsHovered(true)}
-//       onMouseLeave={handleMouseLeave}
+//       onMouseLeave={() => {
+//         setIsHovered(false);
+//         setHasUserNavigated(false);
+//         setActiveIndex(0);
+//       }}
 //     >
-//       <Link
-//         href={`/product/${item.productSlug || item.productId}`}
-//         className="block h-full"
-//       >
-//         <article
-//           className="
-//             relative flex h-full flex-col
-//             bg-white
-//             border border-gray-200
-//             rounded-md
-//             overflow-hidden
-//             transition-all duration-300
-//             hover:border-[#d92f45]
-//             hover:shadow-[0_8px_24px_rgba(217,47,69,0.10)]
-//           "
+//       <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#eee8dc] bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-3">
+//         {/* Discount badge */}
+//         {discountPercent > 0 && (
+//           <span className="absolute left-3 top-3 z-10 rounded-full bg-[#f18e83] px-2 py-1 text-[9px] font-bold text-white">
+//             -{discountPercent}%
+//           </span>
+//         )}
+
+//         {/* Floating action icons */}
+//         <div
+//           className={`absolute right-3 top-3 z-30 flex flex-col gap-1.5 transition-all duration-300 ${actionVisibility}`}
 //         >
-//           {/* PRODUCT IMAGE */}
-//           <div className="relative w-full aspect-[0.79] overflow-hidden bg-[#fafafa]">
-//             <Image
-//               src={getCurrentImage()}
-//               alt={item.productName}
-//               fill
-//               sizes="(max-width: 640px) 48vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
-//               className={`object-cover transition-transform duration-500 ease-out ${
-//                 isHovered ? 'scale-[1.03]' : 'scale-100'
-//               }`}
-//               onError={() =>
-//                 handleImageError(
-//                   isHovered && hasHoverImage && !isMobile && !hasUserNavigated
-//                     ? 1
-//                     : activeIndex
-//                 )
-//               }
-//               quality={90}
-//             />
+//           <button
+//             type="button"
+//             onClick={handleRemove}
+//             disabled={isRemoving}
+//             aria-label="Remove from wishlist"
+//             className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#789080] shadow-sm backdrop-blur-sm transition hover:scale-110 hover:text-[#e84b5d] disabled:opacity-60"
+//           >
+//             {isRemoving ? (
+//               <Loader2 className="h-3.5 w-3.5 animate-spin" />
+//             ) : (
+//               <Heart
+//                 size={13}
+//                 className="fill-[#e84b5d] text-[#e84b5d]"
+//               />
+//             )}
+//           </button>
 
-//             <div className="pointer-events-none absolute inset-0 bg-black/0 transition duration-300 group-hover:bg-black/[0.03]" />
+//           <button
+//             type="button"
+//             onClick={handleViewDetails}
+//             aria-label="Quick view"
+//             className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#789080] shadow-sm backdrop-blur-sm transition hover:scale-110 hover:text-[#2F686E]"
+//           >
+//             <Eye size={13} />
+//           </button>
+//         </div>
 
-//             {/* Top-right radial shade */}
-//             <div
-//               className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ${
-//                 isMobile ? 'opacity-100' : isHovered ? 'opacity-100' : 'opacity-0'
+//         {/* Out of stock */}
+//         {isOutOfStock && (
+//           <div className="absolute inset-x-2 top-[38%] z-20 flex justify-center">
+//             <span className="rounded-full bg-[#252525] px-3 py-1 text-[9px] font-semibold text-white">
+//               Out of Stock
+//             </span>
+//           </div>
+//         )}
+
+//         {/* Low stock */}
+//         {!isOutOfStock && isLowStock && (
+//           <span className="absolute bottom-2.5 left-3 z-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2 py-1 text-[9px] font-semibold text-white shadow-[0_4px_10px_rgba(249,115,22,0.3)]">
+//             Only {stockQuantity} left
+//           </span>
+//         )}
+
+//         {/* Image */}
+//         <Link href={`/product/${productSlug}`}>
+//           <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-sm bg-[#f9f6ef] sm:h-40">
+//             <img
+//               key={displayIndex}
+//               src={currentImage}
+//               alt={productName}
+//               className={`absolute inset-0 h-full w-full object-contain p-2 transition-all duration-500 ${
+//                 isHovered ? 'scale-105' : 'scale-100'
 //               }`}
-//               style={{
-//                 background:
-//                   'radial-gradient(circle 130px at 100% 0%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.28) 35%, rgba(0,0,0,0.10) 65%, rgba(0,0,0,0) 100%)',
+//               onError={() => {
+//                 setImageErrors((prev) => ({ ...prev, [displayIndex]: true }));
 //               }}
 //             />
 
-//             {/* Discount Badge */}
-//             {discountPercent > 0 && (
-//               <div className="absolute left-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#d92f45] text-white shadow-md">
-//                 <span className="text-[10px] font-bold leading-none text-center">
-//                   {discountPercent}%
-//                   <br />
-//                   OFF
-//                 </span>
+//             {hasMultipleImages && (
+//               <div className="absolute inset-x-0 bottom-2 z-20 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+//                 <button
+//                   type="button"
+//                   onClick={(e) => changeImage(e, 'prev')}
+//                   aria-label="Previous image"
+//                   className="flex h-6 w-6 items-center justify-center rounded-full text-[#2F686E] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] transition-transform hover:scale-125"
+//                 >
+//                   <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
+//                 </button>
+//                 <button
+//                   type="button"
+//                   onClick={(e) => changeImage(e, 'next')}
+//                   aria-label="Next image"
+//                   className="flex h-6 w-6 items-center justify-center rounded-full text-[#2F686E] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] transition-transform hover:scale-125"
+//                 >
+//                   <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
+//                 </button>
 //               </div>
 //             )}
+//           </div>
+//         </Link>
 
-//             {/* Out of Stock */}
-//             {isOutOfStock && (
-//               <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/55">
-//                 <span className="rounded-full bg-black px-3 py-1.5 text-xs font-medium text-white">
-//                   Out of Stock
-//                 </span>
-//               </div>
-//             )}
-
-//             {/* Low Stock */}
-//             {!isOutOfStock && isLowStock && (
-//               <div className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded bg-orange-500 px-2 py-1 text-[9px] font-medium text-white shadow-md">
-//                 <AlertTriangle className="h-2.5 w-2.5" />
-//                 <span>Only {stockQuantity} left</span>
-//               </div>
-//             )}
-
-//             {/* Floating action icons */}
-//             <div
-//               className={`absolute right-2.5 top-2.5 z-30 flex flex-col gap-2.5 transition-all duration-300 ease-out ${
-//                 isMobile
-//                   ? 'translate-x-0 opacity-100'
-//                   : isHovered
-//                   ? 'translate-x-0 opacity-100'
-//                   : 'translate-x-3 opacity-0'
-//               }`}
+//         {/* Details */}
+//         <div className="px-1 pt-3 text-center">
+//           <Link href={`/product/${productSlug}`}>
+//             <h3
+//               className="truncate text-xs font-bold text-[#354538] sm:text-sm"
+//               style={{ fontFamily: FONT_HEADING }}
+//               title={productName}
 //             >
-//               {/* Remove from wishlist (heart filled red) */}
-//               <button
-//                 type="button"
-//                 onClick={handleRemove}
-//                 disabled={isRemoving}
-//                 aria-label="Remove from wishlist"
-//                 className="group/btn flex items-center justify-center text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-125 disabled:opacity-60"
-//               >
-//                 {isRemoving ? (
-//                   <Loader2 className="h-5 w-5 animate-spin" />
-//                 ) : (
-//                   <Heart className="h-5 w-5 fill-[#d92f45] text-[#d92f45]" />
-//                 )}
-//               </button>
+//               {truncateText(productName, 60)}
+//             </h3>
+//           </Link>
 
-//               {/* Cart */}
-//               <button
-//                 type="button"
-//                 onClick={handleAddToCart}
-//                 disabled={isOutOfStock || cartStatusLoading}
-//                 aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-//                 className={`flex items-center justify-center rounded-full transition-all duration-200 hover:scale-125 disabled:cursor-not-allowed disabled:opacity-60 ${
-//                   isInCart
-//                     ? 'h-6 w-6 bg-[#d92f45] text-white shadow-md'
-//                     : 'h-5 w-5 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)]'
-//                 }`}
-//               >
-//                 {cartStatusLoading ? (
-//                   <Loader2
-//                     className={`animate-spin ${
-//                       isInCart ? 'h-3.5 w-3.5' : 'h-5 w-5'
-//                     }`}
-//                   />
-//                 ) : (
-//                   <ShoppingBag
-//                     className={isInCart ? 'h-3.5 w-3.5' : 'h-5 w-5'}
-//                   />
-//                 )}
-//               </button>
+//           {/* Rating */}
+//           <div className="mt-1 flex items-center justify-center gap-1">
+//             <div className="flex text-[#efbd43]">{renderStars()}</div>
+//             <span className="text-[9px] text-gray-400">
+//               ({rating.toFixed(1)})
+//             </span>
+//           </div>
 
-//               {/* Quick view */}
+//           {/* Price */}
+//           <div className="mt-2 flex items-center justify-center gap-2">
+//             <span
+//               className="text-sm font-extrabold text-[#354538]"
+//               style={{ fontFamily: FONT_BODY }}
+//             >
+//               Tk. {formatPrice(currentPrice)}
+//             </span>
+//             {discountPercent > 0 && (
+//               <span className="text-[10px] text-gray-400 line-through">
+//                 Tk. {formatPrice(regularPrice)}
+//               </span>
+//             )}
+//           </div>
+
+//           {/* Actions — teal buttons (#2F686E) */}
+//           <div className="mt-3 flex items-center gap-1.5">
+//             {hasVariants ? (
 //               <button
 //                 type="button"
 //                 onClick={handleViewDetails}
-//                 aria-label="Quick view"
-//                 className="group/btn flex items-center justify-center text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-125"
+//                 disabled={isOutOfStock}
+//                 aria-label="Select variant"
+//                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2F686E] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#25565c] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
 //               >
-//                 <Eye className="h-5 w-5 transition-colors duration-200 group-hover/btn:text-[#d92f45]" />
+//                 <CheckCircle size={13} className="shrink-0" />
+//                 Select Variant
 //               </button>
-//             </div>
-
-//             {/* Image navigation */}
-//             {hasMultipleImages && (
-//               <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+//             ) : (
+//               <>
 //                 <button
 //                   type="button"
-//                   onClick={prevImage}
-//                   className="rounded-full p-0.5"
-//                   aria-label="Previous image"
+//                   onClick={handleViewDetails}
+//                   disabled={isOutOfStock}
+//                   className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2F686E] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#25565c] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
 //                 >
-//                   <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4 text-white drop-shadow-md" />
+//                   <Zap size={13} className="shrink-0" />
+//                   Buy Now
 //                 </button>
-
-//                 <div className="flex items-center gap-1.5">
-//                   {productImages.map((_, index) => (
-//                     <button
-//                       key={index}
-//                       type="button"
-//                       onClick={(e) => goToImage(e, index)}
-//                       className={`rounded-full transition-all duration-200 ${
-//                         activeIndex === index
-//                           ? 'h-1.5 w-1.5 bg-white'
-//                           : 'h-1 w-1 bg-white/50 hover:bg-white/80'
-//                       }`}
-//                       aria-label={`Go to image ${index + 1}`}
-//                     />
-//                   ))}
-//                 </div>
 
 //                 <button
 //                   type="button"
-//                   onClick={nextImage}
-//                   className="rounded-full p-0.5"
-//                   aria-label="Next image"
-//                 >
-//                   <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-white drop-shadow-md" />
-//                 </button>
-//               </div>
-//             )}
-//           </div>
-
-//           {/* PRODUCT DETAILS */}
-//           <div className="flex flex-1 flex-col px-3 pt-2 pb-3">
-//             {item.categoryName && (
-//               <span
-//                 className="text-[8px] font-semibold uppercase tracking-[0.18em] mb-1"
-//                 style={{ color: INK_MUTED, fontFamily: FONT_BODY }}
-//               >
-//                 {item.categoryName}
-//               </span>
-//             )}
-
-//             <h3
-//               className="
-//                 min-h-[42px]
-//                 text-[14px]
-//                 font-normal
-//                 leading-[1.35]
-//                 text-[#1a1a1a]
-//                 sm:text-[15px]
-//                 lg:text-[16px]
-//                 line-clamp-2
-//               "
-//               style={{ fontFamily: FONT_BODY }}
-//               title={item.productName}
-//             >
-//               {truncateText(item.productName, 60)}
-//             </h3>
-
-//             <div className="mt-0.5 flex items-center gap-1">
-//               <div className="flex items-center gap-0.5">{renderStars()}</div>
-//               <span
-//                 className="text-[11px] font-normal text-gray-600"
-//                 style={{ fontFamily: FONT_BODY }}
-//               >
-//                 {rating.toFixed(1)}
-//               </span>
-//             </div>
-
-//             <div className="mt-1 flex items-center justify-between gap-2">
-//               <p
-//                 className="text-[15px] font-semibold text-[#1a1a1a] sm:text-[16px]"
-//                 style={{ fontFamily: FONT_BODY }}
-//               >
-//                 Tk. {formatPrice(currentPrice)}
-//                 {discountPercent > 0 && (
-//                   <span className="ml-2 text-[11px] font-normal text-gray-400 line-through">
-//                     Tk. {formatPrice(originalPrice)}
-//                   </span>
-//                 )}
-//               </p>
-
-//               {/* Price row cart icon */}
-//               <button
-//                 type="button"
-//                 onClick={handleAddToCart}
-//                 disabled={isOutOfStock || cartStatusLoading}
-//                 aria-label={isInCart ? 'View in cart' : 'Add to cart'}
-//                 className={`
-//                   flex shrink-0 items-center justify-center
-//                   transition-all duration-200
-//                   hover:scale-110
-//                   disabled:cursor-not-allowed
-//                   disabled:opacity-60
-//                   ${
+//                   onClick={handleAddToCart}
+//                   disabled={isOutOfStock || cartStatusLoading}
+//                   aria-label={isInCart ? 'View in cart' : 'Add to cart'}
+//                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 ${
 //                     isInCart
-//                       ? 'h-8 w-8 rounded-full bg-[#d92f45] text-white shadow-md'
-//                       : isOutOfStock
-//                       ? 'h-9 w-9 text-gray-300'
-//                       : 'h-9 w-9 text-[#d92f45] hover:text-[#b82238]'
-//                   }
-//                 `}
-//               >
-//                 {cartStatusLoading ? (
-//                   <Loader2
-//                     className={`animate-spin ${
-//                       isInCart ? 'h-4 w-4' : 'h-5 w-5'
-//                     }`}
-//                   />
-//                 ) : (
-//                   <ShoppingBag
-//                     className={isInCart ? 'h-4 w-4' : 'h-5 w-5'}
-//                     strokeWidth={1.8}
-//                   />
-//                 )}
-//               </button>
-//             </div>
+//                       ? 'bg-[#2B7D4A] text-white'
+//                       : 'border border-[#2F686E]/30 bg-white text-[#2F686E] hover:border-[#2F686E]'
+//                   }`}
+//                 >
+//                   {cartStatusLoading ? (
+//                     <Loader2 size={13} className="animate-spin" />
+//                   ) : (
+//                     <ShoppingCart size={13} />
+//                   )}
+//                 </button>
+//               </>
+//             )}
 //           </div>
-//         </article>
-//       </Link>
+//         </div>
+//       </article>
 //     </motion.div>
 //   );
 // };
@@ -536,7 +430,6 @@
 //   const router = useRouter();
 //   const [wishlist, setWishlist] = useState({ items: [], totalItems: 0 });
 //   const [loading, setLoading] = useState(true);
-//   const [removingItems, setRemovingItems] = useState({});
 //   const [isClearing, setIsClearing] = useState(false);
 //   const [productsInCart, setProductsInCart] = useState({});
 //   const fetchInProgress = useRef(false);
@@ -550,12 +443,10 @@
 //       const token = localStorage.getItem('token');
 //       const sessionId = localStorage.getItem('wishlistSessionId');
 //       const headers = {};
-//       if (token) headers['Authorization'] = `Bearer ${token}`;
+//       if (token) headers.Authorization = `Bearer ${token}`;
 //       else if (sessionId) headers['x-session-id'] = sessionId;
 
-//       const response = await fetch('http://localhost:5000/api/wishlist', {
-//         headers,
-//       });
+//       const response = await fetch(`${API_URL}/api/wishlist`, { headers });
 //       const data = await response.json();
 //       if (data.success) setWishlist(data.data);
 //       else setWishlist({ items: [], totalItems: 0 });
@@ -575,18 +466,15 @@
 //     const sessionId = localStorage.getItem('cartSessionId');
 
 //     const headers = {};
-//     if (token) headers['Authorization'] = `Bearer ${token}`;
+//     if (token) headers.Authorization = `Bearer ${token}`;
 //     else if (sessionId) headers['x-session-id'] = sessionId;
 
 //     try {
-//       const response = await fetch(
-//         'http://localhost:5000/api/cart/check-status',
-//         {
-//           method: 'POST',
-//           headers: { ...headers, 'Content-Type': 'application/json' },
-//           body: JSON.stringify({ productIds }),
-//         }
-//       );
+//       const response = await fetch(`${API_URL}/api/cart/check-status`, {
+//         method: 'POST',
+//         headers: { ...headers, 'Content-Type': 'application/json' },
+//         body: JSON.stringify({ productIds })
+//       });
 //       const data = await response.json();
 //       if (data.success) setProductsInCart(data.data);
 //     } catch (error) {
@@ -604,11 +492,12 @@
 
 //   useEffect(() => {
 //     const handleCartUpdate = () => fetchCartStatus();
+//     const handleWishlistUpdate = () => fetchWishlist(true);
 //     window.addEventListener('cart-update', handleCartUpdate);
-//     window.addEventListener('wishlist-update', fetchWishlist);
+//     window.addEventListener('wishlist-update', handleWishlistUpdate);
 //     return () => {
 //       window.removeEventListener('cart-update', handleCartUpdate);
-//       window.removeEventListener('wishlist-update', fetchWishlist);
+//       window.removeEventListener('wishlist-update', handleWishlistUpdate);
 //     };
 //   }, [fetchWishlist, fetchCartStatus]);
 
@@ -616,15 +505,20 @@
 //     const toastId = toast.loading('Adding to cart...');
 //     try {
 //       const token = localStorage.getItem('token');
-//       const sessionId = localStorage.getItem('cartSessionId');
+//       let sessionId = localStorage.getItem('cartSessionId');
 //       const headers = { 'Content-Type': 'application/json' };
-//       if (token) headers['Authorization'] = `Bearer ${token}`;
+
+//       if (!token && !sessionId) {
+//         sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+//         localStorage.setItem('cartSessionId', sessionId);
+//       }
+//       if (token) headers.Authorization = `Bearer ${token}`;
 //       else if (sessionId) headers['x-session-id'] = sessionId;
 
-//       const response = await fetch('http://localhost:5000/api/cart', {
+//       const response = await fetch(`${API_URL}/api/cart`, {
 //         method: 'POST',
 //         headers,
-//         body: JSON.stringify({ productId, quantity: 1 }),
+//         body: JSON.stringify({ productId, quantity: 1 })
 //       });
 //       const data = await response.json();
 
@@ -644,26 +538,24 @@
 //   };
 
 //   const removeFromWishlist = async (itemId) => {
-//     setRemovingItems((prev) => ({ ...prev, [itemId]: true }));
 //     const previousWishlist = { ...wishlist };
-
 //     setWishlist((prev) => ({
 //       ...prev,
 //       items: prev.items.filter((item) => item._id !== itemId),
-//       totalItems: prev.totalItems - 1,
+//       totalItems: prev.totalItems - 1
 //     }));
 
 //     try {
 //       const token = localStorage.getItem('token');
 //       const sessionId = localStorage.getItem('wishlistSessionId');
 //       const headers = {};
-//       if (token) headers['Authorization'] = `Bearer ${token}`;
+//       if (token) headers.Authorization = `Bearer ${token}`;
 //       else if (sessionId) headers['x-session-id'] = sessionId;
 
-//       const response = await fetch(
-//         `http://localhost:5000/api/wishlist/${itemId}`,
-//         { method: 'DELETE', headers }
-//       );
+//       const response = await fetch(`${API_URL}/api/wishlist/${itemId}`, {
+//         method: 'DELETE',
+//         headers
+//       });
 //       const data = await response.json();
 
 //       if (data.success) {
@@ -678,8 +570,6 @@
 //       console.error('Remove from wishlist error:', error);
 //       setWishlist(previousWishlist);
 //       toast.error('Failed to remove item');
-//     } finally {
-//       setRemovingItems((prev) => ({ ...prev, [itemId]: false }));
 //     }
 //   };
 
@@ -693,12 +583,12 @@
 //       const token = localStorage.getItem('token');
 //       const sessionId = localStorage.getItem('wishlistSessionId');
 //       const headers = {};
-//       if (token) headers['Authorization'] = `Bearer ${token}`;
+//       if (token) headers.Authorization = `Bearer ${token}`;
 //       else if (sessionId) headers['x-session-id'] = sessionId;
 
-//       const response = await fetch('http://localhost:5000/api/wishlist', {
+//       const response = await fetch(`${API_URL}/api/wishlist`, {
 //         method: 'DELETE',
-//         headers,
+//         headers
 //       });
 //       const data = await response.json();
 
@@ -727,13 +617,13 @@
 //     return (
 //       <>
 //         <Navbar />
-//         <div className="min-h-screen bg-white pt-20">
+//         <div
+//           className="min-h-screen pt-20"
+//           style={{ background: `linear-gradient(160deg, #EAF6FC 0%, ${SKY_GLOW} 30%, ${SKY_DEEP} 70%, #EAF6FC 100%)` }}
+//         >
 //           <div className="container mx-auto px-4 max-w-[1400px]">
 //             <div className="flex items-center justify-center py-16">
-//               <Loader2
-//                 className="w-5 h-5 animate-spin"
-//                 style={{ color: BRAND }}
-//               />
+//               <Loader2 className="w-6 h-6 animate-spin" style={{ color: BRAND }} />
 //             </div>
 //           </div>
 //         </div>
@@ -748,222 +638,248 @@
 //     <>
 //       <Navbar />
 
-//       {/* ================================================
-//           HERO — compact
-//       ================================================ */}
-//       <section className="bg-white pt-6 sm:pt-8 pb-5 sm:pb-6">
-//         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1400px]">
-//           <motion.div
-//             initial={{ opacity: 0, y: 12 }}
-//             animate={{ opacity: 1, y: 0 }}
-//             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-//             className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4"
-//           >
-//             <div className="max-w-xl">
-//               <div className="flex items-center gap-2.5 mb-2">
-//                 <span className="h-px w-6 bg-[#a9afa5]" />
-//                 <span
-//                   className="text-[9px] font-medium uppercase tracking-[0.28em]"
-//                   style={{ color: INK_MUTED, fontFamily: FONT_BODY }}
-//                 >
-//                   Saved Collection
-//                 </span>
-//               </div>
-
-//               <h1
-//                 className="text-[28px] sm:text-[34px] md:text-[40px] leading-[1.05] tracking-[-0.03em] text-[#1a1a1a] font-light"
-//                 style={{ fontFamily: FONT_HEADING }}
-//               >
-//                 Your{' '}
-//                 <span className="italic" style={{ color: BRAND }}>
-//                   Wishlist
-//                 </span>
-//               </h1>
-
-//               {hasItems && (
-//                 <p
-//                   className="mt-1.5 text-[12px] text-[#6b6b6b]"
-//                   style={{ fontFamily: FONT_BODY }}
-//                 >
-//                   {wishlist.totalItems}{' '}
-//                   {wishlist.totalItems === 1 ? 'item' : 'items'} saved
-//                 </p>
-//               )}
-//             </div>
-
-//             {hasItems && (
-//               <button
-//                 onClick={clearWishlist}
-//                 disabled={isClearing}
-//                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[9px] font-semibold uppercase tracking-[0.14em] transition-all duration-300 disabled:opacity-50 hover:bg-[#fef2f3]"
-//                 style={{
-//                   fontFamily: FONT_BODY,
-//                   color: BRAND,
-//                   border: `1px solid ${BRAND}33`,
-//                 }}
-//               >
-//                 {isClearing ? (
-//                   <Loader2 className="w-3 h-3 animate-spin" />
-//                 ) : (
-//                   <Trash2 className="w-3 h-3" strokeWidth={2} />
-//                 )}
-//                 Clear All
-//               </button>
-//             )}
-//           </motion.div>
+//       {/* PAGE WRAPPER — playful kid-friendly gradient */}
+//       <main
+//         className="min-h-screen -mt-36 relative overflow-clip"
+//         style={{
+//           fontFamily: FONT_BODY,
+//           background: `linear-gradient(160deg, #EAF6FC 0%, ${SKY_GLOW} 18%, ${MINT_GLOW} 42%, ${SUNNY_GLOW} 68%, ${PEACH_GLOW} 88%, #EAF6FC 100%)`
+//         }}
+//       >
+//         {/* Floating toy decorations */}
+//         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+//           {FLOATING_TOYS.map((t, i) => (
+//             <motion.span
+//               key={i}
+//               className="absolute text-2xl opacity-20 sm:text-3xl"
+//               style={{ left: t.left, top: t.top }}
+//               animate={{ y: [0, -18, 0], rotate: [0, 8, -8, 0] }}
+//               transition={{
+//                 duration: t.duration,
+//                 delay: t.delay,
+//                 repeat: Infinity,
+//                 ease: 'easeInOut'
+//               }}
+//             >
+//               {t.icon}
+//             </motion.span>
+//           ))}
 //         </div>
-//       </section>
 
-//       {/* ================================================
-//           CONTENT
-//       ================================================ */}
-//       <section className="bg-white pb-14">
-//         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1400px]">
-//           {!hasItems ? (
+//         {/* HERO */}
+//         <section className="relative pt-28 pb-6 sm:pt-32 sm:pb-8">
+//           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1400px]">
 //             <motion.div
 //               initial={{ opacity: 0, y: 12 }}
 //               animate={{ opacity: 1, y: 0 }}
 //               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-//               className="
-//                 relative overflow-hidden
-//                 rounded-2xl border border-[#ececec] bg-[#fafafa]
-//                 px-6 py-14 sm:py-16 text-center
-//               "
+//               className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4"
 //             >
-//               <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-[#d92f45]/5 blur-3xl" />
-//               <div className="pointer-events-none absolute -right-16 -bottom-16 h-48 w-48 rounded-full bg-[#d92f45]/5 blur-3xl" />
+//               <div className="max-w-xl">
+//                 <div className="flex items-center gap-2.5 mb-2">
+//                   <span className="h-px w-6" style={{ backgroundColor: BRAND }} />
+//                   <span
+//                     className="text-[10px] font-semibold uppercase tracking-[0.24em]"
+//                     style={{ color: BRAND, fontFamily: FONT_BODY }}
+//                   >
+//                     Saved Collection
+//                   </span>
+//                 </div>
 
-//               <div className="relative">
-//                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white border border-[#ececec]">
+//                 <h1
+//                   className="text-[28px] sm:text-[34px] md:text-[42px] leading-[1.05] tracking-[-0.02em] font-bold"
+//                   style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
+//                 >
+//                   Your{' '}
+//                   <span style={{ color: BRAND }}>Wishlist</span>
+//                 </h1>
+
+//                 {hasItems && (
+//                   <p
+//                     className="mt-2 text-[13px]"
+//                     style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
+//                   >
+//                     {wishlist.totalItems}{' '}
+//                     {wishlist.totalItems === 1 ? 'item' : 'items'} saved for later
+//                   </p>
+//                 )}
+//               </div>
+
+//               {hasItems && (
+//                 <button
+//                   onClick={clearWishlist}
+//                   disabled={isClearing}
+//                   className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] transition-all duration-300 disabled:opacity-50 hover:scale-105"
+//                   style={{
+//                     fontFamily: FONT_BODY,
+//                     color: '#e84b5d',
+//                     backgroundColor: 'white',
+//                     border: '1px solid rgba(232,75,93,0.3)',
+//                     boxShadow: '0 2px 8px rgba(232,75,93,0.12)'
+//                   }}
+//                 >
+//                   {isClearing ? (
+//                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
+//                   ) : (
+//                     <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+//                   )}
+//                   Clear All
+//                 </button>
+//               )}
+//             </motion.div>
+//           </div>
+//         </section>
+
+//         {/* CONTENT */}
+//         <section className="relative pb-16">
+//           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1400px]">
+//             {!hasItems ? (
+//               <motion.div
+//                 initial={{ opacity: 0, y: 12 }}
+//                 animate={{ opacity: 1, y: 0 }}
+//                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+//                 className="relative overflow-hidden rounded-3xl border bg-white/85 backdrop-blur-sm px-6 py-16 sm:py-20 text-center"
+//                 style={{ borderColor: BORDER }}
+//               >
+//                 <div
+//                   className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border shadow-sm"
+//                   style={{ backgroundColor: BRAND_LIGHT, borderColor: `${BRAND}33` }}
+//                 >
 //                   <Heart
-//                     className="h-6 w-6"
+//                     className="h-7 w-7"
 //                     style={{ color: BRAND }}
-//                     strokeWidth={1.4}
+//                     strokeWidth={1.8}
 //                   />
 //                 </div>
 
 //                 <h2
-//                   className="text-[20px] sm:text-[24px] leading-tight tracking-[-0.02em] font-light text-[#1a1a1a] mb-2"
-//                   style={{ fontFamily: FONT_HEADING }}
+//                   className="text-[22px] sm:text-[28px] leading-tight tracking-[-0.02em] font-bold mb-2"
+//                   style={{ fontFamily: FONT_HEADING, color: TEXT_PRIMARY }}
 //                 >
 //                   Nothing saved{' '}
-//                   <span className="italic" style={{ color: BRAND }}>
-//                     yet
-//                   </span>
+//                   <span style={{ color: BRAND }}>yet</span>
 //                 </h2>
 
 //                 <p
-//                   className="text-[12px] sm:text-[13px] text-[#6b6b6b] mb-5 max-w-sm mx-auto leading-relaxed"
-//                   style={{ fontFamily: FONT_BODY }}
+//                   className="text-[13px] sm:text-sm mb-6 max-w-sm mx-auto leading-relaxed"
+//                   style={{ color: TEXT_MUTED, fontFamily: FONT_BODY }}
 //                 >
-//                   Tap the heart on any product to save it here for later.
+//                   Tap the heart on any product to save it here for later. Your
+//                   favorite toys will be waiting right here!
 //                 </p>
 
 //                 <Link
 //                   href="/products"
-//                   className="
-//                     inline-flex items-center gap-1.5
-//                     px-5 py-2.5 rounded-full
-//                     text-white text-[9px] font-semibold uppercase tracking-[0.16em]
-//                     transition-all duration-300 hover:opacity-90
-//                     shadow-[0_6px_18px_-6px_rgba(217,47,69,0.55)]
-//                   "
-//                   style={{ backgroundColor: BRAND, fontFamily: FONT_BODY }}
+//                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white text-[13px] font-semibold transition-all duration-300 hover:scale-105 shadow-md"
+//                   style={{
+//                     backgroundColor: BRAND,
+//                     fontFamily: FONT_BODY,
+//                     boxShadow: `0 8px 22px -6px ${BRAND}88`
+//                   }}
 //                 >
-//                   <Sparkles className="w-3 h-3" strokeWidth={2} />
+//                   <Sparkles className="w-4 h-4" strokeWidth={2} />
 //                   Explore Collection
 //                 </Link>
-//               </div>
-//             </motion.div>
-//           ) : (
-//             <>
-//               {/* Section label */}
-//               <div className="mb-4 flex items-center gap-3">
-//                 <span
-//                   className="text-[9px] font-medium uppercase tracking-[0.28em] whitespace-nowrap"
-//                   style={{ color: INK_MUTED, fontFamily: FONT_BODY }}
-//                 >
-//                   Saved Pieces
-//                 </span>
-//                 <span className="h-px flex-1 bg-[#ececec]" />
-//               </div>
-
-//               {/* Grid — tighter gaps */}
-//               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-//                 <AnimatePresence mode="popLayout">
-//                   {wishlist.items.map((item) => (
-//                     <WishlistCard
-//                       key={item._id}
-//                       item={item}
-//                       router={router}
-//                       onRemove={removeFromWishlist}
-//                       isInCart={productsInCart[item.productId] || false}
-//                       onAddToCart={addToCart}
-//                       onViewCart={viewCart}
-//                     />
-//                   ))}
-//                 </AnimatePresence>
-//               </div>
-
-//               {/* Trust badges — close */}
-//               <motion.div
-//                 initial={{ opacity: 0, y: 12 }}
-//                 animate={{ opacity: 1, y: 0 }}
-//                 transition={{ delay: 0.25, duration: 0.5 }}
-//                 className="mt-10 pt-6 border-t border-[#f0f0f0]"
-//               >
-//                 <div className="flex flex-wrap justify-center gap-x-10 gap-y-4">
-//                   <div className="flex items-center gap-2">
-//                     <Truck
-//                       className="h-3.5 w-3.5"
-//                       style={{ color: INK }}
-//                       strokeWidth={1.6}
-//                     />
-//                     <span
-//                       className="text-[9px] font-medium uppercase tracking-[0.16em]"
-//                       style={{ color: INK, fontFamily: FONT_BODY }}
-//                     >
-//                       Free Delivery
-//                     </span>
-//                   </div>
-//                   <div className="flex items-center gap-2">
-//                     <ShieldCheck
-//                       className="h-3.5 w-3.5"
-//                       style={{ color: INK }}
-//                       strokeWidth={1.6}
-//                     />
-//                     <span
-//                       className="text-[9px] font-medium uppercase tracking-[0.16em]"
-//                       style={{ color: INK, fontFamily: FONT_BODY }}
-//                     >
-//                       Secure Checkout
-//                     </span>
-//                   </div>
-//                   <div className="flex items-center gap-2">
-//                     <RotateCcw
-//                       className="h-3.5 w-3.5"
-//                       style={{ color: INK }}
-//                       strokeWidth={1.6}
-//                     />
-//                     <span
-//                       className="text-[9px] font-medium uppercase tracking-[0.16em]"
-//                       style={{ color: INK, fontFamily: FONT_BODY }}
-//                     >
-//                       7-Day Returns
-//                     </span>
-//                   </div>
-//                 </div>
 //               </motion.div>
-//             </>
-//           )}
-//         </div>
-//       </section>
+//             ) : (
+//               <>
+//                 {/* Section label */}
+//                 <div className="mb-5 flex items-center gap-3">
+//                   <span
+//                     className="text-[10px] font-semibold uppercase tracking-[0.24em] whitespace-nowrap"
+//                     style={{ color: BRAND, fontFamily: FONT_BODY }}
+//                   >
+//                     Saved Pieces
+//                   </span>
+//                   <span className="h-px flex-1" style={{ backgroundColor: `${BRAND}33` }} />
+//                 </div>
+
+//                 {/* GRID */}
+//                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+//                   <AnimatePresence mode="popLayout">
+//                     {wishlist.items.map((item) => (
+//                       <WishlistCard
+//                         key={item._id}
+//                         item={item}
+//                         router={router}
+//                         onRemove={removeFromWishlist}
+//                         isInCart={productsInCart[item.productId] || false}
+//                         onAddToCart={addToCart}
+//                         onViewCart={viewCart}
+//                       />
+//                     ))}
+//                   </AnimatePresence>
+//                 </div>
+
+//                 {/* Trust badges */}
+//                 <motion.div
+//                   initial={{ opacity: 0, y: 12 }}
+//                   animate={{ opacity: 1, y: 0 }}
+//                   transition={{ delay: 0.25, duration: 0.5 }}
+//                   className="mt-12 pt-6 border-t"
+//                   style={{ borderColor: `${BRAND}22` }}
+//                 >
+//                   <div className="flex flex-wrap justify-center gap-x-10 gap-y-4">
+//                     <div className="flex items-center gap-2">
+//                       <div
+//                         className="flex h-8 w-8 items-center justify-center rounded-full"
+//                         style={{ backgroundColor: BRAND_LIGHT }}
+//                       >
+//                         <Truck className="h-4 w-4" style={{ color: BRAND }} strokeWidth={1.8} />
+//                       </div>
+//                       <span
+//                         className="text-[11px] font-semibold uppercase tracking-[0.14em]"
+//                         style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+//                       >
+//                         Free Delivery
+//                       </span>
+//                     </div>
+
+//                     <div className="flex items-center gap-2">
+//                       <div
+//                         className="flex h-8 w-8 items-center justify-center rounded-full"
+//                         style={{ backgroundColor: MINT_GLOW }}
+//                       >
+//                         <ShieldCheck className="h-4 w-4" style={{ color: BRAND }} strokeWidth={1.8} />
+//                       </div>
+//                       <span
+//                         className="text-[11px] font-semibold uppercase tracking-[0.14em]"
+//                         style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+//                       >
+//                         Secure Checkout
+//                       </span>
+//                     </div>
+
+//                     <div className="flex items-center gap-2">
+//                       <div
+//                         className="flex h-8 w-8 items-center justify-center rounded-full"
+//                         style={{ backgroundColor: SUNNY_GLOW }}
+//                       >
+//                         <RotateCcw className="h-4 w-4" style={{ color: BRAND }} strokeWidth={1.8} />
+//                       </div>
+//                       <span
+//                         className="text-[11px] font-semibold uppercase tracking-[0.14em]"
+//                         style={{ color: TEXT_PRIMARY, fontFamily: FONT_BODY }}
+//                       >
+//                         7-Day Returns
+//                       </span>
+//                     </div>
+//                   </div>
+//                 </motion.div>
+//               </>
+//             )}
+//           </div>
+//         </section>
+//       </main>
 
 //       <Footer />
-//       {/* <WhatsAppButton /> */}
+//       <WhatsAppButton />
 //     </>
 //   );
 // }
+
+
+
 
 'use client';
 
@@ -992,6 +908,7 @@ import { toast } from 'sonner';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import WhatsAppButton from '../components/layout/WhatsAppButton';
+import BuyNowChoiceModal from '../components/BuyNowChoiceModal'; // adjust path if needed
 
 /* =========================================================
    TOYMART DESIGN TOKENS
@@ -1044,6 +961,7 @@ const truncateText = (text, limit = 60) => {
 
 /* =========================================================
    WISHLIST CARD — matches DiscountedProductCard layout
+   + Buy Now with cart-choice modal
 ========================================================= */
 const WishlistCard = ({
   item,
@@ -1060,6 +978,8 @@ const WishlistCard = ({
   const [isRemoving, setIsRemoving] = useState(false);
   const [imageErrors, setImageErrors] = useState({});
   const [hasUserNavigated, setHasUserNavigated] = useState(false);
+  const [showBuyNowChoice, setShowBuyNowChoice] = useState(false);
+  const [buyNowLoading, setBuyNowLoading] = useState(false);
 
   const productId = item.productId;
   const productName = item.productName || 'Product';
@@ -1114,10 +1034,6 @@ const WishlistCard = ({
   // ============================================================
   // IMAGE DISPLAY LOGIC — clean crossfade, no blank gaps
   // ============================================================
-  // Default: show activeIndex image.
-  // On hover (desktop, no manual nav yet): show image[1] if available,
-  // otherwise just keep image[0]. This avoids the blank-flash bug from
-  // the previous version where both images briefly went opacity-0.
   const displayIndex =
     isHovered && hasMultipleImages && !isMobile && !hasUserNavigated
       ? 1
@@ -1164,6 +1080,113 @@ const WishlistCard = ({
     setCartStatusLoading(true);
     await onAddToCart(productId);
     setCartStatusLoading(false);
+  };
+
+  /* ---------- BUY NOW (with cart-choice modal) ---------- */
+  const completeBuyNow = async (mode) => {
+    if (buyNowLoading) return;
+    setBuyNowLoading(true);
+    const toastId = toast.loading('Preparing checkout...');
+
+    try {
+      const token = localStorage.getItem('token');
+      let sessionId = localStorage.getItem('cartSessionId');
+      const headers = { 'Content-Type': 'application/json' };
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem('cartSessionId', sessionId);
+      }
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else if (sessionId) headers['x-session-id'] = sessionId;
+
+      const res = await fetch(`${API_URL}/api/cart`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ productId, quantity: 1 })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        if (data.sessionId && !token)
+          localStorage.setItem('cartSessionId', data.sessionId);
+
+        window.dispatchEvent(new Event('cart-update'));
+
+        sessionStorage.setItem(
+          'buyNow',
+          JSON.stringify({
+            productId,
+            productName,
+            productSlug,
+            ts: Date.now()
+          })
+        );
+
+        toast.success('Redirecting to checkout...', { id: toastId });
+        window.location.href = `/checkout?buyNow=${encodeURIComponent(
+          productId
+        )}&buyNowMode=${mode}`;
+      } else {
+        toast.error(data.error || 'Failed to buy now', { id: toastId });
+      }
+    } catch (error) {
+      console.error('Buy now error:', error);
+      toast.error('Network error. Please try again.', { id: toastId });
+    } finally {
+      setBuyNowLoading(false);
+    }
+  };
+
+  const handleBuyNow = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOutOfStock) {
+      toast.error('Product is out of stock!');
+      return;
+    }
+    if (buyNowLoading) return;
+
+    setBuyNowLoading(true);
+    const toastId = toast.loading('Checking your cart...');
+
+    try {
+      const token = localStorage.getItem('token');
+      let sessionId = localStorage.getItem('cartSessionId');
+      if (!token && !sessionId) {
+        sessionId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem('cartSessionId', sessionId);
+      }
+      const headers = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else headers['x-session-id'] = sessionId;
+
+      const res = await fetch(`${API_URL}/api/cart`, { headers });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        toast.error(data.error || 'Failed to check your cart', { id: toastId });
+        return;
+      }
+
+      if (data.sessionId && !token)
+        localStorage.setItem('cartSessionId', data.sessionId);
+
+      toast.dismiss(toastId);
+
+      // If cart already has items → ask the user how to proceed
+      if (data.data?.items?.length > 0) {
+        setShowBuyNowChoice(true);
+        return;
+      }
+
+      // Otherwise → straight to checkout with only this product
+      await completeBuyNow('only');
+    } catch (error) {
+      console.error('Buy now cart check error:', error);
+      toast.error('Network error. Please try again.', { id: toastId });
+    } finally {
+      setBuyNowLoading(false);
+    }
   };
 
   const handleViewDetails = (e) => {
@@ -1354,11 +1377,15 @@ const WishlistCard = ({
               <>
                 <button
                   type="button"
-                  onClick={handleViewDetails}
-                  disabled={isOutOfStock}
+                  onClick={handleBuyNow}
+                  disabled={isOutOfStock || buyNowLoading}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2F686E] px-2 py-2 text-[10px] font-bold text-white transition hover:bg-[#25565c] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
                 >
-                  <Zap size={13} className="shrink-0" />
+                  {buyNowLoading ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <Zap size={13} className="shrink-0" />
+                  )}
                   Buy Now
                 </button>
 
@@ -1383,6 +1410,21 @@ const WishlistCard = ({
             )}
           </div>
         </div>
+
+        {/* Buy Now choice modal */}
+        <BuyNowChoiceModal
+          isOpen={showBuyNowChoice}
+          product={{ productName }}
+          onClose={() => setShowBuyNowChoice(false)}
+          onBuyOnlyThis={() => {
+            setShowBuyNowChoice(false);
+            completeBuyNow('only');
+          }}
+          onBuyAllWithCart={() => {
+            setShowBuyNowChoice(false);
+            completeBuyNow('all');
+          }}
+        />
       </article>
     </motion.div>
   );

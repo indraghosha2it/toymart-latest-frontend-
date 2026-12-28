@@ -10,7 +10,7 @@ function BlogLoading() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-[#FFFAF2] to-[#D4EDEE] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFFAF2] to-[#EFE6D8] flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 mx-auto bg-[#3279B7]/20 rounded-full animate-pulse mb-4"></div>
           <div className="h-6 w-48 bg-[#3279B7]/20 rounded mx-auto animate-pulse"></div>
@@ -22,17 +22,17 @@ function BlogLoading() {
   );
 }
 
-// ToyMart Blog Page SEO Metadata
+// Anime Kido Blog Page SEO Metadata
 export const metadata = {
-  title: "Toy Blog | Parenting Tips, Anime Action Figures & Toy Reviews, Kids Activities",
-  description: "Discover fun articles, parenting tips, toy reviews, anime action figure guides, and kids activities at ToyMart Blog. Expert advice on child development, educational toys, building blocks, RC cars & gift guides for children in Bangladesh.",
+  title: "Anime Kido Blog | Parenting Tips, Anime Action Figures & Toy Reviews, Kids Activities",
+  description: "Discover fun articles, parenting tips, toy reviews, anime action figure guides, and kids activities at Anime Kido Blog. Expert advice on child development, educational toys, building blocks, RC cars & gift guides for children in Bangladesh.",
   keywords: [
     // Blog general
+    "anime kido blog",
     "toy blog bangladesh",
     "kids blog bd",
     "parenting blog bangladesh",
-    "toymart stories",
-    "toymart blog",
+    "anime kido stories",
     "children blog articles",
     "kids activities blog bd",
 
@@ -125,16 +125,16 @@ export const metadata = {
     "toy trends 2025",
   ],
   openGraph: {
-    title: "ToyMart Blog - Parenting Tips, Anime Action Figures & Toy Reviews, Kids Fun Activities",
-    description: "Explore ToyMart's blog for expert parenting advice, honest toy reviews, anime action figure guides, fun kids activities, and gift guides. Helping parents make informed choices for their children.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/blog',
-    siteName: "ToyMart",
+    title: "Anime Kido Blog - Parenting Tips, Anime Action Figures & Toy Reviews, Kids Fun Activities",
+    description: "Explore Anime Kido's blog for expert parenting advice, honest toy reviews, anime action figure guides, fun kids activities, and gift guides. Helping parents make informed choices for their children.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/blog',
+    siteName: "Anime Kido",
     images: [
       {
         url: '/blog-og.jpg',
         width: 1200,
         height: 630,
-        alt: 'ToyMart Blog - Parenting Tips, Anime Figures & Toy Reviews',
+        alt: 'Anime Kido Blog - Parenting Tips, Anime Figures & Toy Reviews',
       },
     ],
     type: 'website',
@@ -143,9 +143,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "ToyMart Blog | Parenting, Anime Figures & Kids",
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Anime Kido Blog | Parenting, Anime Figures & Kids",
     description: "Discover fun articles, parenting tips, anime action figure guides, toy reviews, and activities for kids in Bangladesh.",
     images: ['/blog-twitter.jpg'],
   },
@@ -169,7 +169,7 @@ export const metadata = {
   },
   // Blog page specific metadata
   other: {
-    'application-name': 'ToyMart Blog',
+    'application-name': 'Anime Kido Blog',
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'blog-index',

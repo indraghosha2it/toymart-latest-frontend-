@@ -6,7 +6,7 @@ import ThankYouClient from './ThankYouClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component - ToyMart themed
+// Loading fallback component - Anime Kido themed
 function ThankYouLoading() {
   return (
     <>
@@ -19,13 +19,14 @@ function ThankYouLoading() {
   );
 }
 
-// ToyMart - Thank You Page SEO Metadata
+// Anime Kido - Thank You Page SEO Metadata
 export const metadata = {
-  title: "Thank You | Order Placed - ToyMart Bangladesh",
-  description: "Thank you for your order at ToyMart. Your anime action figures, collectible figurines & educational toys are being prepared with care. We'll contact you shortly to confirm delivery.",
+  title: "Thank You | Order Placed - Anime Kido Bangladesh",
+  description: "Thank you for your order at Anime Kido. Your anime action figures, collectible figurines & educational toys are being prepared with care. We'll contact you shortly to confirm delivery.",
   keywords: [
     // Order confirmation
-    "thank you toy mart",
+    "thank you anime kido",
+    "anime kido bangladesh",
     "order confirmed toy store bd",
     "anime figure order confirmation",
     "toy order success",
@@ -39,7 +40,7 @@ export const metadata = {
     "order confirmation collectible figurine",
     "toy purchase confirmed",
     "anime figure order success bangladesh",
-    "toymart order confirmed",
+    "anime kido order confirmed",
 
     // Delivery & tracking
     "anime figure order tracking bd",
@@ -51,12 +52,12 @@ export const metadata = {
     "anime figure shipment tracking",
 
     // Customer support
-    "toymart support",
+    "anime kido support",
     "toy order help",
     "anime figure order inquiry",
     "toy customer care",
     "toy order assistance",
-    "toymart order support",
+    "anime kido order support",
 
     // Product specific
     "anime action figure order confirmed",
@@ -84,16 +85,16 @@ export const metadata = {
     "party toy order success",
   ],
   openGraph: {
-    title: "Thank You - Order Confirmed | ToyMart Bangladesh",
-    description: "Thank you for your order! Your anime action figures, collectible figurines & educational toys from ToyMart are being prepared with care. We'll contact you soon.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/thank-you',
-    siteName: "ToyMart",
+    title: "Thank You - Order Confirmed | Anime Kido Bangladesh",
+    description: "Thank you for your order! Your anime action figures, collectible figurines & educational toys from Anime Kido are being prepared with care. We'll contact you soon.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/thank-you',
+    siteName: "Anime Kido",
     images: [
       {
-        url: '/thank-you-og-toymart.jpg',
+        url: '/thank-you-og-animekido.jpg',
         width: 1200,
         height: 630,
-        alt: "Thank You - Order Confirmed | ToyMart Anime Figures & Toys Bangladesh",
+        alt: "Thank You - Order Confirmed | Anime Kido Anime Figures & Toys Bangladesh",
       },
     ],
     type: 'website',
@@ -102,11 +103,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "Thank You | Order Confirmed - ToyMart Bangladesh",
-    description: "Your order has been confirmed. Thank you for shopping anime action figures, collectible figurines & educational toys from ToyMart.",
-    images: ['/thank-you-twitter-toymart.jpg'],
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Thank You | Order Confirmed - Anime Kido Bangladesh",
+    description: "Your order has been confirmed. Thank you for shopping anime action figures, collectible figurines & educational toys from Anime Kido.",
+    images: ['/thank-you-twitter-animekido.jpg'],
   },
   alternates: {
     canonical: '/thank-you',
@@ -125,14 +126,14 @@ export const metadata = {
   },
   // Additional metadata
   other: {
-    'application-name': "ToyMart Thank You",
+    'application-name': "Anime Kido Thank You",
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'order-confirmation',
     'page-purpose': 'thank-you',
     'no-index': 'true',
     'customer-support-phone': '+8801747708644',
-    'customer-support-email': 'support@toymart.com.bd',
+    'customer-support-email': 'support@animekido.com',
     'support-hours': '10:00 AM - 10:00 PM (Everyday)',
     'payment-methods': 'Cash on Delivery, bKash, Nagad, Rocket, Credit Card',
     'delivery-time': '1-3 Business Days',

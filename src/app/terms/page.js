@@ -6,7 +6,7 @@ import TermsClient from './TermsClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for Terms page - ToyMart themed
+// Loading fallback component for Terms page - Anime Kido themed
 function TermsLoading() {
   return (
     <>
@@ -22,16 +22,17 @@ function TermsLoading() {
   );
 }
 
-// ToyMart - Terms & Conditions Page SEO Metadata
+// Anime Kido - Terms & Conditions Page SEO Metadata
 export const metadata = {
-  title: "Terms & Conditions - ToyMart | Legal Terms for Anime Figures, Toys & Educational Products Purchase",
-  description: "Read ToyMart's terms and conditions for online anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toy purchases in Bangladesh. Learn about pricing, shipping, returns, product authenticity, and legal policies.",
+  title: "Terms & Conditions - Anime Kido | Legal Terms for Anime Figures, Toys & Educational Products Purchase",
+  description: "Read Anime Kido's terms and conditions for online anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toy purchases in Bangladesh. Learn about pricing, shipping, returns, product authenticity, and legal policies.",
   keywords: [
     // Legal terms specific
-    "terms and conditions toy mart",
+    "terms and conditions anime kido",
+    "anime kido bangladesh",
     "toy store legal terms bd",
     "anime figure purchase terms",
-    "toymart policies",
+    "anime kido policies",
     "online toy store terms bangladesh",
     "legal terms toy store bd",
     "toy shop terms and conditions dhaka",
@@ -39,7 +40,7 @@ export const metadata = {
     // Purchase terms
     "toy purchase agreement",
     "anime figure terms bd",
-    "toymart return policy",
+    "anime kido return policy",
     "toy warranty terms",
     "refund policy toy products",
     "consumer toy terms",
@@ -49,7 +50,7 @@ export const metadata = {
     "toy delivery terms",
     "shipping policy toys bd",
     "cod terms toy products",
-    "toymart shipping policy",
+    "anime kido shipping policy",
     "toys delivery policy bd",
     "express delivery terms toys",
     "nationwide toy delivery bangladesh",
@@ -93,14 +94,14 @@ export const metadata = {
     "toy safety compliance",
     "consumer rights toys bd",
     "product liability toys",
-    "toymart legal information",
+    "anime kido legal information",
     "toy standards bd",
     "anime figure product regulations bd",
 
     // Account terms
     "user account terms toys",
     "customer agreement toys",
-    "toymart account policy",
+    "anime kido account policy",
     "toy buyer agreement",
 
     // Privacy & Security
@@ -130,16 +131,16 @@ export const metadata = {
     "age-appropriate toy policy",
   ],
   openGraph: {
-    title: "Terms & Conditions - ToyMart | Legal Information for Anime Figures & Toy Purchases",
-    description: "Review ToyMart's complete terms and conditions. Understand our policies on pricing, shipping, returns, authenticity, privacy, and customer responsibilities for authentic anime action figures, collectible figurines & educational toys.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/terms',
-    siteName: "ToyMart",
+    title: "Terms & Conditions - Anime Kido | Legal Information for Anime Figures & Toy Purchases",
+    description: "Review Anime Kido's complete terms and conditions. Understand our policies on pricing, shipping, returns, authenticity, privacy, and customer responsibilities for authentic anime action figures, collectible figurines & educational toys.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/terms',
+    siteName: "Anime Kido",
     images: [
       {
-        url: '/terms-og-toymart.jpg',
+        url: '/terms-og-animekido.jpg',
         width: 1200,
         height: 630,
-        alt: "ToyMart Terms & Conditions - Legal Information for Anime Figures & Toy Products",
+        alt: "Anime Kido Terms & Conditions - Legal Information for Anime Figures & Toy Products",
       },
     ],
     type: 'website',
@@ -148,11 +149,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "Terms & Conditions | ToyMart Bangladesh",
-    description: "Read ToyMart's terms for online anime action figures, collectible figurines & toy purchases in Bangladesh. Pricing, shipping, returns, authenticity, and privacy policies.",
-    images: ['/terms-twitter-toymart.jpg'],
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Terms & Conditions | Anime Kido Bangladesh",
+    description: "Read Anime Kido's terms for online anime action figures, collectible figurines & toy purchases in Bangladesh. Pricing, shipping, returns, authenticity, and privacy policies.",
+    images: ['/terms-twitter-animekido.jpg'],
   },
   alternates: {
     canonical: '/terms',
@@ -174,13 +175,13 @@ export const metadata = {
   },
   // Terms page specific metadata
   other: {
-    'application-name': "ToyMart Terms",
+    'application-name': "Anime Kido Terms",
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'legal-terms',
     'last-updated': '2024-01-01',
     'jurisdiction': 'Bangladesh',
-    'legal-entity': "ToyMart BD",
+    'legal-entity': "Anime Kido BD",
     'company-registration': 'Registered in Bangladesh',
     'tax-id': 'TIN: 123456789',
 
@@ -237,7 +238,7 @@ export const metadata = {
 
     // Additional
     'business-hours': '10:00 AM - 10:00 PM (Everyday)',
-    'customer-support': 'support@toymart.com.bd',
+    'customer-support': 'support@animekido.com',
     'emergency-contact': '+8801747708644',
     'terms-version': 'v2.0',
     'effective-date': 'January 1, 2024',

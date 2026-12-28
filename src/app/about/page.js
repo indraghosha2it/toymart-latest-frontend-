@@ -6,7 +6,7 @@ import AboutClient from './AboutClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for About page - ToyMart themed
+// Loading fallback component for About page - Anime Kido themed
 function AboutLoading() {
   return (
     <>
@@ -23,13 +23,14 @@ function AboutLoading() {
   );
 }
 
-// ToyMart - About Us Page SEO Metadata
+// Anime Kido - About Us Page SEO Metadata
 export const metadata = {
-  title: "About ToyMart | Bangladesh's Trusted Store for Anime Action Figures, Toys & Educational Games",
-  description: "Learn about ToyMart - Bangladesh's trusted online toy store for authentic anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys. 100% original products, cash on delivery, and fast nationwide delivery from Dhaka.",
+  title: "About Anime Kido | Bangladesh's Trusted Store for Anime Action Figures, Toys & Educational Games",
+  description: "Learn about Anime Kido - Bangladesh's trusted online toy store for authentic anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys. 100% original products, cash on delivery, and fast nationwide delivery from Dhaka.",
   keywords: [
     // About us specific
-    "about toy mart",
+    "about anime kido",
+    "anime kido bangladesh",
     "toy store bangladesh",
     "anime figure company bd",
     "toy shop company bangladesh",
@@ -49,7 +50,7 @@ export const metadata = {
     "safe toys bangladesh",
 
     // Trust signals
-    "why choose toy mart",
+    "why choose anime kido",
     "trusted toy store bd",
     "verified toy store bangladesh",
     "genuine anime figures bangladesh",
@@ -59,7 +60,7 @@ export const metadata = {
     "reliable toy store dhaka",
 
     // Team & milestones
-    "toymart team",
+    "anime kido team",
     "toy store journey bangladesh",
     "toy industry bangladesh",
     "anime collectibles company bangladesh",
@@ -72,17 +73,17 @@ export const metadata = {
     "anime figure retailer dhaka",
     "authorized toy seller bd",
     "authentic anime figures bangladesh",
-    "toymart bangladesh about",
+    "anime kido bangladesh about",
 
     // Social proof
     "happy customers toys bd",
     "anime fans bangladesh",
-    "toymart reviews",
+    "anime kido reviews",
     "customer trust toy store bd",
     "satisfied buyers bangladesh",
     "recommended toy store bd",
     "trusted anime figure store bd",
-    "toymart customer reviews",
+    "anime kido customer reviews",
 
     // Product categories
     "anime action figures bd",
@@ -109,16 +110,16 @@ export const metadata = {
     "bkash toys bd",
   ],
   openGraph: {
-    title: "About ToyMart - Our Story | Anime Action Figures, Toys & Educational Games Bangladesh",
-    description: "Discover the ToyMart story. From Dhaka to your doorstep — we're on a mission to bring authentic anime action figures, collectible figurines, and educational toys to every child and collector in Bangladesh.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/about',
-    siteName: "ToyMart",
+    title: "About Anime Kido - Our Story | Anime Action Figures, Toys & Educational Games Bangladesh",
+    description: "Discover the Anime Kido story. From Dhaka to your doorstep — we're on a mission to bring authentic anime action figures, collectible figurines, and educational toys to every child and collector in Bangladesh.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/about',
+    siteName: "Anime Kido",
     images: [
       {
-        url: '/about-og-toymart.jpg',
+        url: '/about-og-animekido.jpg',
         width: 1200,
         height: 630,
-        alt: "About ToyMart - Bangladesh's Trusted Store for Anime Action Figures, Toys & Educational Games",
+        alt: "About Anime Kido - Bangladesh's Trusted Store for Anime Action Figures, Toys & Educational Games",
       },
     ],
     type: 'website',
@@ -127,11 +128,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "About ToyMart | Anime Action Figures, Toys & Educational Games Bangladesh",
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "About Anime Kido | Anime Action Figures, Toys & Educational Games Bangladesh",
     description: "Learn about our mission to provide authentic anime action figures, collectible figurines & educational toys with 100% originality guarantee. Trusted by parents and collectors across Bangladesh!",
-    images: ['/about-twitter-toymart.jpg'],
+    images: ['/about-twitter-animekido.jpg'],
   },
   alternates: {
     canonical: '/about',
@@ -153,7 +154,7 @@ export const metadata = {
   },
   // Additional metadata
   other: {
-    'application-name': "ToyMart About",
+    'application-name': "Anime Kido About",
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'about-us',
@@ -170,7 +171,7 @@ export const metadata = {
     'employee-count': 'Toy Experts & Customer Support Team',
     'customer-count': '10,000+ Satisfied Customers Across Bangladesh',
     'social-responsibility': 'Bringing Joy to Every Child in Bangladesh Through Safe & Educational Toys',
-    'contact-email': 'support@toymart.com.bd',
+    'contact-email': 'support@animekido.com',
     'contact-phone': '+8801747708644',
     'business-hours': '10:00 AM - 10:00 PM (Everyday)',
     'payment-methods': 'Cash on Delivery, bKash, Nagad, Rocket, Credit Card',

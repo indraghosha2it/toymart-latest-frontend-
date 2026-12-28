@@ -26,21 +26,22 @@ function BlogDetailsLoading() {
   );
 }
 
-// ToyMart Blog Details Page SEO Metadata
+// Anime Kido Blog Details Page SEO Metadata
 // Note: Dynamic metadata (per-post title, image, description) is handled
 // client-side by MetadataUpdater — this static metadata acts as the fallback.
 export const metadata = {
-  title: "Blog Post | Toy Reviews, Anime Action Figures & Parenting Tips | ToyMart Bangladesh",
+  title: "Blog Post | Toy Reviews, Anime Action Figures & Parenting Tips | Anime Kido Bangladesh",
   description: "Read engaging articles about kids toys, anime action figures, parenting tips, child development, and fun activities. Expert advice for parents and collectors in Bangladesh.",
   keywords: [
     // Blog detail general
-    "toymart blog post",
+    "anime kido blog post",
+    "anime kido bangladesh",
     "kids blog bangladesh",
     "parenting articles bangladesh",
     "toy stories bd",
     "child development tips",
     "kids activities bd",
-    "toymart article",
+    "anime kido article",
     "bangladesh parenting blog",
 
     // Anime action figures & collectibles
@@ -109,16 +110,16 @@ export const metadata = {
     "new toy releases bangladesh",
   ],
   openGraph: {
-    title: "ToyMart Blog Post - Toy Reviews, Anime Action Figures & Parenting Tips",
+    title: "Anime Kido Blog Post - Toy Reviews, Anime Action Figures & Parenting Tips",
     description: "Discover engaging articles about toys, anime action figures, parenting, and child development for families in Bangladesh.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/blog',
-    siteName: "ToyMart",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/blog',
+    siteName: "Anime Kido",
     images: [
       {
         url: '/blog-details-og.jpg',
         width: 1200,
         height: 630,
-        alt: 'ToyMart Blog Post - Toy Reviews, Anime Action Figures & Parenting Tips',
+        alt: 'Anime Kido Blog Post - Toy Reviews, Anime Action Figures & Parenting Tips',
       },
     ],
     type: 'article',
@@ -127,9 +128,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "ToyMart Blog | Toy Reviews, Anime Figures & Parenting",
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Anime Kido Blog | Toy Reviews, Anime Figures & Parenting",
     description: "Read engaging articles for parents, kids and anime figure collectors in Bangladesh.",
     images: ['/blog-details-twitter.jpg'],
   },
@@ -152,7 +153,7 @@ export const metadata = {
     },
   },
   other: {
-    'application-name': 'ToyMart Blog',
+    'application-name': 'Anime Kido Blog',
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'blog-article',

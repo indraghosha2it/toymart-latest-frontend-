@@ -6,7 +6,7 @@ import ContactClient from './ContactClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for Contact page - ToyMart themed
+// Loading fallback component for Contact page - Anime Kido themed
 function ContactLoading() {
   return (
     <>
@@ -23,34 +23,35 @@ function ContactLoading() {
   );
 }
 
-// ToyMart - Contact Us Page SEO Metadata
+// Anime Kido - Contact Us Page SEO Metadata
 export const metadata = {
-  title: "Contact Us | Get in Touch with ToyMart Bangladesh",
-  description: "Contact ToyMart customer support for questions about anime action figures, collectible figurines, dolls, building blocks, RC cars, educational toys, orders, delivery, or product authenticity. Call, email, or visit us in Dhaka. We're here to help!",
+  title: "Contact Us | Get in Touch with Anime Kido Bangladesh",
+  description: "Contact Anime Kido customer support for questions about anime action figures, collectible figurines, dolls, building blocks, RC cars, educational toys, orders, delivery, or product authenticity. Call, email, or visit us in Dhaka. We're here to help!",
   keywords: [
     // Contact specific
-    "contact toy mart",
-    "toymart customer care bd",
+    "contact anime kido",
+    "anime kido customer care bd",
+    "anime kido bangladesh",
     "anime figure support bangladesh",
-    "toymart helpline",
+    "anime kido helpline",
     "customer service toy store bd",
     "toy shop contact dhaka",
     "anime figure shop contact bangladesh",
 
     // Contact methods
-    "toymart phone number",
-    "toymart email address",
+    "anime kido phone number",
+    "anime kido email address",
     "toy store location dhaka",
-    "customer care number toy mart",
+    "customer care number anime kido",
     "anime figure support bd",
     "toys helpline bangladesh",
-    "toymart whatsapp number",
+    "anime kido whatsapp number",
 
     // Support inquiries
     "anime figure order help",
     "toy delivery support bangladesh",
     "action figure return contact",
-    "product inquiry toy mart",
+    "product inquiry anime kido",
     "authenticity check anime figure",
     "toy quality guarantee support",
     "building blocks help bangladesh",
@@ -68,21 +69,21 @@ export const metadata = {
     "anime figure distributor bangladesh",
 
     // Social media
-    "toymart facebook",
-    "toymart instagram",
+    "anime kido facebook",
+    "anime kido instagram",
     "toy store social media bangladesh",
     "anime figure store youtube",
-    "toymart tiktok",
-    "toymart pinterest",
-    "toymart twitter",
+    "anime kido tiktok",
+    "anime kido pinterest",
+    "anime kido twitter",
 
     // Location
     "toy store dhaka address",
     "anime figure shop dhaka",
-    "toymart office location",
+    "anime kido office location",
     "toy shop near me dhaka",
     "anime store showroom dhaka",
-    "toymart bangladesh address",
+    "anime kido bangladesh address",
 
     // Product specific
     "anime figure consultation bd",
@@ -96,9 +97,9 @@ export const metadata = {
 
     // Customer service
     "anime figure product support",
-    "toymart helpline bd",
+    "anime kido helpline bd",
     "toys customer care bangladesh",
-    "toymart assistance",
+    "anime kido assistance",
     "toy expert help",
     "anime figure support team",
     "toy support bangladesh",
@@ -108,7 +109,7 @@ export const metadata = {
     "anime figure authenticity check",
     "genuine toy warranty bd",
     "toy quality guarantee",
-    "toymart authenticity support",
+    "anime kido authenticity support",
     "toy return policy bangladesh",
     "anime figure product exchange",
     "100% original anime figures",
@@ -146,16 +147,16 @@ export const metadata = {
     "cash on delivery toys bangladesh",
   ],
   openGraph: {
-    title: "Contact ToyMart - We're Here to Help | Anime Action Figures, Toys & Educational Games Bangladesh",
+    title: "Contact Anime Kido - We're Here to Help | Anime Action Figures, Toys & Educational Games Bangladesh",
     description: "Need help with your toy order? Have questions about anime action figures, collectible figurines, dolls, building blocks, or product authenticity? Contact our friendly toy experts via phone, email, or visit our Dhaka store.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/contact',
-    siteName: "ToyMart",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/contact',
+    siteName: "Anime Kido",
     images: [
       {
-        url: '/contact-og-toymart.jpg',
+        url: '/contact-og-animekido.jpg',
         width: 1200,
         height: 630,
-        alt: "Contact ToyMart - Customer Support for Anime Action Figures, Toys & Educational Games",
+        alt: "Contact Anime Kido - Customer Support for Anime Action Figures, Toys & Educational Games",
       },
     ],
     type: 'website',
@@ -164,11 +165,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "Contact ToyMart | Customer Support",
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Contact Anime Kido | Customer Support",
     description: "Questions about anime action figures, toys, or orders? Contact our friendly toy experts. Call, email, or visit us in Dhaka.",
-    images: ['/contact-twitter-toymart.jpg'],
+    images: ['/contact-twitter-animekido.jpg'],
   },
   alternates: {
     canonical: '/contact',
@@ -190,11 +191,11 @@ export const metadata = {
   },
   // Contact page specific metadata
   other: {
-    'application-name': "ToyMart Contact",
+    'application-name': "Anime Kido Contact",
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'contact-us',
-    'contact-email': 'support@toymart.com.bd',
+    'contact-email': 'support@animekido.com',
     'contact-phone': '+8801747708644',
     'business-hours': 'Mon-Sun 10AM-10PM',
     'address-locality': 'Dhaka',
@@ -223,14 +224,14 @@ export const metadata = {
 
 // Generate JSON-LD structured data
 export const generateJsonLd = () => {
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd';
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     '@id': `${BASE_URL}/contact`,
-    name: "Contact ToyMart - Customer Support",
-    description: "Contact ToyMart customer support for questions about anime action figures, collectible figurines, dolls, building blocks, RC cars, educational toys, orders, delivery, or product authenticity.",
+    name: "Contact Anime Kido - Customer Support",
+    description: "Contact Anime Kido customer support for questions about anime action figures, collectible figurines, dolls, building blocks, RC cars, educational toys, orders, delivery, or product authenticity.",
     url: `${BASE_URL}/contact`,
     inLanguage: 'en',
     about: {
@@ -257,10 +258,10 @@ export const generateJsonLd = () => {
     },
     mainEntity: {
       '@type': 'Organization',
-      name: "ToyMart Bangladesh",
+      name: "Anime Kido Bangladesh",
       url: BASE_URL,
-      logo: 'https://toymart.com.bd/logo.png',
-      email: 'support@toymart.com.bd',
+      logo: 'https://animekido.com/logo.png',
+      email: 'support@animekido.com',
       telephone: '+8801747708644',
       address: {
         '@type': 'PostalAddress',
@@ -283,11 +284,11 @@ export const generateJsonLd = () => {
         }
       },
       sameAs: [
-        'https://facebook.com/toymartbd',
-        'https://instagram.com/toymart.bd',
-        'https://twitter.com/ToyMartBD',
-        'https://pinterest.com/toymartbd',
-        'https://youtube.com/toymartbd'
+        'https://facebook.com/animekidobd',
+        'https://instagram.com/animekido.bd',
+        'https://twitter.com/AnimeKidoBD',
+        'https://pinterest.com/animekidobd',
+        'https://youtube.com/animekidobd'
       ],
       openingHours: ['Mo-Su 10:00-22:00']
     }

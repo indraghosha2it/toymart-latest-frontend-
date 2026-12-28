@@ -1240,33 +1240,41 @@ const formatDate = (dateString) => {
   });
 };
 
-// ========== NISHITA'S COLORS - RED / BLACK / WHITE THEME ==========
-// Palette matched to Product page + Review cards + Navbar:
-//   - brand red           : #CF1B34, #a81428
-//   - ink blacks          : #1a1a1a, #333333
-//   - muted grays         : #6b6b6b, #9a9a9a
-//   - warm cream          : #F2F1E6 (review card base)
-//   - warm border         : #e6e4d8
+// ========== ANIME KIDO COLORS - TEAL / BLUE / SKY / SUNNY THEME ==========
+// Palette matched to Contact / ThankYou / Order emails:
+//   - brand teal          : #2f686e, #25565b
+//   - accent blue         : #3279B7, #245B8A
+//   - sky light/deep      : #E6F4FA, #D4EFF7
+//   - sunny               : #FFF1BA
+//   - mint / peach        : #D0FAE7 / #FFEEE1
+//   - ink / muted         : #1f2937, #6b7280, #9ca3af
+//   - border              : #e5e7eb
 const COLORS = {
-  primary: '#CF1B34',         // Nishita brand red (main)
-  primaryLight: '#e33a52',    // Lighter red (accents)
-  primaryDark: '#a81428',     // Deep red (headers, hover)
-  secondary: '#1a1a1a',       // Ink black
-  accent: '#6b6b6b',          // Muted gray
-  blush: '#e6e4d8',           // Warm cream border
+  primary: '#2f686e',         // Anime Kido brand teal (main)
+  primaryLight: '#D4EDEE',    // Soft teal (accents)
+  primaryDark: '#25565b',     // Deep teal (headers, hover)
+  blue: '#3279B7',            // Accent blue
+  blueDark: '#245B8A',        // Deep blue
+  blueLight: '#E6F4FA',       // Sky light
+  skyDeep: '#D4EFF7',         // Sky deep
+  sunny: '#FFF1BA',           // Sunny accent
+  mint: '#D0FAE7',            // Mint accent
+  peach: '#FFEEE1',           // Peach accent
+  secondary: '#1f2937',       // Ink
+  accent: '#6b7280',          // Muted gray
+  blush: '#e5e7eb',           // Hairline border
   white: '#FFFFFF',
-  lightGray: '#F2F1E6',       // Warm cream (matches review cards)
-  border: '#e6e4d8',          // Warm border
-  text: '#1a1a1a',            // Ink (readable)
-  textLight: '#333333',       // Deep ink
-  textMuted: '#9a9a9a',       // Soft muted
-  paid: '#4c8a5b',            // Kept green for "Paid" success
-  unpaid: '#a81428',          // Deep red (Unpaid / cancel)
-  partial: '#b8860b'          // Deep amber (Partial)
+  lightGray: '#F8FBFB',       // Page-soft background
+  border: '#e5e7eb',          // Border
+  text: '#1f2937',            // Ink (readable)
+  textLight: '#374151',       // Deep ink
+  textMuted: '#9ca3af',       // Soft muted
+  paid: '#406657',            // Success green for "Paid"
+  unpaid: '#BA1A1A',          // Danger red (Unpaid / cancel)
+  partial: '#b8860b'          // Amber (Partial)
 };
 
 // ========== GET COLOR HEX - SUPPORTS BOTH HEX AND COLOR NAMES ==========
-// (kept for compatibility, though no longer used in the table)
 const getColorHex = (color) => {
   if (!color) return '#CCCCCC';
   if (color.startsWith('#')) return color;
@@ -1349,7 +1357,7 @@ const fetchContactInfo = async () => {
 
       return {
         phone: phoneCard?.value || '+8801XXXXXXXXX',
-        email: emailCard?.value || 'info@nishitas.com',
+        email: emailCard?.value || 'support@animekido.com',
         address: addressCard?.value || 'Dhaka, Bangladesh',
       };
     }
@@ -1411,7 +1419,7 @@ const getItemPrice = (item) => {
 
 // Get company initials for logo fallback
 const getCompanyInitials = (companyName) => {
-  if (!companyName) return 'NC';
+  if (!companyName) return 'AK';
   return companyName
     .split(' ')
     .map(word => word[0])
@@ -1421,8 +1429,8 @@ const getCompanyInitials = (companyName) => {
 };
 
 // ============================================================
-// ✅ GROUP ITEMS BY PRODUCT WITH NESTED VARIANTS
-// Mirrors the frontend grouping logic (ThankYouClient / TrackPage)
+// GROUP ITEMS BY PRODUCT WITH NESTED VARIANTS
+// (unchanged logic — mirrors ThankYouClient / TrackPage)
 // ============================================================
 const groupItemsForPDF = (items) => {
   if (!items || items.length === 0) return [];
@@ -1430,7 +1438,6 @@ const groupItemsForPDF = (items) => {
   const productGroups = {};
 
   items.forEach((item) => {
-    // Resolve productId
     let productId = item.productId;
     if (productId && typeof productId === 'object' && productId._id) {
       productId = productId._id.toString();
@@ -1469,9 +1476,7 @@ const groupItemsForPDF = (items) => {
       item.selectedColor !== '' &&
       item.selectedColor !== 'undefined';
 
-    // ============================================================
-    // CASE 1: NESTED variantDetails[] (from Order schema)
-    // ============================================================
+    // CASE 1: NESTED variantDetails[]
     if (item.variantDetails && Array.isArray(item.variantDetails) && item.variantDetails.length > 0) {
       group.hasVariants = true;
 
@@ -1560,9 +1565,7 @@ const groupItemsForPDF = (items) => {
       return;
     }
 
-    // ============================================================
-    // CASE 2: FLAT VARIANT FIELDS (fallback for older data)
-    // ============================================================
+    // CASE 2: FLAT VARIANT FIELDS
     const isSubVariant = !!(item.subVariantId && item.subVariantId !== 'null' && item.subVariantId !== '');
     const isVariant = !!(item.variantId && item.variantId !== 'null' && item.variantId !== '');
 
@@ -1602,9 +1605,7 @@ const groupItemsForPDF = (items) => {
       return;
     }
 
-    // ============================================================
-    // CASE 3: COLOR ITEMS (no variants)
-    // ============================================================
+    // CASE 3: COLOR ITEMS
     if (item.colors && Array.isArray(item.colors) && item.colors.length > 0) {
       const validColors = item.colors.filter(c =>
         c && c.color && c.color !== 'null' && c.color !== '' && c.color !== 'undefined'
@@ -1649,9 +1650,7 @@ const groupItemsForPDF = (items) => {
       return;
     }
 
-    // ============================================================
-    // CASE 4: BASE (no color, no variant)
-    // ============================================================
+    // CASE 4: BASE
     group.baseRows.push({
       quantity: item.quantity || 0,
       price: item.discountPrice || item.regularPrice || 0
@@ -1663,15 +1662,12 @@ const groupItemsForPDF = (items) => {
 };
 
 // ============================================================
-// ✅ BUILD FLAT ROW LIST FOR A PRODUCT GROUP
+// BUILD FLAT ROW LIST FOR A PRODUCT GROUP (unchanged logic)
 // ============================================================
 const buildRowsForGroup = (group) => {
   const rows = [];
   const hasVariants = group.variantRows.length > 0;
 
-  // ------------------------------------------------------------
-  // CASE A: Product HAS variants
-  // ------------------------------------------------------------
   if (hasVariants) {
     let productTotal = 0;
     let productQty = 0;
@@ -1707,7 +1703,6 @@ const buildRowsForGroup = (group) => {
       image: group.image
     });
 
-    // Base rows (rare alongside variants)
     group.baseRows.forEach((br) => {
       rows.push({
         name: group.productName,
@@ -1727,7 +1722,6 @@ const buildRowsForGroup = (group) => {
       });
     });
 
-    // Color rows (rare alongside variants)
     group.colorRows.forEach((c) => {
       rows.push({
         name: group.productName,
@@ -1747,7 +1741,6 @@ const buildRowsForGroup = (group) => {
       });
     });
 
-    // Group variant rows by variantId
     const variantGroups = {};
     group.variantRows.forEach(v => {
       const key = v.variantId || 'unknown';
@@ -1789,9 +1782,6 @@ const buildRowsForGroup = (group) => {
       });
     });
   }
-  // ------------------------------------------------------------
-  // CASE B: Product has NO variants
-  // ------------------------------------------------------------
   else {
     group.baseRows.forEach((br) => {
       rows.push({
@@ -1870,7 +1860,7 @@ export const generateInvoicePDF = async (order) => {
     // ========== FETCH DYNAMIC CONTACT INFO ==========
     let contactInfo = {
       phone: '+8801XXXXXXXXX',
-      email: 'info@nishitas.com',
+      email: 'support@animekido.com',
       address: 'Dhaka, Bangladesh',
     };
 
@@ -1885,8 +1875,8 @@ export const generateInvoicePDF = async (order) => {
     }
 
     // ==================== HEADER ====================
-    // Brand red header bar
-    doc.setFillColor(207, 27, 52);   // #CF1B34
+    // Anime Kido brand teal header bar
+    doc.setFillColor(47, 104, 110);   // #2f686e
     doc.rect(0, 0, pageWidth, 32, 'F');
 
     doc.setFillColor(COLORS.white);
@@ -1928,8 +1918,8 @@ export const generateInvoicePDF = async (order) => {
         console.log('✅ Logo added to PDF');
       } catch (error) {
         console.error('Error adding logo to PDF:', error);
-        const initials = getCompanyInitials("Nishita's Creation");
-        doc.setFillColor(207, 27, 52);   // #CF1B34
+        const initials = getCompanyInitials("Anime Kido");
+        doc.setFillColor(47, 104, 110);   // #2f686e
         doc.roundedRect(logoX, logoY, logoSize, logoSize, 2, 2, 'F');
         doc.setFontSize(9);
         doc.setFont('helvetica', 'bold');
@@ -1937,8 +1927,8 @@ export const generateInvoicePDF = async (order) => {
         doc.text(initials, logoX + logoSize/2, logoY + logoSize/2 + 1, { align: 'center' });
       }
     } else {
-      const initials = getCompanyInitials("Nishita's Creation");
-      doc.setFillColor(207, 27, 52);   // #CF1B34
+      const initials = getCompanyInitials("Anime Kido");
+      doc.setFillColor(47, 104, 110);   // #2f686e
       doc.roundedRect(logoX, logoY, logoSize, logoSize, 2, 2, 'F');
       doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
@@ -1948,17 +1938,17 @@ export const generateInvoicePDF = async (order) => {
 
     const companyX = logoX + logoSize + 8;
 
-    // ========== NISHITA'S COLLECTION COMPANY NAME ==========
+    // ========== ANIME KIDO COMPANY NAME ==========
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
 
-    // "Nishita's" in ink, "Collection" in brand red
-    doc.setTextColor(26, 26, 26);   // #1a1a1a
-    doc.text("Nishita's", companyX, logoY + 4);
+    // "Anime" in ink, "Kido" in brand teal
+    doc.setTextColor(31, 41, 55);   // #1f2937
+    doc.text("Anime", companyX, logoY + 4);
 
-    const brandWidth = doc.getTextWidth("Nishita's");
-    doc.setTextColor(207, 27, 52);   // #CF1B34
-    doc.text(' Creation', companyX + brandWidth, logoY + 4);
+    const brandWidth = doc.getTextWidth("Anime");
+    doc.setTextColor(47, 104, 110);   // #2f686e
+    doc.text(' Kido', companyX + brandWidth, logoY + 4);
 
     doc.setFontSize(7);
     doc.setFont('helvetica', 'normal');
@@ -2039,8 +2029,8 @@ export const generateInvoicePDF = async (order) => {
     const colHeight = Math.max(leftColHeight, rightColHeight, 35);
 
     // Left Column - Customer Info
-    // Warm cream background (#F2F1E6)
-    doc.setFillColor(242, 241, 230);
+    // Sky form background (#EFF8FC)
+    doc.setFillColor(239, 248, 252);
     doc.roundedRect(margin, yPos, customerColWidth, colHeight, 2, 2, 'F');
 
     doc.setFontSize(8);
@@ -2085,7 +2075,7 @@ export const generateInvoicePDF = async (order) => {
 
     // Right Column - Delivery Address
     const addressColX = margin + customerColWidth + 6;
-    doc.setFillColor(242, 241, 230);   // #F2F1E6
+    doc.setFillColor(239, 248, 252);   // #EFF8FC
     doc.roundedRect(addressColX, yPos, addressColWidth, colHeight, 2, 2, 'F');
 
     doc.setFontSize(8);
@@ -2139,7 +2129,6 @@ export const generateInvoicePDF = async (order) => {
     doc.text('ORDER ITEMS', margin, yPos);
     yPos += 5;
 
-    // ========== COLUMN POSITIONS (no Color column) ==========
     const colPositions = {
       item: margin + 3,
       product: margin + 10,
@@ -2149,10 +2138,9 @@ export const generateInvoicePDF = async (order) => {
       total: margin + contentWidth - 8
     };
 
-    // Draw table header function (used for page breaks)
     const drawTableHeader = () => {
-      // Brand red table header
-      doc.setFillColor(207, 27, 52);   // #CF1B34
+      // Brand teal table header
+      doc.setFillColor(47, 104, 110);   // #2f686e
       doc.rect(margin, yPos, contentWidth, 7, 'F');
 
       doc.setFontSize(7);
@@ -2174,7 +2162,6 @@ export const generateInvoicePDF = async (order) => {
     let rowCount = 0;
     let productIndex = 0;
 
-    // ========== GROUP ITEMS BY PRODUCT ==========
     const groupedItems = groupItemsForPDF(order.items || []);
 
     groupedItems.forEach((group) => {
@@ -2184,7 +2171,6 @@ export const generateInvoicePDF = async (order) => {
       const rowHeight = 7;
 
       groupRows.forEach((row) => {
-        // Page break check
         if (yPos + rowHeight > pageHeight - 55) {
           doc.addPage();
           yPos = margin + 10;
@@ -2198,18 +2184,18 @@ export const generateInvoicePDF = async (order) => {
         const hidePrice = row.showPrice === false || isHeaderOnly;
         const hideTotal = row.showTotal === false || isHeaderOnly;
 
-        // Row background (alternating) — warm cream #F2F1E6
+        // Row background (alternating) — soft page background #F8FBFB
         if (rowCount % 2 === 0) {
-          doc.setFillColor(242, 241, 230);   // #F2F1E6
+          doc.setFillColor(248, 251, 251);   // #F8FBFB
           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
         }
 
-        // Indent-based tint (soft red instead of sage)
+        // Indent-based tint — mint for variant, peach for sub-variant
         if (indent === 2) {
-          doc.setFillColor(248, 235, 237);   // very soft red tint
+          doc.setFillColor(255, 238, 225);   // #FFEEE1 peach
           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
         } else if (indent === 1) {
-          doc.setFillColor(252, 244, 245);   // lighter red tint
+          doc.setFillColor(208, 250, 231);   // #D0FAE7 mint
           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
         }
 
@@ -2228,7 +2214,6 @@ export const generateInvoicePDF = async (order) => {
         if (indent === 1) nameX += 4;
         if (indent === 2) nameX += 8;
 
-        // Arrow marker for indent
         if (indent > 0) {
           doc.setTextColor(COLORS.textMuted);
           doc.setFontSize(6);
@@ -2237,17 +2222,15 @@ export const generateInvoicePDF = async (order) => {
           doc.setFontSize(6.5);
         }
 
-        // Product name (truncated to fit)
         const nameFont = isProductHeader ? 'bold' : 'normal';
         doc.setFont('helvetica', nameFont);
         doc.setTextColor(
           isProductHeader ? COLORS.text :
-          indent === 1 ? '#a81428' :   // deep red for variant
-          indent === 2 ? '#6b6b6b' :   // muted gray for sub-variant
+          indent === 1 ? COLORS.brand ?? '#2f686e' :   // teal for variant
+          indent === 2 ? '#6b7280' :                   // muted gray for sub-variant
           COLORS.text
         );
 
-        // Wider max width now that Color column is gone
         const maxNameWidth = indent === 0 ? 90 : indent === 1 ? 85 : 80;
         let displayName = row.name || '';
         while (doc.getTextWidth(displayName) > maxNameWidth && displayName.length > 3) {
@@ -2311,15 +2294,14 @@ export const generateInvoicePDF = async (order) => {
     const summaryWidth = 85;
     const summaryX = pageWidth - margin - summaryWidth;
 
-    // Page break if summary wouldn't fit
     if (yPos + 55 > pageHeight - 20) {
       doc.addPage();
       yPos = margin + 10;
     }
 
-    // Warm cream summary box with brand red border
-    doc.setFillColor(242, 241, 230);   // #F2F1E6
-    doc.setDrawColor(207, 27, 52);     // #CF1B34
+    // Sky form summary box with brand teal border
+    doc.setFillColor(239, 248, 252);   // #EFF8FC
+    doc.setDrawColor(47, 104, 110);    // #2f686e
     doc.setLineWidth(0.3);
     doc.roundedRect(summaryX, yPos, summaryWidth, 45, 2, 2, 'FD');
 
@@ -2405,7 +2387,7 @@ export const generateInvoicePDF = async (order) => {
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(COLORS.textMuted);
 
-    doc.text("Thank you for shopping with Nishita's Creation!", pageWidth / 2, footerY, { align: 'center' });
+    doc.text("Thank you for shopping with Anime Kido!", pageWidth / 2, footerY, { align: 'center' });
     doc.text(`For any queries, contact us at ${contactInfo.email}`, pageWidth / 2, footerY + 4, { align: 'center' });
 
     // ==================== SAVE PDF ====================

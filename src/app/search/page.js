@@ -6,7 +6,7 @@ import SearchClient from './SearchClient';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
-// Loading fallback component for Search page - ToyMart themed
+// Loading fallback component for Search page - Anime Kido themed
 function SearchLoading() {
   return (
     <>
@@ -23,15 +23,16 @@ function SearchLoading() {
   );
 }
 
-// ToyMart Search Page SEO Metadata
+// Anime Kido Search Page SEO Metadata
 export const metadata = {
-  title: "Search Toys & Anime Action Figures | Dolls, Building Blocks, RC Cars & Educational Toys - ToyMart Bangladesh",
-  description: "Search for anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys at ToyMart Bangladesh. Find the perfect toy or collectible for every child and anime fan.",
+  title: "Search Toys & Anime Action Figures | Anime Figure ,Dolls, Building Blocks, RC Cars ,Educational Toys & etc - Anime Kido Bangladesh",
+  description: "Search for anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys at Anime Kido Bangladesh. Find the perfect toy or collectible for every child and anime fan.",
   keywords: [
     // Primary search keywords
     "search toys bangladesh",
     "find anime figure bd",
-    "toymart search",
+    "anime kido search",
+    "anime kido bangladesh",
     "toy product finder",
     "search toys online bangladesh",
     "search anime figures bangladesh",
@@ -174,16 +175,16 @@ export const metadata = {
     "search collectible figurines",
   ],
   openGraph: {
-    title: "Search Toys & Anime Action Figures | ToyMart Bangladesh",
-    description: "Find anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys. Search and discover the best toys at ToyMart Bangladesh.",
-    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd') + '/search',
-    siteName: "ToyMart",
+    title: "Search Toys & Anime Action Figures | Anime Kido Bangladesh",
+    description: "Find anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys. Search and discover the best toys at Anime Kido Bangladesh.",
+    url: (process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com') + '/search',
+    siteName: "Anime Kido",
     images: [
       {
-        url: '/search-og-toymart.jpg',
+        url: '/search-og-animekido.jpg',
         width: 1200,
         height: 630,
-        alt: "Search Toys & Anime Action Figures - ToyMart Bangladesh",
+        alt: "Search Toys & Anime Action Figures - Anime Kido Bangladesh",
       },
     ],
     type: 'website',
@@ -192,11 +193,11 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@ToyMartBD',
-    creator: '@ToyMartBD',
-    title: "Search Toys & Anime Action Figures | ToyMart Bangladesh",
-    description: "Find anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys. Search and discover the best toys at ToyMart Bangladesh.",
-    images: ['/search-twitter-toymart.jpg'],
+    site: '@AnimeKidoBD',
+    creator: '@AnimeKidoBD',
+    title: "Search Toys & Anime Action Figures | Anime Kido Bangladesh",
+    description: "Find anime action figures, collectible figurines, dolls, building blocks, RC cars & educational toys. Search and discover the best toys at Anime Kido Bangladesh.",
+    images: ['/search-twitter-animekido.jpg'],
   },
   alternates: {
     canonical: '/search',
@@ -217,7 +218,7 @@ export const metadata = {
     },
   },
   other: {
-    'application-name': "ToyMart Search",
+    'application-name': "Anime Kido Search",
     'msapplication-TileColor': '#3279B7',
     'theme-color': '#3279B7',
     'page-type': 'search-results',
@@ -253,7 +254,7 @@ export const metadata = {
     'result-count': 'Dynamic',
 
     // Customer support
-    'customer-support': 'support@toymart.com.bd',
+    'customer-support': 'support@animekido.com',
     'toy-consultant': 'Available for Product Guidance',
     'support-hours': '10:00 AM - 10:00 PM (Everyday)',
     'return-policy': '7 Days Return Policy',
@@ -270,14 +271,14 @@ export const metadata = {
 
 // Generate JSON-LD structured data for Search page
 export const generateJsonLd = () => {
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://toymart.com.bd';
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://animekido.com';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     '@id': `${BASE_URL}/search`,
-    name: "Search Toys & Anime Action Figures - ToyMart Bangladesh",
-    description: "Search for anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys at ToyMart Bangladesh.",
+    name: "Search Toys & Anime Action Figures - Anime Kido Bangladesh",
+    description: "Search for anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys at Anime Kido Bangladesh.",
     url: `${BASE_URL}/search`,
     inLanguage: 'en',
     breadcrumb: {
@@ -299,7 +300,7 @@ export const generateJsonLd = () => {
     },
     mainEntity: {
       '@type': 'SearchResultsPage',
-      name: "ToyMart Search Results",
+      name: "Anime Kido Search Results",
       description: 'Search results for anime action figures, collectible figurines, superhero toys, dolls, building blocks, RC cars, puzzles, baby toys & educational toys',
       about: {
         '@type': 'Thing',

@@ -1504,7 +1504,7 @@ const RelatedProductCard = ({
 
       {/* Image */}
       <Link href={`/product/${productSlug}`}>
-        <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl bg-[#f9f6ef] sm:h-40">
+        <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-sm bg-[#f9f6ef] sm:h-40">
           <img
             src={getCurrentImage()}
             alt={productName}
