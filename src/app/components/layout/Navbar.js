@@ -662,7 +662,7 @@ export default function Navbar() {
   // Backend-driven navbar config
   const [navConfig, setNavConfig] = useState({
     items: FALLBACK_NAV_ITEMS,
-    logo: { text: 'TOY Mart', highlightText: 'Mart', icon: 'Flower2', logoUrl: '' },
+    logo: { text: 'ToyMart', icon: 'Flower2', logoUrl: '/images/logo.png' },
     searchPlaceholders: FALLBACK_PHRASES,
   });
 
@@ -689,11 +689,9 @@ export default function Navbar() {
 
           setNavConfig({
             items: items.length ? items : FALLBACK_NAV_ITEMS,
-            logo: data.data.logo || {
-              text: 'TOY Mart',
-              highlightText: 'Mart',
-              icon: 'Flower2',
-              logoUrl: '',
+            logo: {
+              ...(data.data.logo || { text: 'ToyMart', icon: 'Flower2' }),
+              logoUrl: data.data.logo?.logoUrl || '/images/logo.png',
             },
             searchPlaceholders:
               Array.isArray(data.data.searchPlaceholders) &&
