@@ -1726,7 +1726,9 @@ const RelatedProductCard = ({
   );
 };
 
-// ========== REVIEW ITEM ==========
+
+
+
 const ReviewItem = ({ review, isOwner }) => {
   const [helpfulCount, setHelpfulCount] = useState(review.helpful || 0);
   const [isHelpful, setIsHelpful] = useState(false);
@@ -1736,7 +1738,10 @@ const ReviewItem = ({ review, isOwner }) => {
   const [videoThumbnails, setVideoThumbnails] = useState({});
   const [generatingThumbnails, setGeneratingThumbnails] = useState({});
   const [mediaItems, setMediaItems] = useState([]);
+  const [photoError, setPhotoError] = useState(false);
   const thumbnailGeneratedRef = useRef({});
+
+  const FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
 
   const handleHelpful = async () => {
     if (isHelpful) return;
@@ -1747,21 +1752,27 @@ const ReviewItem = ({ review, isOwner }) => {
         toast.error('Please login to mark reviews as helpful');
         return;
       }
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/reviews/${review._id}/helpful`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/reviews/${review._id}/helpful`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
         }
-      });
+      );
       const data = await response.json();
       if (data.success) {
-        setHelpfulCount(prev => prev + 1);
+        setHelpfulCount((prev) => prev + 1);
         setIsHelpful(true);
         toast.success('Thanks for your feedback!');
+      } else {
+        toast.error(data.message || 'Could not mark review as helpful');
       }
     } catch (error) {
       console.error('Error marking helpful:', error);
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setMarkingHelpful(false);
     }
@@ -1769,208 +1780,360 @@ const ReviewItem = ({ review, isOwner }) => {
 
   const getInitials = (name) => {
     if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
   };
 
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
   };
 
   const renderStars = (rating) => {
     return (
-      <div className="flex gap-0.5">
+      <div className="flex gap-[1px]">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-3.5 h-3.5 ${star <= rating ? 'fill-[#f5a623] text-[#f5a623]' : 'text-gray-300'}`}
+            size={11}
+            strokeWidth={1.6}
+            className={
+              star <= rating ? 'fill-[#ffb703] text-[#ffb703]' : 'text-[#dfe8e9]'
+            }
           />
         ))}
       </div>
     );
   };
 
-  const generateVideoThumbnailFn = useCallback((videoUrl, videoId) => {
-    if (thumbnailGeneratedRef.current[videoId] || generatingThumbnails[videoId]) return;
-    thumbnailGeneratedRef.current[videoId] = true;
-    setGeneratingThumbnails(prev => ({ ...prev, [videoId]: true }));
-    const video = document.createElement('video');
-    video.crossOrigin = 'Anonymous';
-    video.src = videoUrl;
-    video.currentTime = 1.5;
-    const handleLoadedData = () => {
-      setTimeout(() => {
-        try {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          canvas.width = 160;
-          canvas.height = 160;
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const thumbnailUrl = canvas.toDataURL('image/jpeg', 0.8);
-          setVideoThumbnails(prev => ({ ...prev, [videoId]: thumbnailUrl }));
-          setGeneratingThumbnails(prev => ({ ...prev, [videoId]: false }));
-        } catch (error) {
-          console.error('Error generating thumbnail:', error);
-          setGeneratingThumbnails(prev => ({ ...prev, [videoId]: false }));
-        }
-      }, 100);
-    };
-    const handleError = () => {
-      console.error('Error loading video for thumbnail generation');
-      setGeneratingThumbnails(prev => ({ ...prev, [videoId]: false }));
-    };
-    video.addEventListener('loadeddata', handleLoadedData);
-    video.addEventListener('error', handleError);
-    video.load();
-    return () => {
-      video.removeEventListener('loadeddata', handleLoadedData);
-      video.removeEventListener('error', handleError);
-    };
-  }, [generatingThumbnails]);
+  const generateVideoThumbnailFn = useCallback(
+    (videoUrl, videoId) => {
+      if (thumbnailGeneratedRef.current[videoId] || generatingThumbnails[videoId])
+        return;
+      thumbnailGeneratedRef.current[videoId] = true;
+      setGeneratingThumbnails((prev) => ({ ...prev, [videoId]: true }));
+
+      const video = document.createElement('video');
+      video.crossOrigin = 'Anonymous';
+      video.src = videoUrl;
+
+      const handleLoadedMetadata = () => {
+        video.currentTime = 1.5;
+      };
+
+      const handleLoadedData = () => {
+        setTimeout(() => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 160;
+            canvas.height = 160;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const thumbnailUrl = canvas.toDataURL('image/jpeg', 0.8);
+            setVideoThumbnails((prev) => ({ ...prev, [videoId]: thumbnailUrl }));
+            setGeneratingThumbnails((prev) => ({ ...prev, [videoId]: false }));
+          } catch (error) {
+            console.error('Error generating thumbnail:', error);
+            setGeneratingThumbnails((prev) => ({ ...prev, [videoId]: false }));
+          }
+        }, 100);
+      };
+
+      const handleError = () => {
+        console.error('Error loading video for thumbnail generation');
+        setGeneratingThumbnails((prev) => ({ ...prev, [videoId]: false }));
+      };
+
+      video.addEventListener('loadedmetadata', handleLoadedMetadata);
+      video.addEventListener('loadeddata', handleLoadedData);
+      video.addEventListener('error', handleError);
+      video.load();
+
+      return () => {
+        video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+        video.removeEventListener('loadeddata', handleLoadedData);
+        video.removeEventListener('error', handleError);
+      };
+    },
+    [generatingThumbnails]
+  );
 
   useEffect(() => {
     const items = [];
     if (review.images && review.images.length > 0) {
-      review.images.forEach(img => {
+      review.images.forEach((img, index) => {
         items.push({
           type: 'image',
           url: img.url,
           thumbnail: img.url,
-          id: `img-${Date.now()}-${Math.random()}`
+          id: `img-${review._id}-${index}`,
         });
       });
     }
     if (review.video && review.video.url) {
-      const videoId = `video-${Date.now()}-${Math.random()}`;
-      const isYouTube = review.videoType === 'youtube' || review.video.url?.includes('youtube.com') || review.video.url?.includes('youtu.be');
+      const videoId = `video-${review._id}`;
+      const isYouTube =
+        review.videoType === 'youtube' ||
+        review.video.url?.includes('youtube.com') ||
+        review.video.url?.includes('youtu.be');
       items.push({
         type: 'video',
         url: review.video.url,
         videoType: review.videoType || 'upload',
         thumbnail: review.video.thumbnail || review.video.url,
         id: videoId,
-        isYouTube: isYouTube
+        isYouTube,
       });
-      if (!isYouTube && !videoThumbnails[videoId] && !thumbnailGeneratedRef.current[videoId]) {
+      if (
+        !isYouTube &&
+        !videoThumbnails[videoId] &&
+        !thumbnailGeneratedRef.current[videoId]
+      ) {
         generateVideoThumbnailFn(review.video.url, videoId);
       }
     }
     setMediaItems(items);
-  }, [review]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [review._id, review.images, review.video]);
 
   const handleMediaClick = (index) => {
     setSelectedMediaIndex(index);
     setMediaModalOpen(true);
   };
 
+  // ---- derived display values (same pattern as ReviewItemCard) ----
+  const profilePhoto =
+    review.profilePhoto ||
+    review.user?.profilePicture ||
+    review.user?.profilePhoto ||
+    '';
+
+  const displayName = review.isAnonymous
+    ? 'Anonymous'
+    : review.userName || review.user?.contactPerson || 'User';
+
+  const relationship = review.relationship || '';
+
+  const initials = review.isAnonymous
+    ? 'A'
+    : getInitials(displayName);
+
+  const showAvatar = profilePhoto && !photoError;
+
   return (
     <>
-      <div className={`border-b border-gray-200 py-4 last:border-0 last:pb-0 ${review.status === 'pending' ? 'bg-gray-50 px-3 opacity-80 -mx-3' : ''}`}>
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white ${review.status === 'pending' ? 'bg-gray-500' : 'bg-[#333]'}`}>
-              {review.isAnonymous ? 'A' : getInitials(review.userName)}
+      <article className="group w-full rounded-lg border border-[#e6ecec] bg-white px-4 py-3.5 transition-all duration-300 hover:border-[#cfdedf] hover:shadow-[0_4px_14px_rgba(23,162,168,0.07)] sm:px-5 sm:py-4">
+        {/* HEADER */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {showAvatar ? (
+              <img
+                src={profilePhoto}
+                alt={displayName}
+                className="h-8 w-8 shrink-0 rounded-full border border-[#e6ecec] object-cover"
+                onError={() => setPhotoError(true)}
+              />
+            ) : (
+              <div
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#17a2a8] text-[10px] font-semibold tracking-wide text-white"
+                style={{ fontFamily: FONT }}
+              >
+                {initials}
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <p
+                className="truncate text-[12.5px] font-semibold leading-tight text-[#243b4a]"
+                style={{ fontFamily: FONT }}
+              >
+                {displayName}
+                {relationship && (
+                  <span
+                    className="ml-1 font-normal italic text-[#8a9a9b]"
+                    style={{ fontFamily: FONT, fontSize: '10.5px' }}
+                  >
+                    ({relationship})
+                  </span>
+                )}
+              </p>
+              <p
+                className="mt-0.5 text-[10px] text-[#9a9a9a]"
+                style={{ fontFamily: FONT }}
+              >
+                {formatDate(review.createdAt)}
+              </p>
             </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-sm font-medium text-[#333]" style={{ fontFamily: FONT_FAMILY_SANS }}>
-                  {review.isAnonymous ? 'Anonymous User' : review.userName}
-                </p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                  {renderStars(review.rating)}
-                  <span className="text-xs text-gray-500">{formatDate(review.createdAt)}</span>
-                  {review.isVerifiedPurchase && (
-                    <span className="bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-[#333]">Verified</span>
-                  )}
-                  {isOwner && (
-                    <span className="bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-[#333]">Your Review</span>
-                  )}
-                  {review.status === 'pending' && (
-                    <span className="flex items-center gap-1 bg-yellow-100 px-1.5 py-0.5 text-[10px] font-medium text-yellow-800">
-                      <Clock className="h-3 w-3" /> Pending Approval
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-            {review.title && (
-              <h4 className="mt-1.5 text-sm font-semibold text-[#333]" style={{ fontFamily: FONT_FAMILY_SANS }}>{review.title}</h4>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {isOwner && (
+              <span className="rounded-full bg-[#eef8f8] px-2 py-0.5 text-[9px] font-semibold text-[#0f7c81]">
+                Your Review
+              </span>
             )}
-            <p className="mt-1 text-sm leading-relaxed text-gray-600">{review.comment}</p>
-            {review.status === 'pending' && isOwner && (
-              <div className="mt-2 border border-yellow-200 bg-yellow-50 p-2 text-xs text-yellow-800">
-                <Clock className="mr-1 inline h-3 w-3" />
-                This review is awaiting moderation. It will be visible to others once approved.
+            {review.status === 'pending' && (
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-semibold text-amber-700">
+                Pending approval
+              </span>
+            )}
+            {review.isVerifiedPurchase && (
+              <div className="hidden items-center gap-1 rounded-full bg-[#eef8f8] px-1.5 py-[2px] sm:flex">
+                <CheckCircle size={9} strokeWidth={2.2} className="text-[#17a2a8]" />
+                <span
+                  className="text-[7.5px] font-semibold uppercase tracking-[0.4px] text-[#0f7c81]"
+                  style={{ fontFamily: FONT }}
+                >
+                  Verified
+                </span>
               </div>
             )}
-            {review.status === 'approved' && mediaItems.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {mediaItems.map((item, idx) => {
-                  if (item.type === 'image') {
-                    return (
-                      <img
-                        key={item.id || idx}
-                        src={item.url}
-                        alt={`Review image ${idx + 1}`}
-                        className="h-16 w-16 cursor-pointer border-2 border-gray-200 object-cover transition-opacity hover:border-[#2f686e] hover:opacity-80"
-                        onClick={() => handleMediaClick(idx)}
-                      />
-                    );
-                  } else if (item.type === 'video') {
-                    const isYouTube = item.isYouTube;
-                    const thumbUrl = isYouTube ? getYouTubeThumbnail(item.url) : (videoThumbnails[item.id] || item.thumbnail);
-                    return (
-                      <button
-                        key={item.id || idx}
-                        onClick={() => handleMediaClick(idx)}
-                        className="relative h-16 w-16 flex-shrink-0 overflow-hidden border-2 border-gray-200 transition-all duration-200 hover:border-[#2f686e]"
-                      >
-                        {thumbUrl ? (
-                          <img src={thumbUrl} alt="Video thumbnail" className="h-full w-full object-cover" />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gray-50">
-                            {generatingThumbnails[item.id] ? (
-                              <Loader2 className="h-4 w-4 animate-spin text-[#333]" />
-                            ) : (
-                              <Play className="h-4 w-4 text-[#333]" />
-                            )}
-                          </div>
-                        )}
-                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play className="h-5 w-5 text-white" />
-                        </div>
-                      </button>
-                    );
-                  }
-                  return null;
-                })}
-              </div>
-            )}
-            {review.status === 'approved' && review.reply?.text && (
-              <div className="mt-3 border border-gray-200 bg-gray-50 p-3">
-                <p className="mb-1 text-xs font-medium text-[#333]" style={{ fontFamily: FONT_FAMILY_SANS }}>Seller Response</p>
-                <p className="text-sm text-gray-600">{review.reply.text}</p>
-                <p className="mt-1 text-xs text-gray-500">{new Date(review.reply.repliedAt).toLocaleDateString()}</p>
-              </div>
-            )}
-            {review.status === 'approved' && (
-              <button
-                onClick={handleHelpful}
-                disabled={markingHelpful || isHelpful}
-                className={`mt-2 flex items-center gap-1.5 text-xs transition-colors ${isHelpful ? 'text-[#2f686e]' : 'text-gray-500 hover:text-[#2f686e]'} disabled:opacity-50`}
-              >
-                <ThumbsUp className={`h-3.5 w-3.5 ${isHelpful ? 'fill-[#2f686e]' : ''}`} />
-                <span>Helpful ({helpfulCount})</span>
-              </button>
-            )}
+            {renderStars(review.rating)}
           </div>
         </div>
-      </div>
+
+        {/* DIVIDER */}
+        <div className="my-2.5 h-px w-full bg-[#f0f4f4]" />
+
+        {/* TITLE */}
+        {review.title && (
+          <h4
+            className="mb-1 text-[12.5px] font-semibold leading-snug text-[#243b4a]"
+            style={{ fontFamily: FONT }}
+          >
+            {review.title}
+          </h4>
+        )}
+
+        {/* BODY */}
+        <p
+          className="text-[11.5px] leading-[1.65] text-[#5f6b6b]"
+          style={{ fontFamily: FONT }}
+        >
+          {review.comment}
+        </p>
+
+        {review.status === 'pending' && isOwner && (
+          <p className="mt-2 text-[10px] text-amber-700">
+            Only you can see this review until it is approved.
+          </p>
+        )}
+
+        {/* MEDIA */}
+        {review.status === 'approved' && mediaItems.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {mediaItems.map((item, idx) => {
+              if (item.type === 'image') {
+                return (
+                  <button
+                    key={item.id || idx}
+                    type="button"
+                    onClick={() => handleMediaClick(idx)}
+                    aria-label={`View review image ${idx + 1}`}
+                    className="h-12 w-12 shrink-0 overflow-hidden rounded-sm border border-[#e6ecec] bg-[#f6f8f8] transition-transform duration-200 hover:scale-[1.05]"
+                  >
+                    <img
+                      src={item.url}
+                      alt={`Review image ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                );
+              }
+              if (item.type === 'video') {
+                const thumbUrl = item.isYouTube
+                  ? getYouTubeThumbnail(item.url)
+                  : videoThumbnails[item.id] || item.thumbnail;
+                return (
+                  <button
+                    key={item.id || idx}
+                    type="button"
+                    onClick={() => handleMediaClick(idx)}
+                    aria-label="Play review video"
+                    className="relative h-12 w-12 shrink-0 overflow-hidden rounded-sm border border-[#e6ecec] bg-black transition-transform duration-200 hover:scale-[1.05]"
+                  >
+                    {thumbUrl ? (
+                      <img
+                        src={thumbUrl}
+                        alt="Video thumbnail"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-[#f6f8f8]">
+                        {generatingThumbnails[item.id] ? (
+                          <Loader2 className="h-4 w-4 animate-spin text-[#17a2a8]" />
+                        ) : (
+                          <Play className="h-4 w-4 text-[#17a2a8]" />
+                        )}
+                      </span>
+                    )}
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-[10px] text-[#17a2a8]">
+                        ▶
+                      </span>
+                    </span>
+                  </button>
+                );
+              }
+              return null;
+            })}
+          </div>
+        )}
+
+        {/* SELLER REPLY */}
+        {review.status === 'approved' && review.reply?.text && (
+          <div className="mt-3 rounded-md border border-[#e6ecec] bg-[#f6fbfb] p-2.5">
+            <p
+              className="mb-1 text-[10px] font-semibold uppercase tracking-[0.4px] text-[#0f7c81]"
+              style={{ fontFamily: FONT }}
+            >
+              Seller Response
+            </p>
+            <p
+              className="text-[11.5px] leading-[1.6] text-[#5f6b6b]"
+              style={{ fontFamily: FONT }}
+            >
+              {review.reply.text}
+            </p>
+            <p className="mt-1 text-[10px] text-[#9a9a9a]">
+              {formatDate(review.reply.repliedAt)}
+            </p>
+          </div>
+        )}
+
+        {/* HELPFUL BUTTON */}
+        {review.status === 'approved' && (
+          <div className="mt-2.5 flex items-center">
+            <button
+              onClick={handleHelpful}
+              disabled={markingHelpful || isHelpful}
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition-colors ${
+                isHelpful
+                  ? 'border-[#17a2a8] bg-[#eef8f8] text-[#0f7c81]'
+                  : 'border-[#e6ecec] text-[#7a8a8b] hover:border-[#17a2a8] hover:text-[#0f7c81]'
+              } disabled:opacity-60`}
+              style={{ fontFamily: FONT }}
+            >
+              <ThumbsUp
+                size={11}
+                strokeWidth={1.8}
+                className={isHelpful ? 'fill-[#17a2a8] text-[#17a2a8]' : ''}
+              />
+              <span>
+                Helpful{helpfulCount > 0 ? ` (${helpfulCount})` : ''}
+              </span>
+            </button>
+          </div>
+        )}
+      </article>
+
       <ReviewMediaModal
         isOpen={mediaModalOpen}
         onClose={() => setMediaModalOpen(false)}
@@ -1980,15 +2143,19 @@ const ReviewItem = ({ review, isOwner }) => {
       />
     </>
   );
-};
-
+}; 
 // ========== PRODUCT INFO SIDEBAR ==========
 function ProductInfoSidebar({
+  inline = false,
   type,
+  onTabChange,
   onClose,
   product,
+  productReviewCount,
+  sectionRef,
   specifications,
   hasDeliveryInfo,
+  hasFaqs,
   reviews,
   reviewStats,
   loadingReviews,
@@ -2007,7 +2174,8 @@ function ProductInfoSidebar({
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
   useEffect(() => {
-    if (type) {
+    if (inline) return undefined;
+    if (type && !inline) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -2015,9 +2183,9 @@ function ProductInfoSidebar({
     return () => {
       document.body.style.overflow = '';
     };
-  }, [type]);
+  }, [type, inline]);
 
-  if (!type) return null;
+  if (!type && !inline) return null;
 
   const titles = {
     description: 'Toy Story',
@@ -2036,17 +2204,17 @@ function ProductInfoSidebar({
   };
 
   return (
-    <div className="fixed inset-0 z-[9999]">
-      <button
+    <div ref={sectionRef} className={inline ? 'mt-10 scroll-mt-24' : 'fixed inset-0 z-[9999]'}>
+      {!inline && <button
         type="button"
         aria-label="Close sidebar"
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default bg-black/50 backdrop-blur-[2px]"
-      />
+      />}
 
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-[520px] flex-col overflow-hidden bg-[#fffaf0] shadow-2xl animate-[slideIn_0.35s_ease-out]">
+      <aside className={inline ? 'overflow-hidden rounded-2xl border-2 border-[#e8f7f8] bg-white shadow-[0_4px_20px_rgba(23,162,168,0.08)]' : 'absolute right-0 top-0 flex h-full w-full max-w-[520px] flex-col overflow-hidden bg-[#fffaf0] shadow-2xl animate-[slideIn_0.35s_ease-out]'}>
         {/* ================= HEADER ================= */}
-        <div className="flex h-[76px] shrink-0 items-center justify-between bg-gradient-to-r from-[#17a2a8] to-[#0f7c81] px-5 sm:px-6">
+        {!inline && <div className="flex h-[76px] shrink-0 items-center justify-between bg-gradient-to-r from-[#17a2a8] to-[#0f7c81] px-5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-[18px] backdrop-blur-sm">
               {titleIcons[type] || '🎁'}
@@ -2067,28 +2235,38 @@ function ProductInfoSidebar({
           >
             <X size={22} strokeWidth={2} />
           </button>
-        </div>
+        </div>}
+
+        {inline && (
+          <div role="tablist" aria-label="Product information" className="flex overflow-x-auto border-b border-[#e8f7f8] scrollbar-hide">
+            {[
+              { key: 'description', label: 'Description' },
+              { key: 'specifications', label: 'Specifications' },
+              { key: 'delivery', label: 'Delivery' },
+              ...(hasFaqs ? [{ key: 'faqs', label: 'FAQ' }] : []),
+              { key: 'reviews', label: `Reviews (${productReviewCount})` },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={type === tab.key}
+                onClick={() => onTabChange(tab.key)}
+                className={`shrink-0 border-b-2 px-4 py-3 text-sm font-semibold transition-colors sm:px-6 ${type === tab.key ? 'border-[#17a2a8] text-[#0f7c81]' : 'border-transparent text-[#74838a] hover:text-[#17a2a8]'}`}
+                style={{ fontFamily: FONT_FAMILY_SANS }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* ================= BODY ================= */}
-        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-6">
+        <div role={inline ? 'tabpanel' : undefined} className={inline ? 'min-h-[220px] px-4 py-5 sm:px-6 sm:py-6' : 'flex-1 overflow-y-auto px-5 py-6 sm:px-6'}>
 
           {/* ---------- DESCRIPTION ---------- */}
           {type === 'description' && (
             <div className="space-y-5">
-              {product?.shortDescription && product.shortDescription !== '<p></p>' && (
-                <div className="rounded-2xl border-2 border-[#e8f7f8] bg-white p-4">
-                  <h3 className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#17a2a8]" style={{ fontFamily: FONT_FAMILY_SANS }}>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#e8f7f8] text-[10px]">✨</span>
-                    Short Description
-                  </h3>
-                  <div
-                    className="prose prose-sm max-w-none leading-relaxed text-[#52636b]"
-                    style={{ fontFamily: FONT_FAMILY_SANS }}
-                    dangerouslySetInnerHTML={{ __html: processHtmlLinks(product.shortDescription) }}
-                  />
-                </div>
-              )}
-
               {product?.fullDescription && product.fullDescription !== '<p></p>' && (
                 <div className="rounded-2xl border-2 border-[#e8f7f8] bg-white p-4">
                   <h3 className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#17a2a8]" style={{ fontFamily: FONT_FAMILY_SANS }}>
@@ -2103,8 +2281,7 @@ function ProductInfoSidebar({
                 </div>
               )}
 
-              {(!product?.shortDescription || product.shortDescription === '<p></p>') &&
-                (!product?.fullDescription || product.fullDescription === '<p></p>') && (
+              {(!product?.fullDescription || product.fullDescription === '<p></p>') && (
                   <div className="rounded-2xl border-2 border-dashed border-[#cfe8ea] bg-white/60 py-10 text-center">
                     <p className="text-3xl">🧸</p>
                     <p className="mt-2 text-sm italic text-[#74838a]" style={{ fontFamily: FONT_FAMILY_SANS }}>
@@ -2179,6 +2356,11 @@ function ProductInfoSidebar({
               </div>
             </div>
           )}
+          {type === 'delivery' && !hasDeliveryInfo && (
+            <p className="rounded-xl border border-dashed border-[#cfe8ea] bg-white p-6 text-center text-sm text-[#74838a]" style={{ fontFamily: FONT_FAMILY_SANS }}>
+              Delivery information is not available.
+            </p>
+          )}
 
           {/* ---------- FAQs ---------- */}
           {type === 'faqs' && product?.faqs && product.faqs.length > 0 && (
@@ -2223,9 +2405,14 @@ function ProductInfoSidebar({
               })}
             </div>
           )}
+          {type === 'faqs' && (!product?.faqs || product.faqs.length === 0) && (
+            <p className="rounded-xl border border-dashed border-[#cfe8ea] bg-white p-6 text-center text-sm text-[#74838a]" style={{ fontFamily: FONT_FAMILY_SANS }}>
+              No frequently asked questions available.
+            </p>
+          )}
 
           {/* ---------- REVIEWS ---------- */}
-          {type === 'reviews' && (
+          {/* {type === 'reviews' && (
             <div>
               {reviewStats && reviewStats.totalReviews > 0 && (
                 <div className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-br from-[#e8f7f8] to-[#fffaf0] p-4">
@@ -2343,7 +2530,190 @@ function ProductInfoSidebar({
                 </div>
               )}
             </div>
-          )}
+          )} */}
+
+          {type === 'reviews' && (
+  <div className="overflow-hidden rounded-[18px] border border-[#eaeaea] bg-white px-4 py-4 sm:px-6 sm:py-5">
+
+    {/* Heading */}
+    <h2
+      className="mb-5 text-lg font-bold tracking-tight text-[#243b4a] sm:text-xl"
+      style={{ fontFamily: FONT_FAMILY_SERIF }}
+    >
+      Customer Reviews
+    </h2>
+
+    {/* Rating Summary */}
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+      <div className="flex items-center gap-4 sm:gap-6">
+
+        {/* Rating */}
+        <div className="flex min-w-[85px] flex-col items-center justify-center">
+          <span
+            className="text-[32px] font-semibold leading-none text-[#263b45]"
+            style={{ fontFamily: FONT_FAMILY_SANS }}
+          >
+            {reviewStats && reviewStats.totalReviews > 0
+              ? reviewStats.averageRating.toFixed(1)
+              : '0.0'}
+          </span>
+
+          <div className="mt-1">
+            {renderStarsForReview(
+              reviewStats && reviewStats.totalReviews > 0
+                ? Math.round(reviewStats.averageRating)
+                : 0,
+              'medium'
+            )}
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="h-12 w-px bg-[#e5e5e5]" />
+
+        {/* Review Count */}
+        <div>
+          <p
+            className="text-sm font-medium text-[#344653] sm:text-base"
+            style={{ fontFamily: FONT_FAMILY_SANS }}
+          >
+            Customer Reviews
+          </p>
+
+          <p
+            className="mt-0.5 text-xs text-[#929292]"
+            style={{ fontFamily: FONT_FAMILY_SANS }}
+          >
+            {reviewStats?.totalReviews || 0}{' '}
+            {reviewStats?.totalReviews === 1 ? 'review' : 'reviews'}
+          </p>
+        </div>
+      </div>
+
+      {/* Write Review */}
+      <button
+        onClick={onWriteReview}
+        disabled={!!userReview}
+        className={`flex items-center justify-center gap-1.5 rounded-full border-[1.5px] px-4 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-5 sm:text-xs ${
+          userReview
+            ? 'cursor-not-allowed border-gray-200 text-gray-400'
+            : 'border-[#20a1a3] text-[#20a1a3] hover:bg-[#20a1a3] hover:text-white active:scale-95'
+        }`}
+        style={{ fontFamily: FONT_FAMILY_SANS }}
+      >
+        {userReview ? (
+          userReview.status === 'pending' ? (
+            <>
+              <Clock className="h-3 w-3" />
+              Pending
+            </>
+          ) : (
+            <>
+              <CheckCircle className="h-3 w-3" />
+              Reviewed
+            </>
+          )
+        ) : (
+          'Write a Review'
+        )}
+      </button>
+    </div>
+
+    {/* Divider */}
+    <div className="mb-4 h-px w-full bg-[#e9e9e9]" />
+
+    {/* Filters */}
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+
+      <div className="flex items-center gap-1 text-[#52636b]">
+        <Filter className="h-3.5 w-3.5 text-[#20a1a3]" />
+        <span className="text-[11px] font-semibold">Filter:</span>
+      </div>
+
+      <select
+        value={reviewFilter}
+        onChange={(e) => setReviewFilter(e.target.value)}
+        className="rounded-md border border-[#e5e5e5] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#344653] outline-none focus:border-[#20a1a3]"
+        style={{ fontFamily: FONT_FAMILY_SANS }}
+      >
+        <option value="all">All Reviews</option>
+        <option value="with_media">With Photos/Videos</option>
+      </select>
+
+      <select
+        value={reviewSort}
+        onChange={(e) => setReviewSort(e.target.value)}
+        className="rounded-md border border-[#e5e5e5] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#344653] outline-none focus:border-[#20a1a3]"
+        style={{ fontFamily: FONT_FAMILY_SANS }}
+      >
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="highest">Highest Rating</option>
+        <option value="lowest">Lowest Rating</option>
+      </select>
+    </div>
+
+    {/* Reviews */}
+    {loadingReviews ? (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-6 w-6 animate-spin text-[#20a1a3]" />
+      </div>
+    ) : reviews.length === 0 ? (
+      <div className="rounded-xl border border-dashed border-[#dce9e9] bg-[#fafdfd] py-7 text-center">
+        <p className="text-3xl">⭐</p>
+        <p className="mt-2 text-xs font-semibold text-[#243b4a]">
+          No reviews yet
+        </p>
+        <p className="mt-1 text-[11px] text-[#929292]">
+          Be the first to share your toy story!
+        </p>
+      </div>
+    ) : (
+      <div className="space-y-1">
+        {reviews.map((review) => (
+          <ReviewItem
+            key={review._id}
+            review={review}
+            isOwner={userReview?._id === review._id}
+          />
+        ))}
+      </div>
+    )}
+
+    {/* Pagination */}
+    {reviewTotalPages > 1 && (
+      <div className="mt-4 flex items-center justify-between border-t border-[#eeeeee] pt-3">
+
+        <div className="text-[11px] font-medium text-[#74838a]">
+          {((reviewPage - 1) * 5) + 1}–
+          {Math.min(reviewPage * 5, reviewTotal)} of {reviewTotal}
+        </div>
+
+        <div className="flex gap-1.5">
+          <button
+            onClick={() => setReviewPage((prev) => Math.max(1, prev - 1))}
+            disabled={reviewPage === 1}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#e5e5e5] text-[#344653] transition hover:border-[#20a1a3] hover:bg-[#20a1a3] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            onClick={() => setReviewPage((prev) => Math.min(reviewTotalPages, prev + 1))}
+            disabled={reviewPage === reviewTotalPages}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#e5e5e5] text-[#344653] transition hover:border-[#20a1a3] hover:bg-[#20a1a3] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    )}
+
+  </div>
+)}
+
+
         </div>
       </aside>
 
@@ -2634,7 +3004,7 @@ export default function ProductClient() {
   const autoScrollIntervalRef = useRef(null);
   const [productsInCart, setProductsInCart] = useState({});
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [infoSidebar, setInfoSidebar] = useState(null);
+  const [infoSidebar, setInfoSidebar] = useState('description');
   const reviewSectionRef = useRef(null);
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   useEffect(() => {
@@ -2778,22 +3148,15 @@ export default function ProductClient() {
         status: 'approved'
       });
       if (reviewSort === 'newest') params.append('sort', '-createdAt');
-      else if (reviewSort === 'oldest') params.append('sort', 'createdAt');
-      else if (reviewSort === 'highest') params.append('sort', '-rating');
-      else if (reviewSort === 'lowest') params.append('sort', 'rating');
+      else if (reviewSort === 'oldest') params.append('sort', 'oldest');
+      else if (reviewSort === 'highest') params.append('sort', 'rating_desc');
+      else if (reviewSort === 'lowest') params.append('sort', 'rating_asc');
+      if (reviewFilter === 'with_media') params.append('withMedia', 'true');
       if (token) params.append('includeUserPending', 'true');
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/reviews?${params}`, { headers });
       const data = await response.json();
       if (data.success) {
         let reviewData = data.data || [];
-        if (reviewFilter === 'with_media') {
-          reviewData = reviewData.filter(r => (r.images && r.images.length > 0) || (r.video && r.video.url));
-        }
-        reviewData.sort((a, b) => {
-          if (a.status === 'pending' && b.status !== 'pending') return -1;
-          if (a.status !== 'pending' && b.status === 'pending') return 1;
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        });
         setReviews(reviewData);
         setReviewStats(data.stats || null);
         setReviewTotal(data.pagination?.total || 0);
@@ -3904,12 +4267,13 @@ export default function ProductClient() {
 
     <button
       type="button"
-      onClick={() =>
+      onClick={() => {
+        setInfoSidebar('reviews');
         reviewSectionRef.current?.scrollIntoView({
           behavior: 'smooth',
           block: 'start',
-        })
-      }
+        });
+      }}
       className="text-[11px] font-medium text-gray-500 underline-offset-2 transition hover:text-[#0f7c81] hover:underline"
       aria-label={`Read ${productReviewCount} customer reviews`}
     >
@@ -4459,50 +4823,6 @@ export default function ProductClient() {
                 <AddOnsSection addOns={product.addOnes} onAddToCart={handleAddOnToCart} />
               )}
 
-              {/* PRODUCT DETAILS */}
-<div className="mt-6 overflow-hidden rounded-2xl border-2 border-[#e8f7f8] bg-white shadow-[0_4px_20px_rgba(23,162,168,0.08)]">
-  {[
-    { key: 'description', label: 'Description', icon: '📖' },
-    { key: 'specifications', label: 'Specifications', icon: '🧩' },
-    ...(hasDeliveryInfo ? [{ key: 'delivery', label: 'Delivery', icon: '🚚' }] : []),
-    { key: 'reviews', label: `Reviews (${productReviewCount})`, icon: '⭐' },
-    ...(hasFaqs ? [{ key: 'faqs', label: 'Frequently Asked Questions', icon: '❓' }] : []),
-  ].map((item, idx, arr) => {
-    const isLast = idx === arr.length - 1;
-    return (
-      <div key={item.key} className={isLast ? '' : 'border-b-2 border-dashed border-[#e8f7f8]'}>
-        <button
-          type="button"
-          onClick={() =>
-            item.key === 'reviews'
-              ? reviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              : setInfoSidebar(item.key)
-          }
-          className="group flex w-full items-center gap-3 px-4 py-3.5 text-left transition-all duration-200 hover:bg-[#f5fbfc] active:scale-[0.99]"
-        >
-          {/* ICON CHIP — soft mint, subtle hover */}
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e8f7f8] text-[16px] shadow-sm transition-transform group-hover:scale-105">
-            {item.icon}
-          </span>
-
-          {/* LABEL */}
-          <span
-            className="flex-1 text-[12.5px] font-bold text-[#243b4a] transition-colors group-hover:text-[#17a2a8]"
-            style={{ fontFamily: FONT_FAMILY_SANS }}
-          >
-            {item.label}
-          </span>
-
-          {/* ARROW CHIP — consistent teal */}
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#17a2a8] text-white shadow-sm transition-all duration-200 group-hover:translate-x-1 group-hover:bg-[#0f7c81]">
-            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
-          </span>
-        </button>
-      </div>
-    );
-  })}
-</div>
-
 <div className="mt-4 flex flex-wrap items-center gap-2">
   <span
     className="text-[11px] font-semibold text-[#243b4a]"
@@ -4559,118 +4879,35 @@ export default function ProductClient() {
             </div>
           </section>
 
-          {/* PRODUCT REVIEWS */}
-          {/* <div className="mt-12 rounded-2xl border border-[#e8f0f1] bg-white p-4 sm:p-6">
-            <h2 className="mb-5 text-lg font-bold text-[#243b4a]" style={{ fontFamily: FONT_FAMILY_SERIF }}>Customer Reviews</h2>
-                <section ref={reviewSectionRef} id="product-reviews" className="w-full scroll-mt-24">
-                  <div className="mb-6 flex w-full flex-col justify-between gap-5 border-b border-[#ececec] pb-5 md:flex-row md:items-center">
-                    <div className="flex items-center gap-5">
-                      <div className="text-center">
-                        <div className="text-[34px] font-medium leading-none tracking-[-0.5px] text-[#243b4a]">{productRating.toFixed(1)}</div>
-                        <div className="mt-1.5 flex justify-center gap-[2px]">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <Star key={star} size={12} strokeWidth={1.6}
-                              className={star <= Math.round(productRating) ? 'fill-[#ffb703] text-[#ffb703]' : 'text-[#dcdcdc]'} />
-                          ))}
-                        </div>
-                      </div>
-                      <div className="h-10 w-px bg-[#ececec]" />
-                      <div>
-                        <h3 className="text-[13px] font-medium tracking-[-0.1px] text-[#243b4a]" style={{ fontFamily: FONT_FAMILY_SANS }}>Customer Reviews</h3>
-                        <p className="mt-0.5 text-[11px] text-[#888]" style={{ fontFamily: FONT_FAMILY_SANS }}>
-                          {productReviewCount > 0 ? `${productReviewCount} review${productReviewCount !== 1 ? 's' : ''}` : 'No reviews yet'}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setIsReviewModalOpen(true)}
-                      disabled={!!userReview}
-                      className={`self-start rounded-full px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.8px] transition-all duration-300 md:self-auto ${
-                        userReview ? 'cursor-not-allowed bg-[#f5f5f5] text-[#aaa]' : 'border-2 border-[#17a2a8] bg-transparent text-[#17a2a8] hover:bg-[#17a2a8] hover:text-white'
-                      }`}
-                      style={{ fontFamily: FONT_FAMILY_SANS }}
-                    >
-                      {userReview ? 'Already Reviewed' : 'Write a Review'}
-                    </button>
-                  </div>
+          <ProductInfoSidebar
+            inline
+            type={infoSidebar}
+            onTabChange={setInfoSidebar}
+            product={product}
+            productReviewCount={productReviewCount}
+            sectionRef={reviewSectionRef}
+            specifications={specifications}
+            hasDeliveryInfo={hasDeliveryInfo}
+            hasFaqs={hasFaqs}
+            reviews={reviews}
+            reviewStats={reviewStats}
+            loadingReviews={loadingReviews}
+            reviewPage={reviewPage}
+            reviewTotalPages={reviewTotalPages}
+            reviewTotal={reviewTotal}
+            reviewFilter={reviewFilter}
+            reviewSort={reviewSort}
+            setReviewFilter={(value) => { setReviewFilter(value); setReviewPage(1); }}
+            setReviewSort={(value) => { setReviewSort(value); setReviewPage(1); }}
+            setReviewPage={setReviewPage}
+            onWriteReview={() => setIsReviewModalOpen(true)}
+            userReview={userReview}
+            renderStarsForReview={renderStarsForReview}
+          />
 
-                  {loadingPreviewReviews ? (
-                    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="min-h-[195px] animate-pulse rounded-2xl border border-[#e8f7f8] bg-[#f5fbfc] p-5">
-                          <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-full bg-[#e0eff0]" />
-                            <div className="flex-1"><div className="mb-2 h-2.5 w-24 rounded bg-[#e0eff0]" /><div className="h-2 w-16 rounded bg-[#e0eff0]" /></div>
-                          </div>
-                          <div className="mt-4 h-2.5 w-20 rounded bg-[#e0eff0]" />
-                          <div className="mt-3 space-y-2">
-                            <div className="h-2 w-full rounded bg-[#e0eff0]" /><div className="h-2 w-full rounded bg-[#e0eff0]" /><div className="h-2 w-2/3 rounded bg-[#e0eff0]" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : previewReviews.length === 0 ? (
-                    <div className="flex min-h-[190px] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#cfe8ea] bg-[#f5fbfc] text-center">
-                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white">
-                        <MessageSquare size={18} strokeWidth={1.5} className="text-[#17a2a8]" />
-                      </div>
-                      <h3 className="text-[13px] font-semibold text-[#243b4a]" style={{ fontFamily: FONT_FAMILY_SANS }}>No reviews yet</h3>
-                      <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-[#999]" style={{ fontFamily: FONT_FAMILY_SANS }}>Be the first to share your experience with this toy!</p>
-                    </div>
-                  ) : (
-                    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                      {previewReviews.map((review) => (
-                        <article key={review._id} className="group flex min-h-[195px] flex-col rounded-2xl border-2 border-[#e8f7f8] bg-white p-5 transition-all duration-300 hover:-translate-y-[2px] hover:border-[#ffb703] hover:shadow-[0_10px_28px_rgba(23,162,168,0.12)]">
-                          <div className="flex items-center justify-between">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#17a2a8] text-[10px] font-semibold tracking-wide text-white">
-                                {review.isAnonymous ? 'A' : (review.userName || 'U').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
-                              </div>
-                              <div className="min-w-0">
-                                <p className="truncate text-[12px] font-semibold text-[#243b4a]" style={{ fontFamily: FONT_FAMILY_SANS }}>{review.isAnonymous ? 'Anonymous' : review.userName}</p>
-                                <p className="mt-0.5 text-[10px] text-[#9a9a9a]" style={{ fontFamily: FONT_FAMILY_SANS }}>
-                                  {new Date(review.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
-                                </p>
-                              </div>
-                            </div>
-                            {review.isVerifiedPurchase && (
-                              <div className="flex shrink-0 items-center gap-1 rounded-full bg-[#e8f7f8] px-2 py-[3px]">
-                                <CheckCircle size={10} strokeWidth={2.2} className="text-[#17a2a8]" />
-                                <span className="text-[8px] font-semibold uppercase tracking-[0.4px] text-[#0f7c81]" style={{ fontFamily: FONT_FAMILY_SANS }}>Verified</span>
-                              </div>
-                            )}
-                          </div>
-                          <div className="my-3.5 h-px w-full bg-[#e8f7f8]" />
-                          <div className="mb-2 flex items-center gap-2">
-                            <div className="flex gap-[1px]">
-                              {[1, 2, 3, 4, 5].map((star) => (
-                                <Star key={star} size={12} strokeWidth={1.6}
-                                  className={star <= review.rating ? 'fill-[#ffb703] text-[#ffb703]' : 'text-[#d9e6e7]'} />
-                              ))}
-                            </div>
-                            <span className="text-[10px] font-medium text-[#888]" style={{ fontFamily: FONT_FAMILY_SANS }}>{review.rating}.0</span>
-                          </div>
-                          {review.title && <h4 className="mb-1.5 line-clamp-1 text-[12.5px] font-semibold leading-snug tracking-[-0.05px] text-[#243b4a]" style={{ fontFamily: FONT_FAMILY_SANS }}>{review.title}</h4>}
-                          <p className="line-clamp-3 text-[11.5px] leading-[1.65] text-[#666]" style={{ fontFamily: FONT_FAMILY_SANS }}>{review.comment}</p>
-                        </article>
-                      ))}
-                    </div>
-                  )}
+      
 
-                  {previewReviews.length > 0 && (
-                    <div className="mt-6 flex justify-center">
-                      <button onClick={() => { fetchReviews(1); reviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-                        className="group flex items-center gap-2 border-b-2 border-[#17a2a8] pb-1 text-[10px] font-semibold uppercase tracking-[1px] text-[#17a2a8] transition-all duration-300 hover:text-[#0f7c81]"
-                        style={{ fontFamily: FONT_FAMILY_SANS }}>
-                        View All Reviews
-                        <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-                      </button>
-                    </div>
-                  )}
-                </section>
-          </div> */}
-
-      <div className="mt-12 rounded-2xl border border-[#e8f0f1] bg-white p-4 sm:p-6">
+      {false && <div className="mt-12 rounded-2xl border border-[#e8f0f1] bg-white p-4 sm:p-6">
   <h2
     className="mb-5 text-lg font-bold text-[#243b4a]"
     style={{ fontFamily: FONT_FAMILY_SERIF }}
@@ -4817,7 +5054,7 @@ export default function ProductClient() {
       </>
     )}
   </section>
-</div>
+</div>}
 
           {/* RELATED PRODUCTS */}
           {relatedProducts.length > 0 && (
@@ -4872,23 +5109,14 @@ export default function ProductClient() {
         )}
       </AnimatePresence>
 
-      <ProductInfoSidebar
-        type={infoSidebar} onClose={() => setInfoSidebar(null)} product={product}
-        specifications={specifications} hasDeliveryInfo={hasDeliveryInfo}
-        reviews={reviews} reviewStats={reviewStats} loadingReviews={loadingReviews}
-        reviewPage={reviewPage} reviewTotalPages={reviewTotalPages} reviewTotal={reviewTotal}
-        reviewFilter={reviewFilter} reviewSort={reviewSort}
-        setReviewFilter={setReviewFilter} setReviewSort={setReviewSort} setReviewPage={setReviewPage}
-        onWriteReview={() => setIsReviewModalOpen(true)} userReview={userReview}
-        renderStarsForReview={renderStarsForReview}
-      />
-
-      <ReviewModal
-        isOpen={isReviewModalOpen}
-        onClose={() => { setIsReviewModalOpen(false); if (infoSidebar === 'reviews') { fetchReviews(reviewPage); checkUserReview(); } }}
-        productId={product._id} productName={product.productName}
-        onReviewSubmitted={() => { fetchReviews(reviewPage); checkUserReview(); }}
-      />
+      {isReviewModalOpen && (
+        <ReviewModal
+          isOpen
+          onClose={() => { setIsReviewModalOpen(false); if (infoSidebar === 'reviews') { fetchReviews(reviewPage); checkUserReview(); } }}
+          productId={product._id} productName={product.productName}
+          onReviewSubmitted={() => { fetchReviews(reviewPage); checkUserReview(); }}
+        />
+      )}
 
       <CartSidebar isOpen={isCartOpen} onClose={closeCartSidebar} />
       <Footer />

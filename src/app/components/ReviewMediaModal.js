@@ -52,6 +52,7 @@ const ReviewMediaModal = ({
   };
 
   const handleKeyDown = (e) => {
+    if (!isOpen) return;
     if (e.key === 'Escape') onClose();
     if (e.key === 'ArrowLeft') handlePrevious(e);
     if (e.key === 'ArrowRight') handleNext(e);
@@ -61,10 +62,7 @@ const ReviewMediaModal = ({
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex]);
-
-  // Now we can do conditional returns after all hooks
-  if (!isOpen || mediaItems.length === 0) return null;
+  }, [currentIndex, isOpen]);
 
   const currentItem = mediaItems[currentIndex];
   const isVideo = currentItem?.type === 'video';
@@ -160,11 +158,12 @@ const ReviewMediaModal = ({
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {isOpen && mediaItems.length > 0 && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.97 }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md"
           onClick={onClose}
         >

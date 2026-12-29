@@ -1038,31 +1038,31 @@ export default function ReviewModal({
     return roleMap[userRole] || roleMap['admin'];
   };
 
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0 }}
           className="fixed inset-0 z-[10000] overflow-y-auto"
         >
           <div className="flex items-center justify-center min-h-screen px-4 py-8">
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0 }}
               className="fixed inset-0 bg-black/60 backdrop-blur-sm"
               onClick={handleClose}
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 30 }}
+              initial={false}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 30 }}
-              transition={{ type: 'spring', duration: 0.6, damping: 25 }}
+              exit={{ opacity: 0, scale: 1, y: 0 }}
+              transition={{ duration: 0 }}
               className="relative bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
             >
               {/* Header — ToyMart blue gradient */}

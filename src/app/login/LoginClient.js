@@ -36,7 +36,7 @@ import Footer from '../components/layout/Footer';
 import { useNavbar } from '@/app/hooks/useNavbar';
 
 // ============================================================
-// 🎨 NISHAT'S COLOR PALETTE
+// 🎨 anime'S COLOR PALETTE
 // ============================================================
 const BRAND = '#CC1D34';
 const BRAND_DARK = '#8A2530';
@@ -502,7 +502,7 @@ export default function AuthClient() {
       localStorage.setItem('user', JSON.stringify(data.user));
 
       toast.success('Email verified successfully!', {
-        description: "Welcome to Nishat's Collection!",
+        description: "Welcome to Anime Kido's Collection!",
       });
 
       setShowOtpModal(false);
@@ -697,7 +697,7 @@ export default function AuthClient() {
                     className="text-[22px] font-bold bg-gradient-to-r from-[#4F9DFF] via-[#FF7B54] to-[#FFD93D] bg-clip-text text-transparent"
                     style={{ fontFamily: FONT_DISPLAY }}
                   >
-                    {navbarData?.logo?.text || "Nishat's Collection"}
+                    {navbarData?.logo?.text || "Anime Kido"}
                   </span>
                   {navbarData?.logo?.highlightText && (
                     <span
