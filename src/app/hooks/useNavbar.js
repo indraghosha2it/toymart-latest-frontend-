@@ -72,8 +72,8 @@ const DEFAULT_NAVBAR = {
     { id: '4', name: 'BEST SELLERS', href: '/best-sellers', type: 'link', isActive: true },
   ],
   logo: {
-    text: 'Nishat Creation',
-    highlightText: 'Nishat Creation',
+    text: 'Anime Kido',
+    highlightText: 'Anime Kido',
     icon: 'Flower2',
     logoUrl: ''
   },

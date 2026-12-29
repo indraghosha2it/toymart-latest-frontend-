@@ -681,6 +681,7 @@ import {
   FaMapMarkerAlt, FaClock, FaYoutube, FaLinkedinIn, FaPinterestP, FaTiktok,
   FaHeart, FaTag, FaChevronDown, FaChevronUp
 } from 'react-icons/fa';
+import PaymentMethodMark from './PaymentMethodMark';
 
 // ============================================================
 // Fonts
@@ -1321,15 +1322,11 @@ export default function Footer() {
                       .map((pm) => (
                         <span
                           key={pm.method}
-                          className="rounded px-1.5 py-0.5 text-[9px] font-semibold"
-                          style={{
-                            color: BOTTOM_TEXT,
-                            background: 'rgba(255,255,255,0.85)',
-                            border: `1px solid ${BORDER_BOTTOM}`,
-                            textShadow: 'none',
-                          }}
+                          className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-semibold"
+                          style={{ color: BOTTOM_TEXT, background: 'rgba(255,255,255,0.85)', borderColor: BORDER_BOTTOM, textShadow: 'none' }}
                         >
-                          {pm.method.charAt(0).toUpperCase() + pm.method.slice(1)}
+                          <PaymentMethodMark method={pm.method} className="h-4 w-6 shrink-0" />
+                          <span>{pm.method.charAt(0).toUpperCase() + pm.method.slice(1)}</span>
                         </span>
                       ))}
                   </span>
