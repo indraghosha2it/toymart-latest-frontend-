@@ -96,6 +96,10 @@ const getTagName = (tag) => {
   return String(tag);
 };
 
+const toTitleCase = (value) => String(value || '')
+  .toLowerCase()
+  .replace(/\b\w/g, (character) => character.toUpperCase());
+
 const getTagStyles = (tag) => {
   const tagName = getTagName(tag);
   const styles = {
@@ -226,7 +230,72 @@ const ProductSkeleton = () => (
 );
 
 // ========== ZOOM MODAL ==========
-const ZoomModal = ({ images, currentIndex, onClose, onImageChange }) => (
+const ZoomModal = ({ images, currentIndex, onClose, onImageChange }) => {
+  const imageUrl = images[currentIndex]?.url;
+  const [watermarkedUrl, setWatermarkedUrl] = useState(null);
+  const [downloadUrl, setDownloadUrl] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    setWatermarkedUrl(null);
+    setDownloadUrl(null);
+    if (!imageUrl) return () => { active = false; };
+
+    const source = new window.Image();
+    source.crossOrigin = 'anonymous';
+    source.onload = () => {
+      try {
+        const makeCanvas = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = source.naturalWidth;
+          canvas.height = source.naturalHeight;
+          canvas.getContext('2d').drawImage(source, 0, 0);
+          return canvas;
+        };
+        const fontSize = Math.max(20, Math.round(source.naturalWidth / 28));
+        const styleContext = (context) => {
+          context.font = `700 ${fontSize}px Arial, sans-serif`;
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          context.fillStyle = 'rgba(255,255,255,0.55)';
+          context.strokeStyle = 'rgba(20,35,40,0.38)';
+          context.lineWidth = Math.max(1, fontSize / 16);
+        };
+
+        const previewCanvas = makeCanvas();
+        const previewContext = previewCanvas.getContext('2d');
+        styleContext(previewContext);
+        previewContext.strokeText('Anime kido', previewCanvas.width / 2, previewCanvas.height / 2);
+        previewContext.fillText('Anime kido', previewCanvas.width / 2, previewCanvas.height / 2);
+
+        const downloadCanvas = makeCanvas();
+        const downloadContext = downloadCanvas.getContext('2d');
+        styleContext(downloadContext);
+        downloadContext.save();
+        downloadContext.translate(downloadCanvas.width / 2, downloadCanvas.height / 2);
+        downloadContext.rotate(-Math.PI / 6);
+        for (let y = -downloadCanvas.height; y <= downloadCanvas.height; y += fontSize * 5) {
+          for (let x = -downloadCanvas.width; x <= downloadCanvas.width; x += fontSize * 8) {
+            downloadContext.strokeText('Anime kido', x, y);
+            downloadContext.fillText('Anime kido', x, y);
+          }
+        }
+        downloadContext.restore();
+
+        if (active) {
+          setWatermarkedUrl(previewCanvas.toDataURL('image/png'));
+          setDownloadUrl(downloadCanvas.toDataURL('image/png'));
+        }
+      } catch {
+        if (active) setWatermarkedUrl(null);
+      }
+    };
+    source.onerror = () => { if (active) setWatermarkedUrl(null); };
+    source.src = imageUrl;
+    return () => { active = false; };
+  }, [imageUrl]);
+
+  return (
   <motion.div
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
@@ -258,10 +327,18 @@ const ZoomModal = ({ images, currentIndex, onClose, onImageChange }) => (
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={images[currentIndex]?.url}
+          src={watermarkedUrl || imageUrl}
           alt="Zoomed product"
-          className="w-full h-auto max-h-[70vh] sm:max-h-[80vh] object-contain rounded-2xl"
+          className="pointer-events-none w-full h-auto max-h-[70vh] sm:max-h-[80vh] object-contain rounded-2xl"
         />
+        {downloadUrl && (
+          <img
+            src={downloadUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-contain opacity-0"
+          />
+        )}
       </motion.div>
       <button
         onClick={(e) => {
@@ -277,7 +354,8 @@ const ZoomModal = ({ images, currentIndex, onClose, onImageChange }) => (
       </div>
     </div>
   </motion.div>
-);
+  );
+};
 
 // ========== VARIANT SELECTOR ==========
 // ========== VARIANT SELECTOR ==========
@@ -2533,6 +2611,8 @@ export default function ProductClient() {
 
   const [productIdentifier, setProductIdentifier] = useState(null);
   const [product, setProduct] = useState(null);
+  const [mainRepeatedWatermarkUrl, setMainRepeatedWatermarkUrl] = useState(null);
+  const [navbarLogoUrl, setNavbarLogoUrl] = useState('/images/logo.png');
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -2557,6 +2637,17 @@ export default function ProductClient() {
   const [infoSidebar, setInfoSidebar] = useState(null);
   const reviewSectionRef = useRef(null);
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_URL}/api/navbar`)
+      .then((response) => response.json())
+      .then((result) => {
+        const logoUrl = result?.data?.logo?.logoUrl;
+        if (!cancelled && logoUrl) setNavbarLogoUrl(logoUrl);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const [selectedVariants, setSelectedVariants] = useState([]);
   const [variantErrors, setVariantErrors] = useState([]);
@@ -2565,6 +2656,52 @@ export default function ProductClient() {
   const [activeVariantPrice, setActiveVariantPrice] = useState(null);
   const [activeVariantRegularPrice, setActiveVariantRegularPrice] = useState(null);
   const [activeVariantStock, setActiveVariantStock] = useState(null);
+
+  const watermarkSourceImages = variantImages?.length ? variantImages : (product?.images || []);
+  const mainImageWatermarkSource = (() => {
+    const image = watermarkSourceImages[activeImageIndex];
+    return typeof image === 'string' ? image : image?.url || null;
+  })();
+
+  useEffect(() => {
+    let active = true;
+    setMainRepeatedWatermarkUrl(null);
+    if (!mainImageWatermarkSource) return () => { active = false; };
+    const source = new window.Image();
+    source.crossOrigin = 'anonymous';
+    source.onload = () => {
+      if (!active) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = source.naturalWidth;
+        canvas.height = source.naturalHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(source, 0, 0);
+        const fontSize = Math.max(20, Math.round(canvas.width / 28));
+        context.font = `700 ${fontSize}px Arial, sans-serif`;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillStyle = 'rgba(255,255,255,0.55)';
+        context.strokeStyle = 'rgba(20,35,40,0.38)';
+        context.lineWidth = Math.max(1, fontSize / 16);
+        context.save();
+        context.translate(canvas.width / 2, canvas.height / 2);
+        context.rotate(-Math.PI / 6);
+        for (let y = -canvas.height; y <= canvas.height; y += fontSize * 5) {
+          for (let x = -canvas.width; x <= canvas.width; x += fontSize * 8) {
+            context.strokeText('Anime kido', x, y);
+            context.fillText('Anime kido', x, y);
+          }
+        }
+        context.restore();
+        setMainRepeatedWatermarkUrl(canvas.toDataURL('image/png'));
+      } catch {
+        setMainRepeatedWatermarkUrl(null);
+      }
+    };
+    source.src = mainImageWatermarkSource;
+    return () => { active = false; };
+  }, [mainImageWatermarkSource]);
 
   const [reviews, setReviews] = useState([]);
   const [reviewStats, setReviewStats] = useState(null);
@@ -3600,29 +3737,40 @@ export default function ProductClient() {
                     <div className="absolute inset-0 z-10 animate-pulse bg-gradient-to-br from-gray-100 to-gray-50" />
                   )}
                   {!isMainVideo && mainImage ? (
-                    <img
-                      key={activeImageIndex}
-                      src={mainImage}
-                      alt={product.productName}
-                      className={`h-full w-full object-contain transition-opacity duration-300 ${imageLoaded[activeImageIndex] ? 'opacity-100' : 'opacity-0'}`}
-                      style={{
-                        transform: isZoomed && !isMobile ? 'scale(1.8)' : 'scale(1)',
-                        transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
-                        transition: 'transform 0.15s ease-out',
-                      }}
-                      onLoad={() => {
-                        setImageLoaded((prev) => ({ ...prev, [activeImageIndex]: true }));
-                        setTimeout(() => setIsTransitioning(false), 100);
-                      }}
-                      loading={activeImageIndex === 0 ? 'eager' : 'lazy'}
-                      fetchPriority={activeImageIndex === 0 ? 'high' : 'auto'}
-                      decoding="async"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = 'https://via.placeholder.com/800x700?text=Image+Not+Available';
-                        setImageLoaded((prev) => ({ ...prev, [activeImageIndex]: true }));
-                      }}
-                    />
+                    <>
+                      <img
+                        key={activeImageIndex}
+                        src={mainImage}
+                        alt={product.productName}
+                        className={`pointer-events-none h-full w-full object-contain transition-opacity duration-300 ${imageLoaded[activeImageIndex] ? 'opacity-100' : 'opacity-0'}`}
+                        style={{
+                          transform: isZoomed && !isMobile ? 'scale(1.8)' : 'scale(1)',
+                          transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                          transition: 'transform 0.15s ease-out',
+                        }}
+                        onLoad={() => {
+                          setImageLoaded((prev) => ({ ...prev, [activeImageIndex]: true }));
+                          setTimeout(() => setIsTransitioning(false), 100);
+                        }}
+                        loading={activeImageIndex === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={activeImageIndex === 0 ? 'high' : 'auto'}
+                        decoding="async"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = 'https://via.placeholder.com/800x700?text=Image+Not+Available';
+                          setImageLoaded((prev) => ({ ...prev, [activeImageIndex]: true }));
+                        }}
+                      />
+                      {mainRepeatedWatermarkUrl && (
+                        <img
+                          src={mainRepeatedWatermarkUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="absolute inset-0 h-full w-full object-contain opacity-0"
+                        />
+                      )}
+                   
+                    </>
                   ) : isMainVideo && mainVideoUrl ? (
                     mainVideoType === 'youtube' ? (
                       <iframe src={mainVideoUrl} className="aspect-[6/5] h-full w-full" allowFullScreen title="Product Video" />
@@ -3676,15 +3824,13 @@ export default function ProductClient() {
                     {activeImageIndex + 1} / {productImages.length}
                   </div>
 
+                  <div className="absolute right-3 top-3 z-40">
+                    <img src={navbarLogoUrl} alt="Anime kiddo logo" className="h-8 max-w-[104px] object-contain sm:h-10" />
+                  </div>
+
                   {discountPercent > 0 && (
                     <div className="absolute left-3 top-3 z-40 flex items-center gap-1 rounded-sm bg-[#ff6b6b] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg">
                       <Zap className="h-3 w-3" />{discountPercent}% OFF
-                    </div>
-                  )}
-
-                  {product.tags?.[0] && (
-                    <div className={`absolute right-3 top-3 z-40 flex items-center gap-1 rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg ${getTagStyles(product.tags[0])}`}>
-                      <Sparkles className="w-3 h-3" />{getTagName(product.tags[0])}
                     </div>
                   )}
                 </div>
@@ -3714,7 +3860,7 @@ export default function ProductClient() {
                         activeImageIndex === idx ? 'border-[#17a2a8] ring-2 ring-[#17a2a8]/30' : 'border-gray-200 hover:border-[#ffb703]'
                       }`}
                     >
-                      <img src={img.url} alt={`Thumb ${idx + 1}`} className="h-full w-full object-cover" loading="lazy" />
+                      <img src={img.url} alt={`Thumb ${idx + 1}`} className="h-full w-full object-contain" loading="lazy" />
                     </button>
                   ))}
                   {hasVideo && (
@@ -3796,7 +3942,7 @@ export default function ProductClient() {
               </div>
 
               {/* 3. CATEGORY / AGE / SKU */}
-              {(categoryHierarchy.length > 0 || product.ageGroup || product.age || product.skuCode) && (
+              {(categoryHierarchy.length > 0 || product.ageGroup || product.age || product.skuCode || product.tags?.length || product.promotion) && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl bg-[#f5fbfc] p-2">
                   {categoryHierarchy.map((cat, idx) => (
                     <span key={idx} className="rounded-full bg-[#e8f7f8] px-2.5 py-0.5 text-[10px] font-semibold text-[#0f7c81]">
@@ -3811,6 +3957,16 @@ export default function ProductClient() {
                   {product.skuCode && (
                     <span className="rounded-full bg-[#e9e3f5] px-2.5 py-0.5 text-[10px] font-semibold text-[#5b4380]">
                       SKU: {product.skuCode}
+                    </span>
+                  )}
+                  {product.tags?.filter(Boolean).map((tag, idx) => (
+                    <span key={`tag-${idx}`} className="rounded-full bg-[#e8f7f8] px-2.5 py-0.5 text-[10px] font-semibold text-[#0f7c81]">
+                      {toTitleCase(getTagName(tag))}
+                    </span>
+                  ))}
+                  {product.promotion && (
+                    <span className="rounded-full bg-[#fff0e8] px-2.5 py-0.5 text-[10px] font-semibold text-[#a44717]">
+                      {toTitleCase(getTagName(product.promotion))}
                     </span>
                   )}
                 </div>
