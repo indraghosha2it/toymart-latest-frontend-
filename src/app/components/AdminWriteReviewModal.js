@@ -88,9 +88,9 @@ function MediaUploader({ label, type = 'image', onUpload, uploading, setUploadin
 // ============================================================
 // MAIN MODAL
 // ============================================================
-export default function AdminWriteReviewModal({ isOpen, onClose, onCreated }) {
+export default function AdminWriteReviewModal({ isOpen, onClose, onCreated, fixedProduct = null }) {
   const [form, setForm] = useState({
-    product: null,          // { _id, productName, images }
+    product: fixedProduct,          // { _id, productName, images }
     reviewerName: '',
     reviewerEmail: '',
     relationship: '',
@@ -120,7 +120,7 @@ export default function AdminWriteReviewModal({ isOpen, onClose, onCreated }) {
   useEffect(() => {
     if (!isOpen) return;
     setForm({
-      product: null,
+      product: fixedProduct,
       reviewerName: '',
       reviewerEmail: '',
       relationship: '',
@@ -134,14 +134,14 @@ export default function AdminWriteReviewModal({ isOpen, onClose, onCreated }) {
       isActive: true,
       isFeatured: false,
     });
-    setProductQuery('');
+    setProductQuery(fixedProduct?.productName || '');
     setProductResults([]);
     setShowResults(false);
-  }, [isOpen]);
+  }, [isOpen, fixedProduct]);
 
   // Debounced product search
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || fixedProduct) return;
     if (!productQuery.trim()) {
       setProductResults([]);
       return;
@@ -165,7 +165,7 @@ export default function AdminWriteReviewModal({ isOpen, onClose, onCreated }) {
     }, 350);
 
     return () => clearTimeout(t);
-  }, [productQuery, isOpen]);
+  }, [productQuery, isOpen, fixedProduct]);
 
   const pickProduct = (p) => {
     setForm((f) => ({ ...f, product: p }));
@@ -276,13 +276,13 @@ export default function AdminWriteReviewModal({ isOpen, onClose, onCreated }) {
                     {form.product.slug || form.product._id}
                   </p>
                 </div>
-                <button
+                {!fixedProduct && <button
                   type="button"
                   onClick={clearProduct}
                   className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-200"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </button>}
               </div>
             ) : (
               <div className="relative">

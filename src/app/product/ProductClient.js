@@ -4366,8 +4366,9 @@ export default function ProductClient() {
               {/* 6. ADDITIONAL POINTS */}
               {product.additionalPoints && product.additionalPoints.length > 0 && (
                 <div className="mt-4 flex flex-col gap-2">
-                  {product.additionalPoints.map((point, idx) => (
-                    <div key={point.id || idx} className="relative flex items-center gap-3 rounded-2xl border-2 border-[#e8f7f8] bg-white px-3 py-2.5 transition hover:border-[#ffb703]">
+                  {product.additionalPoints.map((point, idx) => {
+                    const PointCard = point.url ? 'a' : 'div';
+                    return <PointCard key={point.id || idx} {...(point.url ? { href: point.url, target: '_blank', rel: 'noopener noreferrer' } : {})} className={`group relative flex items-center gap-3 rounded-2xl border-2 border-[#e8f7f8] bg-white px-3 py-2.5 transition hover:border-[#ffb703] ${point.url ? 'cursor-pointer' : ''}`}>
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e8f7f8]">
                         {point.icon ? <span className="text-[16px] leading-none">{point.icon}</span> : <Sparkles className="h-4 w-4 text-[#17a2a8]" />}
                       </div>
@@ -4376,13 +4377,13 @@ export default function ProductClient() {
                         {point.details && <p className="mt-0.5 text-[11px] leading-5 text-gray-500" style={{ fontFamily: FONT_FAMILY_SANS }}>{point.details}</p>}
                       </div>
                       {point.url && (
-                        <a href={point.url} target="_blank" rel="noopener noreferrer" aria-label="Open link"
-                          className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#ffb703] text-[#243b4a] shadow-sm transition hover:bg-[#17a2a8] hover:text-white">
+                        <span aria-hidden="true"
+                          className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#ffb703] text-[#243b4a] shadow-sm transition group-hover:bg-[#17a2a8] group-hover:text-white">
                           <ChevronRight className="h-4 w-4" />
-                        </a>
+                        </span>
                       )}
-                    </div>
-                  ))}
+                    </PointCard>;
+                  })}
                 </div>
               )}
 

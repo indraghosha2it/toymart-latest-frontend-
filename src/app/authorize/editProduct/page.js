@@ -64,6 +64,8 @@ import '@mantine/core/styles.css';
 import MediaLibraryPicker from '@/app/components/MediaLibraryPicker';
 import AddAnimeCategoryModal from '@/app/components/AddAnimeCategoryModal';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
+import AdminWriteReviewModal from '@/app/components/AdminWriteReviewModal';
+import ProductReviewEditModal from '@/app/components/ProductReviewEditModal';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -1945,10 +1947,10 @@ const AdditionalPointsSection = ({ points, onChange }) => {
               <label className="block text-xs font-medium text-gray-700 md:col-span-2">
                 URL
                 <input
-                  type="url"
+                  type="text"
                   value={point.url || ''}
                   onChange={(e) => updatePoint(index, 'url', e.target.value)}
-                  placeholder="https://example.com/returns-policy"
+                  placeholder="/terms or https://example.com/terms"
                   className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
                 />
               </label>
@@ -2085,6 +2087,11 @@ export default function EditProductPage() {
   const [showMeta, setShowMeta] = useState(false);
   const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
   const [showFaqs, setShowFaqs] = useState(false);
+  const [showReviews, setShowReviews] = useState(false);
+  const [productReviews, setProductReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [isAddReviewOpen, setIsAddReviewOpen] = useState(false);
+  const [reviewToEdit, setReviewToEdit] = useState(null);
   const [showAddBrandModal, setShowAddBrandModal] = useState(false);
   const [showAddAnimeCategoryModal, setShowAddAnimeCategoryModal] = useState(false);
   const [keywordInput, setKeywordInput] = useState('');
@@ -2397,7 +2404,10 @@ export default function EditProductPage() {
   }, []);
 
   useEffect(() => {
-    if (productId) fetchProduct();
+    if (productId) {
+      fetchProduct();
+      fetchProductReviews();
+    }
     else { toast.error('No product ID provided'); router.push('/authorize/all-products'); }
   }, [productId]);
 
@@ -2918,6 +2928,35 @@ export default function EditProductPage() {
       router.push('/authorize/all-products');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchProductReviews = async () => {
+    if (!productId) return;
+    setReviewsLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/api/reviews?productId=${encodeURIComponent(productId)}&page=1&limit=100`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Failed to load product reviews');
+      const pages = data.pagination?.pages || 1;
+      const remainingPages = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, async (_, index) => {
+        const pageResponse = await fetch(`${API_URL}/api/reviews?productId=${encodeURIComponent(productId)}&page=${index + 2}&limit=100`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const page = await pageResponse.json();
+        if (!pageResponse.ok || !page.success) throw new Error(page.error || 'Failed to load product reviews');
+        return page.data || [];
+      }));
+      const laterReviews = remainingPages.flat();
+      setProductReviews([...(data.data || []), ...laterReviews]);
+    } catch (error) {
+      console.error('Failed to load product reviews:', error);
+      toast.error(error.message || 'Failed to load product reviews');
+    } finally {
+      setReviewsLoading(false);
     }
   };
 
@@ -3559,6 +3598,36 @@ export default function EditProductPage() {
                     )}
                   </div>
 
+                  {/* PRODUCT REVIEWS */}
+                  <div className="bg-white rounded-xl shadow-sm border border-black/20">
+                    <div className="p-5 flex items-center justify-between cursor-pointer" onClick={() => setShowReviews(open => !open)}>
+                      <h2 className="text-lg font-semibold text-[#004767] flex items-center gap-2"><Star className="w-5 h-5 text-amber-500" /> Product Reviews <span className="text-gray-400 text-xs">({productReviews.length})</span></h2>
+                      <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showReviews ? 'rotate-180' : ''}`} />
+                    </div>
+                    {showReviews && <div className="border-t border-black/10 p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-gray-500">Reviews for this product. Edit review details or add another review.</p>
+                        <button type="button" onClick={() => setIsAddReviewOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"><Plus className="h-4 w-4" />Add Review</button>
+                      </div>
+                      {reviewsLoading ? <div className="py-8 text-center text-sm text-gray-500">Loading product reviews...</div> : productReviews.length === 0 ? <div className="rounded-lg border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500">No reviews for this product yet.</div> : <div className="space-y-3">
+                        {productReviews.map(review => <article key={review._id} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-gray-900">{review.userName || review.guestName || 'Anonymous'}</h3><span className={`rounded-full px-2 py-0.5 text-xs ${review.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : review.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{review.status || 'pending'}</span></div>
+                              <div className="mt-1 flex items-center gap-1" aria-label={`${review.rating} out of 5 stars`}>{[1, 2, 3, 4, 5].map(star => <Star key={star} className={`h-4 w-4 ${star <= review.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`} />)}<span className="ml-1 text-xs text-gray-500">{review.rating}/5</span></div>
+                              {review.title && <p className="mt-2 text-sm font-medium text-gray-800">{review.title}</p>}
+                              <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600">{review.comment}</p>
+                              <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">{review.email && <span>{review.email}</span>}{review.createdAt && <span>{new Date(review.createdAt).toLocaleDateString()}</span>}{review.isFeatured && <span className="text-amber-700">Featured</span>}</div>
+                              {review.images?.length > 0 && <div className="mt-3 flex gap-2">{review.images.map((image, index) => <img key={image.publicId || image.url || index} src={image.url} alt={`Review image ${index + 1}`} className="h-14 w-14 rounded-md border border-gray-200 object-cover" />)}</div>}
+                              {review.video?.url && <a href={review.video.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-blue-600 underline">View review video</a>}
+                            </div>
+                            <button type="button" onClick={() => setReviewToEdit(review)} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100">Edit Review</button>
+                          </div>
+                        </article>)}
+                      </div>}
+                    </div>}
+                  </div>
+
                   {/* FAQ SECTION */}
                   <div className="bg-white rounded-xl shadow-sm border border-black/20">
                     <div className="p-5 border-b border-black/20">
@@ -3977,6 +4046,14 @@ export default function EditProductPage() {
 
         {/* Slot Picker Modal */}
         <ImageSlotPickerModal isOpen={showSlotPicker} onClose={() => { setShowSlotPicker(false); setSlotPickerIndex(null); }} onUploadFromDevice={handleUploadFromDevice} onChooseFromLibrary={handleChooseFromLibrary} />
+
+        <AdminWriteReviewModal
+          isOpen={isAddReviewOpen}
+          onClose={() => setIsAddReviewOpen(false)}
+          onCreated={fetchProductReviews}
+          fixedProduct={{ _id: productId, productName: formData.productName, images: productImages.filter(image => image.url).map(image => ({ url: image.url })) }}
+        />
+        <ProductReviewEditModal key={reviewToEdit?._id || 'closed'} review={reviewToEdit} onClose={() => setReviewToEdit(null)} onSaved={fetchProductReviews} />
       </MantineProvider>
     </ProtectedRoute>
   );

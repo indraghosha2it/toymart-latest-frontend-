@@ -4894,10 +4894,11 @@ export default function ProductsClient() {
 
   useEffect(() => {
     if (categories.length === 0) return;
-    const categoryParam = searchParams.get('category');
+    const categoryParams = searchParams.getAll('category');
+    const categoryParam = categoryParams[0];
     const subcategoryParam = searchParams.get('subcategory');
     const childParam = searchParams.get('childSubcategory');
-    const urlSig = `${categoryParam || ''}|${subcategoryParam || ''}|${childParam || ''}`;
+    const urlSig = `${categoryParams.join(',')}|${subcategoryParam || ''}|${childParam || ''}`;
     const fullSig = `${urlSig}::${subcategories.length}::${childSubcategories.length}`;
     if (lastProcessedUrlRef.current === fullSig) return;
     lastProcessedUrlRef.current = fullSig;
@@ -4915,10 +4916,14 @@ export default function ProductsClient() {
       return;
     }
 
-    const matchedCategory = categories.find((cat) => cat._id === categoryParam || cat.slug === categoryParam);
+    const matchedCategories = categoryParams
+      .map((value) => categories.find((cat) => cat._id === value || cat.slug === value))
+      .filter(Boolean);
+    const matchedCategory = matchedCategories[0];
     if (!matchedCategory) return;
 
-    const newCategoryId = matchedCategory._id;
+    const newCategoryIds = matchedCategories.map((cat) => cat._id);
+    const newCategoryId = newCategoryIds[0];
     let newSubcategoryId = null;
     let newChildId = null;
 
@@ -4946,13 +4951,13 @@ export default function ProductsClient() {
     }
 
     setFilters((prev) => {
-      const sameCat = prev.categories[0] === newCategoryId;
+      const sameCat = prev.categories.length === newCategoryIds.length && prev.categories.every((id, index) => id === newCategoryIds[index]);
       const sameSub = (prev.subcategories[0] || null) === (newSubcategoryId || null);
       const sameChild = (prev.childSubcategories[0] || null) === (newChildId || null);
       if (sameCat && sameSub && sameChild) return prev;
       return {
         ...prev,
-        categories: [newCategoryId],
+        categories: newCategoryIds,
         subcategories: newSubcategoryId ? [newSubcategoryId] : [],
         childSubcategories: newChildId ? [newChildId] : [],
       };
@@ -4997,12 +5002,14 @@ export default function ProductsClient() {
 
   useEffect(() => {
     if (categories.length > 0 && !initialCategorySet) {
-      const categoryParam = searchParams.get('category');
-      if (categoryParam) {
-        const matched = categories.find((cat) => cat._id === categoryParam || cat.slug === categoryParam);
-        if (matched) {
-          setFilters((prev) => ({ ...prev, categories: [matched._id] }));
-          setActiveCategoryFilter(matched._id);
+      const categoryParams = searchParams.getAll('category');
+      if (categoryParams.length) {
+        const matched = categoryParams
+          .map((value) => categories.find((cat) => cat._id === value || cat.slug === value))
+          .filter(Boolean);
+        if (matched.length) {
+          setFilters((prev) => ({ ...prev, categories: matched.map((cat) => cat._id) }));
+          setActiveCategoryFilter(matched.length === 1 ? matched[0]._id : 'all');
         }
       }
       setInitialCategorySet(true);
@@ -5160,25 +5167,21 @@ export default function ProductsClient() {
 
   const handleCategoryChange = (categoryId) => {
     saveScrollPosition();
-    setFilters((prev) => {
-      const next = prev.categories.includes(categoryId)
-        ? prev.categories.filter((id) => id !== categoryId)
-        : [...prev.categories, categoryId];
-      return { ...prev, categories: next, subcategories: [], childSubcategories: [] };
-    });
+    const nextCategories = filters.categories.includes(categoryId)
+        ? filters.categories.filter((id) => id !== categoryId)
+        : [...filters.categories, categoryId];
+    setFilters((prev) => ({ ...prev, categories: nextCategories, subcategories: [], childSubcategories: [] }));
     setChildSubcategories([]);
     setShowChildSubcategory(false);
     setCurrentPage(1);
-    const isSelected = !filters.categories.includes(categoryId);
-    const newCategory = isSelected ? categoryId : null;
-    setActiveCategoryFilter(newCategory || 'all');
     const params = new URLSearchParams(window.location.search);
-    if (newCategory) params.set('category', newCategory);
-    else params.delete('category');
+    params.delete('category');
+    nextCategories.forEach((id) => params.append('category', id));
     params.delete('subcategory');
     params.delete('childSubcategory');
     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-    window.dispatchEvent(new CustomEvent('categoryFilterChanged', { detail: { categoryId: newCategory } }));
+    setActiveCategoryFilter(nextCategories.length === 1 ? nextCategories[0] : 'all');
+    setForceFetch((prev) => prev + 1);
   };
 
   const handleRemoveCategory = (categoryId) => {
@@ -5196,10 +5199,11 @@ export default function ProductsClient() {
     setCurrentPage(1);
     const params = new URLSearchParams(window.location.search);
     params.delete('category');
+    filters.categories.filter((id) => id !== categoryId).forEach((id) => params.append('category', id));
     params.delete('subcategory');
     params.delete('childSubcategory');
     window.history.pushState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
-    window.dispatchEvent(new CustomEvent('categoryFilterChanged', { detail: { categoryId: null } }));
+    setForceFetch((prev) => prev + 1);
   };
 
   const handleSubcategoryChange = (subId) => {

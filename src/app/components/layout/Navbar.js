@@ -712,6 +712,57 @@ export default function Navbar() {
     };
   }, []);
 
+  // Keep the browser tab icon in sync with the logo returned by the navbar API.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+
+    const logoUrl = navConfig.logo?.logoUrl;
+    if (!logoUrl) return;
+
+    // Backend uploads may be stored as paths relative to the API server.
+    const faviconUrl = /^https?:\/\//i.test(logoUrl)
+      ? logoUrl
+      : logoUrl === '/images/logo.png'
+        ? logoUrl
+        : `${API_URL.replace(/\/$/, '')}/${logoUrl.replace(/^\//, '')}`;
+
+    let cancelled = false;
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      if (cancelled || !image.naturalWidth || !image.naturalHeight) return;
+
+      // Fill the square favicon canvas so the logo stays as large as possible
+      // when browsers render it at tab-icon size.
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      context.drawImage(image, 0, 0, size, size);
+
+      const iconHref = canvas.toDataURL('image/png');
+      let iconLinks = document.querySelectorAll('link[rel~="icon"]');
+      if (!iconLinks.length) {
+        const link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+        iconLinks = [link];
+      }
+      iconLinks.forEach((link) => {
+        link.type = 'image/png';
+        link.setAttribute('sizes', `${size}x${size}`);
+        link.setAttribute('href', iconHref);
+      });
+    };
+    image.src = faviconUrl;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navConfig.logo?.logoUrl]);
+
   /* ---------------- Outside clicks ---------------- */
   useEffect(() => {
     const handler = (e) => {
