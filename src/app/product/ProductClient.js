@@ -198,6 +198,45 @@ const processHtmlLinks = (html) => {
   if (!html) return '';
   const div = document.createElement('div');
   div.innerHTML = html;
+
+  // Empty table cells are normal after editing pasted content. Remove fully
+  // empty rows and columns before rendering the product description.
+  div.querySelectorAll('table').forEach((table) => {
+    const isEmptyCell = (cell) => {
+      const text = (cell.textContent || '').replace(/[\u00a0\u200b\ufeff\s]/g, '');
+      const hasEmbeddedContent = cell.querySelector('img, video, audio, iframe, svg, object, embed');
+      return text.length === 0 && !hasEmbeddedContent;
+    };
+
+    Array.from(table.rows).forEach((row) => {
+      const cells = Array.from(row.cells);
+      if (cells.length > 0 && cells.every(isEmptyCell)) row.remove();
+    });
+
+    const rows = Array.from(table.rows);
+    if (rows.length === 0) {
+      table.remove();
+      return;
+    }
+
+    // Keep merged tables intact; their visual columns don't map one-to-one to cells.
+    const cellCounts = rows.map((row) => row.cells.length);
+    const hasMergedCells = rows.some((row) => Array.from(row.cells).some((cell) => cell.colSpan > 1 || cell.rowSpan > 1));
+    if (hasMergedCells || new Set(cellCounts).size !== 1) return;
+
+    const columnCount = cellCounts[0];
+    const emptyColumns = [];
+    for (let column = 0; column < columnCount; column += 1) {
+      if (rows.every((row) => isEmptyCell(row.cells[column]))) emptyColumns.push(column);
+    }
+
+    emptyColumns.reverse().forEach((column) => {
+      rows.forEach((row) => row.cells[column]?.remove());
+    });
+
+    if (rows.every((row) => row.cells.length === 0)) table.remove();
+  });
+
   const links = div.querySelectorAll('a');
   links.forEach(link => {
     link.setAttribute('target', '_blank');
@@ -2274,7 +2313,7 @@ function ProductInfoSidebar({
                     Product Description
                   </h3>
                   <div
-                    className="prose prose-sm max-w-none text-[#52636b]"
+                    className="product-description-content prose prose-sm max-w-none text-[#52636b]"
                     style={{ fontFamily: FONT_FAMILY_SANS }}
                     dangerouslySetInnerHTML={{ __html: processHtmlLinks(product.fullDescription) }}
                   />
@@ -5139,6 +5178,9 @@ export default function ProductClient() {
         .prose table { width: 100%; border-collapse: collapse; margin: 1em 0; }
         .prose th, .prose td { border: 1px solid #E5E7EB; padding: 0.5em; text-align: left; }
         .prose th { background-color: #f5fbfc; font-weight: 600; color: #243b4a; }
+        .product-description-content table { margin: 0.5em 0; }
+        .product-description-content th, .product-description-content td { padding: 0.2em 0.35em; line-height: 1.25; }
+        .product-description-content th p, .product-description-content td p { margin: 0; line-height: inherit; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         .scrollbar-thin::-webkit-scrollbar { width: 4px; height: 4px; }
