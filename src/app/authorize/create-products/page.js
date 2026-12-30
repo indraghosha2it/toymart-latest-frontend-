@@ -1063,6 +1063,12 @@ const getDefaultAdditionalPoints = () => [
   },
 ];
 
+const createEmptyAdminReview = () => ({
+  reviewerName: '', reviewerEmail: '', relationship: '', profilePhoto: '',
+  isVerifiedPurchase: false, rating: 5, title: '', comment: '',
+  images: [], video: null, isActive: true, isFeatured: false,
+});
+
 const AdditionalPointsSection = ({ points, onChange }) => {
   const addPoint = () => {
     onChange([
@@ -3791,7 +3797,7 @@ export default function CreateProductPage() {
   const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
   const [showFaqs, setShowFaqs] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [adminReview, setAdminReview] = useState({ reviewerName: '', reviewerEmail: '', relationship: '', profilePhoto: '', isVerifiedPurchase: false, rating: 5, title: '', comment: '', images: [], video: null, isActive: true, isFeatured: false });
+  const [adminReviews, setAdminReviews] = useState(() => [createEmptyAdminReview()]);
   const [reviewMediaUploading, setReviewMediaUploading] = useState(false);
   const [showAddBrandModal, setShowAddBrandModal] = useState(false);
   const [showAddAnimeCategoryModal, setShowAddAnimeCategoryModal] = useState(false);
@@ -5263,9 +5269,15 @@ export default function CreateProductPage() {
       toast.error('Please wait for review media uploads to finish');
       return;
     }
-    if (showReviewForm && adminReview.reviewerName.trim() && adminReview.comment.trim().length < 10) {
-      toast.error('Review comment must be at least 10 characters');
-      return;
+    if (showReviewForm) {
+      const invalidReview = adminReviews.find(review => {
+        const hasContent = review.reviewerName.trim() || review.reviewerEmail.trim() || review.relationship.trim() || review.profilePhoto || review.title.trim() || review.comment.trim() || review.images.length || review.video;
+        return hasContent && (!review.reviewerName.trim() || review.comment.trim().length < 10);
+      });
+      if (invalidReview) {
+        toast.error(invalidReview.reviewerName.trim() ? 'Each review comment must be at least 10 characters' : 'Reviewer name is required for each review');
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -5368,21 +5380,25 @@ export default function CreateProductPage() {
       const data = await response.json();
       
       if (data.success) {
-        if (showReviewForm && adminReview.reviewerName.trim()) {
+        const reviewsToCreate = showReviewForm ? adminReviews.filter(review => review.reviewerName.trim()) : [];
+        let savedReviewCount = 0;
+        for (const review of reviewsToCreate) {
           try {
             const reviewResponse = await fetch(`${API_URL}/api/reviews/admin`, {
               method: 'POST',
               headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ productId: data.data?._id, ...adminReview, reviewerName: adminReview.reviewerName.trim(), reviewerEmail: adminReview.reviewerEmail.trim(), relationship: adminReview.relationship.trim(), title: adminReview.title.trim(), comment: adminReview.comment.trim() })
+              body: JSON.stringify({ productId: data.data?._id, ...review, reviewerName: review.reviewerName.trim(), reviewerEmail: review.reviewerEmail.trim(), relationship: review.relationship.trim(), title: review.title.trim(), comment: review.comment.trim() })
             });
             const reviewData = await reviewResponse.json();
-            if (!reviewResponse.ok || !reviewData.success) toast.error(`Product created, but review could not be saved: ${reviewData.error || 'Please add it from Manage Reviews.'}`);
-            else toast.success('Review created successfully');
+            if (!reviewResponse.ok || !reviewData.success) throw new Error(reviewData.error || 'Review could not be saved');
+            savedReviewCount += 1;
           } catch (reviewError) {
             console.error('Review creation failed:', reviewError);
-            toast.error('Product created, but review could not be saved. Please add it from Manage Reviews.');
+            toast.error(`Product created. ${savedReviewCount} of ${reviewsToCreate.length} reviews saved. Failed: ${reviewError.message}`);
+            break;
           }
         }
+        if (savedReviewCount > 0) toast.success(`${savedReviewCount} review${savedReviewCount === 1 ? '' : 's'} created successfully`);
         toast.success(`✅ Product created successfully!${formData.barcode ? ` Barcode: ${formData.barcode}` : ''}`);
         localStorage.removeItem(DRAFT_KEY);
         window.location.href = '/authorize/all-products';
@@ -5414,7 +5430,11 @@ export default function CreateProductPage() {
     }
   };
 
-  const uploadReviewMedia = async (files, type) => {
+  const updateAdminReview = (reviewIndex, field, value) => {
+    setAdminReviews(current => current.map((review, index) => index === reviewIndex ? { ...review, [field]: value } : review));
+  };
+
+  const uploadReviewMedia = async (files, type, reviewIndex) => {
     const list = Array.from(files || []);
     if (!list.length) return;
     setReviewMediaUploading(true);
@@ -5432,7 +5452,9 @@ export default function CreateProductPage() {
         if (!result.secure_url) throw new Error(result.error?.message || 'Upload failed');
         uploaded.push({ url: result.secure_url, publicId: result.public_id });
       }
-      setAdminReview(prev => type === 'video' ? ({ ...prev, video: uploaded[0] }) : ({ ...prev, images: [...prev.images, ...uploaded].slice(0, 5) }));
+      setAdminReviews(current => current.map((review, index) => index === reviewIndex
+        ? (type === 'video' ? { ...review, video: uploaded[0] } : { ...review, images: [...review.images, ...uploaded].slice(0, 5) })
+        : review));
       toast.success('Uploaded');
     } catch (error) {
       toast.error(error.message || 'Review media upload failed');
@@ -5441,7 +5463,7 @@ export default function CreateProductPage() {
     }
   };
 
-  const uploadReviewProfilePhoto = async (file) => {
+  const uploadReviewProfilePhoto = async (file, reviewIndex) => {
     if (!file) return;
     if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return toast.error('Choose an image up to 5MB');
     setReviewMediaUploading(true);
@@ -5452,7 +5474,7 @@ export default function CreateProductPage() {
       const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body });
       const result = await response.json();
       if (!result.secure_url) throw new Error(result.error?.message || 'Upload failed');
-      setAdminReview(prev => ({ ...prev, profilePhoto: result.secure_url }));
+      updateAdminReview(reviewIndex, 'profilePhoto', result.secure_url);
       toast.success('Uploaded');
     } catch (error) {
       toast.error(error.message || 'Profile photo upload failed');
@@ -6106,43 +6128,26 @@ export default function CreateProductPage() {
                     <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showReviewForm ? 'rotate-180' : ''}`} />
                   </button>
                   {showReviewForm && <div className="p-5 border-t border-black/10 space-y-4">
-                    <p className="text-sm text-gray-500">This review will be attached to the product after it is created. Leave Reviewer Name empty to skip it.</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <label className="text-sm font-medium text-gray-700">Reviewer Name *<input value={adminReview.reviewerName} onChange={e => setAdminReview(v => ({ ...v, reviewerName: e.target.value }))} className="mt-1 w-full px-3 py-2.5 rounded-lg border border-gray-300 font-normal" placeholder="Reviewer name" /></label>
-                      <label className="text-sm font-medium text-gray-700">Email (optional)<input type="email" value={adminReview.reviewerEmail} onChange={e => setAdminReview(v => ({ ...v, reviewerEmail: e.target.value }))} className="mt-1 w-full px-3 py-2.5 rounded-lg border border-gray-300 font-normal" placeholder="reviewer@example.com" /></label>
-                      <label className="text-sm font-medium text-gray-700">Relationship (optional)<input value={adminReview.relationship} onChange={e => setAdminReview(v => ({ ...v, relationship: e.target.value }))} className="mt-1 w-full px-3 py-2.5 rounded-lg border border-gray-300 font-normal" placeholder="e.g., Parent of a 6-year-old" /></label>
-                      <div className="text-sm font-medium text-gray-700">
-                        <span>Profile Photo (optional)</span>
-                        <div className="mt-1 flex items-center gap-3">
-                          {adminReview.profilePhoto && <img src={adminReview.profilePhoto} alt="Reviewer" className="h-12 w-12 rounded-full object-cover border border-gray-200" />}
-                          <label className={`inline-flex cursor-pointer items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white hover:bg-gray-800 ${reviewMediaUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                            <Upload className="h-3.5 w-3.5" />{reviewMediaUploading ? 'Uploading...' : adminReview.profilePhoto ? 'Change Photo' : 'Upload Photo'}
-                            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={reviewMediaUploading} onChange={e => { uploadReviewProfilePhoto(e.target.files?.[0]); e.target.value = ''; }} className="hidden" />
-                          </label>
-                          {adminReview.profilePhoto && <button type="button" onClick={() => setAdminReview(v => ({ ...v, profilePhoto: '' }))} className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700"><Trash2 className="h-3.5 w-3.5" />Remove</button>}
-                        </div>
+                    <p className="text-sm text-gray-500">Add as many reviews as you need. All completed reviews are saved when you create the product.</p>
+                    {adminReviews.map((review, reviewIndex) => <div key={reviewIndex} className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+                      <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-gray-800">Review #{reviewIndex + 1}</h3>{adminReviews.length > 1 && <button type="button" disabled={reviewMediaUploading} onClick={() => setAdminReviews(current => current.filter((_, index) => index !== reviewIndex))} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove review</button>}</div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <label className="text-sm font-medium text-gray-700">Reviewer Name *<input value={review.reviewerName} onChange={e => updateAdminReview(reviewIndex, 'reviewerName', e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 font-normal" placeholder="Reviewer name" /></label>
+                        <label className="text-sm font-medium text-gray-700">Email (optional)<input type="email" value={review.reviewerEmail} onChange={e => updateAdminReview(reviewIndex, 'reviewerEmail', e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 font-normal" placeholder="reviewer@example.com" /></label>
+                        <label className="text-sm font-medium text-gray-700">Relationship (optional)<input value={review.relationship} onChange={e => updateAdminReview(reviewIndex, 'relationship', e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 font-normal" placeholder="e.g., Parent of a 6-year-old" /></label>
+                        <div className="text-sm font-medium text-gray-700"><span>Profile Photo (optional)</span><div className="mt-1 flex items-center gap-3">{review.profilePhoto && <img src={review.profilePhoto} alt="Reviewer" className="h-12 w-12 rounded-full border border-gray-200 object-cover" />}<label className={`inline-flex cursor-pointer items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white hover:bg-gray-800 ${reviewMediaUploading ? 'cursor-not-allowed opacity-50' : ''}`}><Upload className="h-3.5 w-3.5" />{reviewMediaUploading ? 'Uploading...' : review.profilePhoto ? 'Change Photo' : 'Upload Photo'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={reviewMediaUploading} onChange={e => { uploadReviewProfilePhoto(e.target.files?.[0], reviewIndex); e.target.value = ''; }} className="hidden" /></label>{review.profilePhoto && <button type="button" onClick={() => updateAdminReview(reviewIndex, 'profilePhoto', '')} className="inline-flex items-center gap-1 text-xs text-red-600"><Trash2 className="h-3.5 w-3.5" />Remove</button>}</div></div>
                       </div>
-                    </div>
-                    <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={adminReview.isVerifiedPurchase} onChange={e => setAdminReview(v => ({ ...v, isVerifiedPurchase: e.target.checked }))} /> Mark as verified purchase</label>
-                    <div><label className="block text-sm font-medium text-gray-700 mb-1">Rating *</label><div className="flex gap-1">{[1, 2, 3, 4, 5].map(n => <button key={n} type="button" onClick={() => setAdminReview(v => ({ ...v, rating: n }))}><Star className={`h-7 w-7 ${n <= adminReview.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`} /></button>)}</div></div>
-                    <label className="block text-sm font-medium text-gray-700">Review Title (optional)<input maxLength={100} value={adminReview.title} onChange={e => setAdminReview(v => ({ ...v, title: e.target.value }))} className="mt-1 w-full px-3 py-2.5 rounded-lg border border-gray-300" placeholder="Summarize the experience" /></label>
-                    <label className="block text-sm font-medium text-gray-700">Review Comment *<textarea minLength={10} maxLength={500} rows={4} value={adminReview.comment} onChange={e => setAdminReview(v => ({ ...v, comment: e.target.value }))} className="mt-1 w-full px-3 py-2.5 rounded-lg border border-gray-300 resize-y" placeholder="At least 10 characters" /></label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="text-sm font-medium text-gray-700">
-                        <span>Images (optional, up to 5)</span>
-                        <label className={`mt-1 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white hover:bg-gray-800 ${reviewMediaUploading || adminReview.images.length >= 5 ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                          <Upload className="h-3.5 w-3.5" />{reviewMediaUploading ? 'Uploading...' : 'Upload Images'}
-                          <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={reviewMediaUploading || adminReview.images.length >= 5} onChange={async e => { await uploadReviewMedia(e.target.files, 'image'); e.target.value = ''; }} className="hidden" />
-                        </label>
-                        <span className="ml-2 text-xs font-normal text-gray-400">{adminReview.images.length}/5 uploaded</span>
-                        {adminReview.images.length > 0 && <div className="flex flex-wrap gap-3 mt-3">{adminReview.images.map((img, i) => <div key={img.publicId || img.url} className="relative"><img src={img.url} alt={`Review upload ${i + 1}`} className="h-20 w-20 object-cover rounded-lg border border-gray-200" /><button type="button" aria-label={`Remove image ${i + 1}`} onClick={() => setAdminReview(v => ({ ...v, images: v.images.filter((_, j) => j !== i) }))} className="absolute -top-2 -right-2 rounded-full bg-red-600 p-1.5 text-white shadow hover:bg-red-700"><Trash2 className="h-3.5 w-3.5" /></button></div>)}</div>}
+                      <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={review.isVerifiedPurchase} onChange={e => updateAdminReview(reviewIndex, 'isVerifiedPurchase', e.target.checked)} />Mark as verified purchase</label>
+                      <div><label className="mb-1 block text-sm font-medium text-gray-700">Rating *</label><div className="flex gap-1">{[1, 2, 3, 4, 5].map(n => <button key={n} type="button" onClick={() => updateAdminReview(reviewIndex, 'rating', n)}><Star className={`h-7 w-7 ${n <= review.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`} /></button>)}</div></div>
+                      <label className="block text-sm font-medium text-gray-700">Review Title (optional)<input maxLength={100} value={review.title} onChange={e => updateAdminReview(reviewIndex, 'title', e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5" placeholder="Summarize the experience" /></label>
+                      <label className="block text-sm font-medium text-gray-700">Review Comment *<textarea minLength={10} maxLength={500} rows={4} value={review.comment} onChange={e => updateAdminReview(reviewIndex, 'comment', e.target.value)} className="mt-1 w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5" placeholder="At least 10 characters" /></label>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="text-sm font-medium text-gray-700"><span>Images (optional, up to 5)</span><div><label className={`mt-1 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white hover:bg-gray-800 ${reviewMediaUploading || review.images.length >= 5 ? 'cursor-not-allowed opacity-50' : ''}`}><Upload className="h-3.5 w-3.5" />{reviewMediaUploading ? 'Uploading...' : 'Upload Images'}<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={reviewMediaUploading || review.images.length >= 5} onChange={async e => { await uploadReviewMedia(e.target.files, 'image', reviewIndex); e.target.value = ''; }} className="hidden" /></label><span className="ml-2 text-xs font-normal text-gray-400">{review.images.length}/5 uploaded</span></div>{review.images.length > 0 && <div className="mt-3 flex flex-wrap gap-3">{review.images.map((image, imageIndex) => <div key={image.publicId || image.url} className="relative"><img src={image.url} alt={`Review image ${imageIndex + 1}`} className="h-20 w-20 rounded-lg border border-gray-200 object-cover" /><button type="button" aria-label={`Remove image ${imageIndex + 1}`} onClick={() => updateAdminReview(reviewIndex, 'images', review.images.filter((_, index) => index !== imageIndex))} className="absolute -right-2 -top-2 rounded-full bg-red-600 p-1.5 text-white"><Trash2 className="h-3.5 w-3.5" /></button></div>)}</div>}</div>
+                        <div className="text-sm font-medium text-gray-700"><span>Video (optional)</span>{review.video ? <div className="mt-2 flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-2"><Video className="h-5 w-5 text-gray-500" /><a href={review.video.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-xs text-blue-600 underline">Uploaded review video</a><button type="button" onClick={() => updateAdminReview(reviewIndex, 'video', null)} className="inline-flex items-center gap-1 text-xs text-red-600"><Trash2 className="h-3.5 w-3.5" />Remove</button></div> : <label className={`mt-1 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white hover:bg-gray-800 ${reviewMediaUploading ? 'cursor-not-allowed opacity-50' : ''}`}><Video className="h-3.5 w-3.5" />{reviewMediaUploading ? 'Uploading...' : 'Upload Video'}<input type="file" accept="video/*" disabled={reviewMediaUploading} onChange={async e => { await uploadReviewMedia(e.target.files, 'video', reviewIndex); e.target.value = ''; }} className="hidden" /></label>}</div>
                       </div>
-                      <div className="text-sm font-medium text-gray-700">
-                        <span>Video (optional)</span>
-                        {adminReview.video ? <div className="mt-2 flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-2"><Video className="h-5 w-5 text-gray-500" /><a href={adminReview.video.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-xs text-blue-600 hover:underline">Uploaded review video</a><button type="button" onClick={() => setAdminReview(v => ({ ...v, video: null }))} className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700"><Trash2 className="h-3.5 w-3.5" />Remove</button></div> : <label className={`mt-1 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-black px-3 py-2 text-xs text-white hover:bg-gray-800 ${reviewMediaUploading ? 'opacity-50 cursor-not-allowed' : ''}`}><Video className="h-3.5 w-3.5" />{reviewMediaUploading ? 'Uploading...' : 'Upload Video'}<input type="file" accept="video/*" disabled={reviewMediaUploading} onChange={async e => { await uploadReviewMedia(e.target.files, 'video'); e.target.value = ''; }} className="hidden" /></label>}
-                      </div>
-                    </div>
-                    <div className="grid sm:grid-cols-2 gap-3 rounded-lg bg-gray-50 p-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={adminReview.isActive} onChange={e => setAdminReview(v => ({ ...v, isActive: e.target.checked }))} /> Active (auto-approve &amp; publish)</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={adminReview.isFeatured} onChange={e => setAdminReview(v => ({ ...v, isFeatured: e.target.checked }))} /> Featured review</label></div>
+                      <div className="grid gap-3 rounded-lg bg-white p-3 sm:grid-cols-2"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={review.isActive} onChange={e => updateAdminReview(reviewIndex, 'isActive', e.target.checked)} />Active (auto-approve &amp; publish)</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={review.isFeatured} onChange={e => updateAdminReview(reviewIndex, 'isFeatured', e.target.checked)} />Featured review</label></div>
+                    </div>)}
+                    <button type="button" onClick={() => setAdminReviews(current => [...current, createEmptyAdminReview()])} className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-black/40 px-4 py-3 text-sm font-medium text-black hover:bg-black/5"><Plus className="h-4 w-4" />Add Another Review</button>
                   </div>}
                 </div>
 
