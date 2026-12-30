@@ -512,3 +512,25 @@ html {
 .mantine-RichTextEditor-content li {
   margin: 0.25rem 0;
 }
+
+.mantine-RichTextEditor-content table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0.75rem 0;
+  overflow: hidden;
+}
+
+.mantine-RichTextEditor-content th,
+.mantine-RichTextEditor-content td {
+  border: 1px solid #d1d5db;
+  min-width: 1em;
+  padding: 0.5rem;
+  vertical-align: top;
+}
+
+.mantine-RichTextEditor-content th {
+  background: #f3f4f6;
+  font-weight: 600;
+  text-align: left;
+}

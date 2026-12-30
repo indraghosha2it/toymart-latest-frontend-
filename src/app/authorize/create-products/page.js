@@ -57,6 +57,7 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import TiptapLink from '@tiptap/extension-link';
+import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
 import { SketchPicker } from 'react-color';
 
 import '@mantine/tiptap/styles.css';
@@ -3937,7 +3938,15 @@ export default function CreateProductPage() {
   });
 
   const fullDescEditor = useEditor({
-    extensions: [StarterKit, TiptapLink.configure({ openOnClick: false }), TextAlign.configure({ types: ['heading', 'paragraph'] })],
+    extensions: [
+      StarterKit,
+      TiptapLink.configure({ openOnClick: false }),
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableHeader,
+      TableCell,
+    ],
     content: formData.fullDescription,
     onUpdate: ({ editor }) => {
       setFormData(prev => ({ ...prev, fullDescription: editor.getHTML() }));
@@ -5685,9 +5694,25 @@ export default function CreateProductPage() {
                               <RichTextEditor.ControlsGroup><RichTextEditor.BulletList /><RichTextEditor.OrderedList /></RichTextEditor.ControlsGroup>
                               <RichTextEditor.ControlsGroup><RichTextEditor.AlignLeft /><RichTextEditor.AlignCenter /><RichTextEditor.AlignRight /></RichTextEditor.ControlsGroup>
                               <RichTextEditor.ControlsGroup><RichTextEditor.Link /><RichTextEditor.Unlink /></RichTextEditor.ControlsGroup>
+                              <RichTextEditor.ControlsGroup>
+                                <button
+                                  type="button"
+                                  onMouseDown={(event) => event.preventDefault()}
+                                  onClick={() => fullDescEditor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+                                  disabled={!fullDescEditor}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50"
+                                  aria-label="Insert table"
+                                  title="Insert table"
+                                >
+                                  <Grid className="w-4 h-4" />
+                                </button>
+                              </RichTextEditor.ControlsGroup>
                             </RichTextEditor.Toolbar>
                             <RichTextEditor.Content />
                           </RichTextEditor>
+                          <p className="mt-2 text-xs text-gray-500">
+                            Pasted tables keep their rows and columns. Use the grid button to insert a 3 × 3 table; copied multi-column page layouts may need to be pasted as a table.
+                          </p>
                         </div>
                       )}
                       {errors.fullDescription && <p className="text-xs text-red-600 mt-1">{errors.fullDescription}</p>}

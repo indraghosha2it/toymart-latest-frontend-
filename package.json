@@ -20,6 +20,7 @@
     "@mantine/hooks": "^7.17.8",
     "@mantine/tiptap": "^7.17.8",
     "@tiptap/extension-link": "^3.19.0",
+    "@tiptap/extension-table": "^3.27.1",
     "@tiptap/extension-text-align": "^3.19.0",
     "@tiptap/react": "^3.19.0",
     "@tiptap/starter-kit": "^3.19.0",
