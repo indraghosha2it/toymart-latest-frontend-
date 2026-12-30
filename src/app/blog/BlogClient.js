@@ -678,6 +678,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import WhatsAppButton from '../components/layout/WhatsAppButton';
+import FloatingContactButton from '../components/layout/FloatingContactButton';
 import {
   Search,
   X,
@@ -1514,7 +1515,7 @@ useEffect(() => {
       </main>
 
       <Footer />
-      <WhatsAppButton />
+      <FloatingContactButton />
 
       <style jsx global>{`
         .scrollbar-hide::-webkit-scrollbar {

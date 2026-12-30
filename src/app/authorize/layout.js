@@ -1518,6 +1518,9 @@ export default function AuthorizeLayout({ children }) {
     } 
     if (href === '/authorize/profit-margin') {
       return currentPath === '/authorize/profit-margin';
+    } 
+    if (href === '/authorize/floating-contact-settings') {
+      return currentPath === '/authorize/floating-contact-settings';
     }
     if (href === '/authorize/email-settings') {
       return currentPath === '/authorize/email-settings';
@@ -1703,7 +1706,7 @@ export default function AuthorizeLayout({ children }) {
           name: 'Anime Category', 
           href: '/authorize/anime-categories', 
           icon: FolderPlus,
-          accessKey: 'anime-categories'
+          accessKey: 'manage_anime_categories'
         },
         { 
           name: 'All Barcodes',
@@ -1944,6 +1947,13 @@ export default function AuthorizeLayout({ children }) {
       href: '/authorize/delivery-settings', 
       icon: Truck,
       accessKey: 'delivery_settings'
+    },
+
+     { 
+      name: 'Floating Contact Settings', 
+      href: '/authorize/floating-contact-settings', 
+      icon: Truck,
+      accessKey: 'floating_contact_settings'
     },
     { 
       name: 'Media Library', 

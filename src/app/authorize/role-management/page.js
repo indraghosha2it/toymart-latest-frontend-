@@ -1165,6 +1165,7 @@ const PAGE_PERMISSIONS = {
   // ⭐ NEW — Barcodes under Products
   allBarcodes: { key: 'all_barcodes', label: 'All Barcodes', icon: QrCode, category: 'Products' },
   barcodeScanner: { key: 'barcode_scanner', label: 'Barcode Scanner', icon: ScanBarcode, category: 'Products' },
+  animeCategories: { key: 'manage_anime_categories', label: 'Anime Category', icon: FolderPlus, category: 'Products' },
 
   // Website Layout Group (existing)
   manageNavbar: { key: 'manage_navbar', label: 'Manage Navbar', icon: Menu, category: 'Website Layout' },
@@ -1211,6 +1212,7 @@ const PAGE_PERMISSIONS = {
 
   // Settings
   deliverySettings: { key: 'delivery_settings', label: 'Delivery Settings', icon: Truck, category: 'Settings' },
+  floatingContactSettings: { key: 'floating_contact_settings', label: 'Floating Contact Settings', icon: Phone, category: 'Settings' },
   mediaLibrary: { key: 'media_library', label: 'Media Library', icon: Images, category: 'Settings' },
   emailSettings: { key: 'email_settings', label: 'Email Settings', icon: Mail, category: 'Settings' },
   settings: { key: 'settings', label: 'Settings', icon: Settings, category: 'Settings' }

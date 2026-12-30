@@ -640,6 +640,7 @@ import { Toaster } from "sonner";
 import dynamic from 'next/dynamic';
 
 import ScrollToTop from "./components/layout/ScrollToTop";
+import FloatingContactButton from './components/layout/FloatingContactButton';
 import PromotionalModalWrapper from "./components/PromotionalModalWrapper";
 import NewsletterPopup from "./components/NewsletterPopup";
 import UnifiedPopupManager from "./components/UnifiedPopupManager";
@@ -1254,6 +1255,8 @@ export default function RootLayout({ children }) {
 
         {/* UI Components */}
         <ScrollToTop />
+        <FloatingContactButton />
+
         {/* <ChatWrapper /> */}
 
         {/* Optional Popup Components - Uncomment when ready */}

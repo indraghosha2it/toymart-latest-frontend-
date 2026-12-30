@@ -1,4 +1,6 @@
-// // app/components/layout/ScrollToTop.jsx (Refined Version)
+
+
+// // app/components/layout/ScrollToTop.jsx (Reduced Size Version)
 // 'use client';
 
 // import { useState, useEffect } from 'react';
@@ -36,13 +38,13 @@
 //           exit={{ opacity: 0, y: 20 }}
 //           transition={{ 
 //             duration: 0.4,
-//             ease: [0.23, 1, 0.32, 1] // Cubic bezier for smooth motion
+//             ease: [0.23, 1, 0.32, 1]
 //           }}
-//           className="fixed bottom-24 right-6 z-50"
+//           className="fixed bottom-24 right-9 z-50"
 //         >
 //           <motion.button
 //             onClick={scrollToTop}
-//             className="relative flex items-center justify-center w-14 h-14 group"
+//             className="relative flex items-center justify-center w-10 h-10 group"
 //             whileHover="hover"
 //             initial="initial"
 //             aria-label="Scroll to top"
@@ -59,7 +61,7 @@
 //             />
             
 //             {/* Thin circular border */}
-//             <div className="absolute inset-0 rounded-full border border-gray-200/60 group-hover:border-[#E39A65]/40 transition-all duration-500" />
+//             <div className=" absolute inset-0 rounded-full border border-gray-200/60 group-hover:border-[#E39A65]/40 transition-all duration-500" />
             
 //             {/* Inner dot decoration */}
 //             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-gray-300 group-hover:bg-[#E39A65] transition-colors duration-500" />
@@ -78,8 +80,8 @@
 //               }}
 //             >
 //               <svg 
-//                 width="22" 
-//                 height="22" 
+//                 width="16" 
+//                 height="16" 
 //                 viewBox="0 0 24 24" 
 //                 fill="none" 
 //                 xmlns="http://www.w3.org/2000/svg"
@@ -102,10 +104,10 @@
 //                 hover: { opacity: 1, x: 0 }
 //               }}
 //               transition={{ duration: 0.3, ease: "easeOut" }}
-//               className="absolute right-full mr-4 px-4 py-2 bg-white shadow-xl rounded-lg text-sm font-medium text-gray-700 whitespace-nowrap border border-gray-100 pointer-events-none"
+//               className="absolute right-full mr-3 px-3 py-1.5 bg-white shadow-xl rounded-lg text-xs font-medium text-gray-700 whitespace-nowrap border border-gray-100 pointer-events-none"
 //             >
-//               <span className="flex items-center gap-2">
-//                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-[#E39A65]">
+//               <span className="flex items-center gap-1.5">
+//                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-[#E39A65]">
 //                   <path d="M12 20V4M12 4L5 11M12 4L19 11" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
 //                 </svg>
 //                 Scroll to top
@@ -157,15 +159,15 @@ export default function ScrollToTop() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
-          transition={{ 
+          transition={{
             duration: 0.4,
             ease: [0.23, 1, 0.32, 1]
           }}
-          className="fixed bottom-24 right-9 z-50"
+          className="fixed bottom-16 right-3 sm:bottom-24 sm:right-6 z-50"
         >
           <motion.button
             onClick={scrollToTop}
-            className="relative flex items-center justify-center w-10 h-10 group"
+            className="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 group"
             whileHover="hover"
             initial="initial"
             aria-label="Scroll to top"
@@ -180,16 +182,16 @@ export default function ScrollToTop() {
                 }
               }}
             />
-            
+
             {/* Thin circular border */}
-            <div className=" absolute inset-0 rounded-full border border-gray-200/60 group-hover:border-[#E39A65]/40 transition-all duration-500" />
-            
+            <div className="absolute inset-0 rounded-full border border-gray-200/60 group-hover:border-[#E39A65]/40 transition-all duration-500" />
+
             {/* Inner dot decoration */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-gray-300 group-hover:bg-[#E39A65] transition-colors duration-500" />
-            
+
             {/* Arrow with bounce animation */}
             <motion.div
-              animate={{ 
+              animate={{
                 y: [0, -6, 0],
               }}
               transition={{
@@ -200,19 +202,19 @@ export default function ScrollToTop() {
                 times: [0, 0.5, 1]
               }}
             >
-              <svg 
-                width="16" 
-                height="16" 
-                viewBox="0 0 24 24" 
-                fill="none" 
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="text-gray-500 group-hover:text-[#E39A65] transition-colors duration-500"
+                className="sm:w-4 sm:h-4 text-gray-500 group-hover:text-[#E39A65] transition-colors duration-500"
               >
-                <path 
-                  d="M12 20V4M12 4L5 11M12 4L19 11" 
-                  stroke="currentColor" 
-                  strokeWidth="1.8" 
-                  strokeLinecap="round" 
+                <path
+                  d="M12 20V4M12 4L5 11M12 4L19 11"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>

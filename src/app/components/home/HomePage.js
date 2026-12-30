@@ -184,6 +184,7 @@ import ReviewsSection from './ReviewsSection.js';
 import ScrollCharacter from './ScrollCharacter.js';
 import VideoSection from './VideoSection.js';
 
+
 // Custom section component (used for both 'custom' and 'category' types)
 import ProductGridSection from './ProductGridSection.js';
 
@@ -349,6 +350,7 @@ export default function HomePage() {
       {sections.map((section) => renderSection(section))}
       <Footer />
        <ScrollCharacter />
+
     </>
   );
 }
