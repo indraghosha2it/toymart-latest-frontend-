@@ -26,7 +26,7 @@ import { toast } from 'sonner';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import CartSidebar from '../components/CartSidebar';
-import WhatsAppButton from '../components/layout/WhatsAppButton';
+
 import BuyNowChoiceModal from '../components/BuyNowChoiceModal'; // adjust path if needed
 
 /* =========================================================
@@ -1331,7 +1331,7 @@ export default function CollectionsPage() {
         onClose={() => setIsCartOpen(false)}
       />
       <Footer />
-      <WhatsAppButton />
+ 
 
       <style jsx>{`
         .scrollbar-hide::-webkit-scrollbar {
